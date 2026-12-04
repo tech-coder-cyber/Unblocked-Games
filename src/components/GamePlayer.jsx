@@ -51,6 +51,9 @@ export default function GamePlayer({
   const [frameKey, setFrameKey] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isTheater, setIsTheater] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(() =>
+    typeof document !== 'undefined' ? Boolean(document.fullscreenElement || document.webkitFullscreenElement) : false
+  );
 
   const iframeConfig = resolveGameIframe(game);
   const relatedGames = [
@@ -64,6 +67,23 @@ export default function GamePlayer({
   }, [game.id, reloadSignal]);
 
   useEffect(() => {
+    const syncFullscreen = () => {
+      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      setIsFullscreen(active);
+      const win = iframeRef.current?.contentWindow;
+      if (win) {
+        win.postMessage({ type: 'RECESS_FULLSCREEN', isFullscreen: active }, '*');
+      }
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncFullscreen);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+      document.removeEventListener('webkitfullscreenchange', syncFullscreen);
+    };
+  }, []);
+
+  useEffect(() => {
     const win = iframeRef.current?.contentWindow;
     if (win) {
       win.postMessage({ type: 'RECESS_THEME', theme }, '*');
@@ -75,6 +95,7 @@ export default function GamePlayer({
     const win = iframeRef.current?.contentWindow;
     if (win) {
       win.postMessage({ type: 'RECESS_THEME', theme }, '*');
+      win.postMessage({ type: 'RECESS_FULLSCREEN', isFullscreen }, '*');
     }
     iframeRef.current?.focus();
   };
@@ -87,10 +108,12 @@ export default function GamePlayer({
   const handleFullscreen = () => {
     const el = stageRef.current;
     if (!el) return;
-    if (document.fullscreenElement) {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
       document.exitFullscreen?.();
     } else if (el.requestFullscreen) {
       el.requestFullscreen().catch(() => {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
     }
   };
 
@@ -120,7 +143,7 @@ export default function GamePlayer({
               )}
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <span>{game.category}</span>
+              <span className="accent-fg font-semibold">{game.category}</span>
               <span aria-hidden="true">·</span>
               <span>{game.players}</span>
               <span aria-hidden="true">·</span>
@@ -130,7 +153,6 @@ export default function GamePlayer({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-
           <button
             type="button"
             onClick={() => onToggleFavorite(game.id)}
@@ -176,14 +198,16 @@ export default function GamePlayer({
             </a>
           )}
 
-          <button
-            type="button"
-            onClick={handleFullscreen}
-            className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Maximize2 className="w-4 h-4" aria-hidden="true" />
-            <span>Fullscreen</span>
-          </button>
+          {!isFullscreen && (
+            <button
+              type="button"
+              onClick={handleFullscreen}
+              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Maximize2 className="w-4 h-4" aria-hidden="true" />
+              <span>Fullscreen</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -230,37 +254,28 @@ export default function GamePlayer({
       {/* Unified Tip / Note / Warning + Controls cards */}
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 pb-8">
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-cyan-500/20">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-50">
-              <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 text-xs font-bold">
-                TIP
-              </span>
-              <span>Quick Controls</span>
+          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 accent-border-panel">
+            <div className="text-xs font-semibold accent-fg tracking-wide">
+              Quick Controls
             </div>
-            <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {game.tip || 'Click inside the game once it opens to focus keyboard and mouse input.'}
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-cyan-500/20">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-50">
-              <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 text-xs font-bold">
-                NOTE
-              </span>
-              <span>Load Time</span>
+          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 accent-border-panel">
+            <div className="text-xs font-semibold accent-fg tracking-wide">
+              Load Time & Mirror
             </div>
-            <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {game.note || 'First load can take a few moments on lower-end devices. Try Play Here (Alt) if needed.'}
             </p>
           </div>
 
           {game.warning && (
-            <div className="sm:col-span-2 p-5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-300/60 dark:border-amber-500/25">
-              <div className="flex items-center gap-2 text-sm font-bold text-amber-900 dark:text-amber-200">
-                <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold">
-                  WARNING
-                </span>
-                <span>Maturity Notice</span>
+            <div className="sm:col-span-2 p-5 rounded-2xl bg-amber-50/75 dark:bg-amber-950/25 border border-amber-300/70 dark:border-amber-500/30">
+              <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 tracking-wide">
+                Maturity Notice
               </div>
               <p className="mt-2 text-sm text-amber-900/85 dark:text-amber-100/85 leading-relaxed">
                 {game.warning}

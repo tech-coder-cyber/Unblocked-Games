@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, ArrowRight, Search, X } from 'lucide-react';
+import { matchesGameSearch } from '../utils/search.js';
 
 export default function HomeLanding({
   games,
@@ -13,14 +14,8 @@ export default function HomeLanding({
   const [homeSearch, setHomeSearch] = useState('');
 
   const sortedGames = useMemo(() => {
-    const q = homeSearch.trim().toLowerCase();
-    const list = q
-      ? games.filter(
-          (g) =>
-            g.title.toLowerCase().includes(q) ||
-            g.category.toLowerCase().includes(q)
-        )
-      : [...games];
+    const q = homeSearch.trim();
+    const list = q ? games.filter((g) => matchesGameSearch(g, q)) : [...games];
     list.sort((a, b) => a.title.localeCompare(b.title));
     return list;
   }, [games, homeSearch]);

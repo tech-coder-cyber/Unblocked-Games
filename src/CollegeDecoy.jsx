@@ -5,7 +5,7 @@ export default function CollegeDecoy({ children }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchMessage, setSearchMessage] = useState('');
 
-  const SECRET_CODE = 'nb2026';
+  const SECRET_CODE = 'dec2026';
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -53,10 +53,12 @@ export default function CollegeDecoy({ children }) {
           fontSize: '13px',
           display: 'flex',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '8px',
         }}
       >
         <span>NORTHBRIDGE STATE COLLEGE • FOUNDERS MEMORIAL LIBRARY</span>
-        <span>Fall Semester Hours: 7:30 AM – 11:00 PM</span>
+        <span>Winter Semester Hours: 7:30 AM – 11:00 PM</span>
       </div>
 
       <header
@@ -88,6 +90,7 @@ export default function CollegeDecoy({ children }) {
           <nav
             style={{
               display: 'flex',
+              flexWrap: 'wrap',
               gap: '20px',
               fontSize: '14px',
               fontWeight: '500',
@@ -102,14 +105,7 @@ export default function CollegeDecoy({ children }) {
         </div>
       </header>
       <main
-        style={{
-          maxWidth: '1040px',
-          margin: '32px auto',
-          padding: '0 24px',
-          display: 'grid',
-          gridTemplateColumns: '2fr 1fr',
-          gap: '24px',
-        }}
+        className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6 max-w-[1040px] mx-auto my-8 px-6"
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           <section
@@ -121,14 +117,14 @@ export default function CollegeDecoy({ children }) {
             }}
           >
             <h2 style={{ margin: '0 0 12px', fontSize: '18px' }}>Search OneSearch Catalog</h2>
-            <form onSubmit={handleSearch} style={{ display: 'flex', gap: '8px' }}>
+            <form onSubmit={handleSearch} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search books, peer-reviewed articles, ISBN, or course code..."
                 style={{
-                  flex: 1,
+                  flex: '1 1 220px',
                   padding: '10px 14px',
                   borderRadius: '6px',
                   border: '1px solid #cbd5e1',
@@ -175,7 +171,7 @@ export default function CollegeDecoy({ children }) {
             }}
           >
             <h3 style={{ margin: '0 0 16px', fontSize: '16px' }}>Popular Research Databases</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div style={{ padding: '14px', border: '1px solid #e2e8f0', borderRadius: '6px', backgroundColor: '#f8fafc' }}>
                 <div style={{ fontWeight: '600', fontSize: '14px', color: '#14532d', marginBottom: '4px' }}>JSTOR Archival Journals</div>
                 <div style={{ fontSize: '12px', color: '#64748b' }}>Full-text humanities and social science periodicals.</div>

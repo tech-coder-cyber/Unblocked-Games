@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Infinite Craft</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdGQ0ao5ut5fswk1BG_nuwSdavSjMBzprR10KbGTaiwQ&s=10"
+          referrerpolicy="no-referrer"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Infinite Craft launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdGQ0ao5ut5fswk1BG_nuwSdavSjMBzprR10KbGTaiwQ&s=10"
+                referrerpolicy="no-referrer"
+                alt="Infinite Craft cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Strategy · 1 Player · Alchemy Sandbox</div>
+              <h1>Infinite Craft</h1>
+              <p class="desc">
+                Combine Water, Fire, Wind, and Earth to unlock hundreds of elements, inventions, myths, and endless procedural First Discoveries saved automatically in your browser.
+              </p>
+            </div>
+          </div>
+
+          <div class="actions-grid actions-grid--3">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">▶ Play Here</button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">Fullscreen</button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary"
+              href="./infinite-craft-embed.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Quick controls</div>
+              <p>Drag elements onto the canvas and drop them together to combine—or click two sidebar items in sequence to craft fast. Double-click any item to duplicate, or right-click to remove.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Local alchemy engine</div>
+              <p>Runs locally with zero third-party network blocks and automatically saves all discovered elements in your browser storage.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Ready to launch.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      window.initGameLauncher({
+        title: 'Infinite Craft',
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: 'fullscreen; autoplay; encrypted-media',
+        googleScriptUrl: './infinite-craft-embed.html',
+      });
+    </script>
+  </body>
+</html>

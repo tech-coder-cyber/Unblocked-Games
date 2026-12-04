@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Super Mario 63</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTT-Pfrnq1cORGgvmxSPC-kP2FdRBNgbNwROBr6vQy6BA&s=10"
+          referrerpolicy="no-referrer"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Super Mario 63 launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTT-Pfrnq1cORGgvmxSPC-kP2FdRBNgbNwROBr6vQy6BA&s=10"
+                referrerpolicy="no-referrer"
+                alt="Super Mario 63 cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Arcade · 1 Player · Classic Platformer</div>
+              <h1>Super Mario 63</h1>
+              <p class="desc">
+                Classic 2D fan-made homage blending Super Mario 64 castle courses with Sunshine's F.L.U.D.D. jetpack. Collect Shine Sprites and Star Coins across dozens of levels.
+              </p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">▶ Play Here</button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">Fullscreen</button>
+            <button id="playAltInline" class="btn btn-secondary" type="button">Play Here (Alt)</button>
+            <button id="playAltFullscreen" class="btn btn-secondary" type="button">Fullscreen (Alt)</button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary btn-full"
+              href="https://script.google.com/macros/s/AKfycbykIFcYFA8WxdBm-mCJduEUO5wxLr7NgRx7nsPX8xPd9Rkoz-sfS3n9vu4HFOpB8lf3HA/exec"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Quick controls</div>
+              <p>Move & jump with Arrow Keys, spin attack or read signs with Z, activate F.L.U.D.D. with X, switch nozzles with C, ground-pound in mid-air with Shift or Down, and pause with P.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Ruffle Flash</div>
+              <p>Click inside the stage once loaded to capture keyboard input. Switch to Play Here (Alt) if the primary source is blocked.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Preparing game mirrors...</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      window.initGameLauncher({
+        title: 'Super Mario 63',
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: 'fullscreen; autoplay; encrypted-media; gamepad',
+        googleScriptUrl:
+          'https://script.google.com/macros/s/AKfycbykIFcYFA8WxdBm-mCJduEUO5wxLr7NgRx7nsPX8xPd9Rkoz-sfS3n9vu4HFOpB8lf3HA/exec',
+        gameXmlUrl:
+          'data:application/xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxNb2R1bGU+CjxNb2R1bGVQcmVmcyB0aXRsZT0iIiAvPgo8Q29udGVudCB0eXBlPSJodG1sIj48IVtDREFUQVsKPHN0eWxlPmh0bWwsYm9keSwjY29udGFpbmVye21hcmdpbjowO3BhZGRpbmc6MDtvdmVyZmxvdzpoaWRkZW47d2lkdGg6MTAwJTtoZWlnaHQ6MTAwJTtiYWNrZ3JvdW5kOiMwMDB9I2NvbnRhaW5lcntkaXNwbGF5OmZsZXg7anVzdGlmeS1jb250ZW50OmNlbnRlcjthbGlnbi1pdGVtczpjZW50ZXJ9cnVmZmxlLXBsYXllcixjYW52YXMsb2JqZWN0LGVtYmVke2Rpc3BsYXk6YmxvY2s7d2lkdGg6MTAwJTtoZWlnaHQ6MTAwJX08L3N0eWxlPgo8c2NyaXB0IHNyYz0iaHR0cHM6Ly91bnBrZy5jb20vQHJ1ZmZsZS1ycy9ydWZmbGUiPjwvc2NyaXB0Pgo8c2NyaXB0Pgp3aW5kb3cuUnVmZmxlUGxheWVyID0gd2luZG93LlJ1ZmZsZVBsYXllciB8fCB7fTsKd2luZG93LlJ1ZmZsZVBsYXllci5jb25maWcgPSB7CiAgYXV0b3BsYXk6ICJvZmYiLAogIHBvbHlmaWxsczogdHJ1ZSwKICBsZXR0ZXJib3g6ICJvbiIsCiAgYmFja2dyb3VuZENvbG9yOiBudWxsLAogIHNjYWxlOiAic2hvd0FsbCIsCiAgYWxsb3dGdWxsc2NyZWVuOiB0cnVlLAogIGZvcmNlU2NhbGU6IHRydWUsCiAgZm9yY2VBbGlnbjogdHJ1ZSwKICBzcGxhc2hTY3JlZW46IHRydWUsCiAgd21vZGU6ICJXaW5kb3ciLAogIHVubXV0ZU92ZXJsYXk6ICJoaWRkZW4iLAogIHF1YWxpdHk6ICJoaWdoIgp9Owp3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigibG9hZCIsICgpID0+IHsKICBjb25zdCBydWZmbGUgPSB3aW5kb3cuUnVmZmxlUGxheWVyLm5ld2VzdCgpOwogIGNvbnN0IHBsYXllciA9IHJ1ZmZsZS5jcmVhdGVQbGF5ZXIoKTsKICBjb25zdCBjb250YWluZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiY29udGFpbmVyIik7CiAgY29udGFpbmVyLmFwcGVuZENoaWxkKHBsYXllcik7CiAgcGxheWVyLmxvYWQoImh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9naC9tYWxwaWcveWVldEBhODNhYjNlYTRhOWIxNzQ2OWU3ZjZiZjU1M2RmMTM2MmU3NjE0OWFiL3N3ZnMvU3VwZXIlMjBNYXJpbyUyMDYzLnN3ZiIpOwogIHBsYXllci5zdHlsZS53aWR0aCA9ICIxMDAlIjsKICBwbGF5ZXIuc3R5bGUuaGVpZ2h0ID0gIjEwMCUiOwp9KTsKPC9zY3JpcHQ+CjxkaXYgaWQ9ImNvbnRhaW5lciI+PC9kaXY+Cl1dPjwvQ29udGVudD4KPC9Nb2R1bGU+Cg==',
+      });
+    </script>
+  </body>
+</html>

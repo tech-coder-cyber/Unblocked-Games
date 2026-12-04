@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grand Theft Auto: Advance</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img class="bg-img" src="./gta-advance-cover.svg" alt="" />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Grand Theft Auto: Advance launcher">
+          <div class="top">
+            <div class="icon">
+              <img src="./gta-advance-cover.svg" alt="Grand Theft Auto: Advance cover" />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Action · 1 Player · Classic Handheld</div>
+              <h1>Grand Theft Auto: Advance</h1>
+              <p class="desc">
+                Classic top-down Liberty City action built for the Game Boy Advance. Roam three city islands, complete crime syndicate jobs, and evade police chases in your browser.
+              </p>
+            </div>
+          </div>
+
+          <div class="actions-grid actions-grid--3">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">▶ Play Here</button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">Fullscreen</button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary"
+              href="https://script.google.com/macros/s/AKfycbyWKrsytpSCc0NsQl7rZQ1_xPQ-EAsQz50DalIlThoqQJNLsqs-NEpMb1V04hs-CAAN/exec"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Quick controls</div>
+              <p>Use Arrow Keys to move or steer, Z (A Button) to fire or accelerate, X (B Button) to sprint or brake, A / S to cycle weapons, and Enter to enter/exit cars or pause.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Emulator stage</div>
+              <p>Click inside the game once loaded to capture keyboard controls. If your network blocks Apps Script frames, click Open in New Tab above.</p>
+            </div>
+            <div class="card-mini card-mini--full">
+              <div class="card-hd"><span class="chip chip--warn">WARNING</span> Maturity Notice</div>
+              <p>This game is intended for mature audiences and contains crude or violent themes. Play at your own discretion.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Source ready. Click Play Here or Open in New Tab to start.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      window.initGameLauncher({
+        title: 'Grand Theft Auto: Advance',
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: 'fullscreen; autoplay; encrypted-media; gamepad',
+        googleScriptUrl:
+          'https://script.google.com/macros/s/AKfycbyWKrsytpSCc0NsQl7rZQ1_xPQ-EAsQz50DalIlThoqQJNLsqs-NEpMb1V04hs-CAAN/exec',
+      });
+    </script>
+  </body>
+</html>

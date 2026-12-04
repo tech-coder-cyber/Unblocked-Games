@@ -29,7 +29,7 @@ export default function HeroSpotlight({ featuredGame, onPlayGame, onBrowseAll })
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           {/* Left frosted spotlight column */}
           <div className="lg:col-span-5 flex flex-col justify-center">
-            <p className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 tracking-wide mb-2">
+            <p className="text-xs font-semibold accent-fg tracking-wide mb-2">
               Featured Release · {featuredGame.category}
             </p>
             <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.1] text-balance">
@@ -77,7 +77,7 @@ export default function HeroSpotlight({ featuredGame, onPlayGame, onBrowseAll })
                 }
               }}
               aria-label={`Launch ${featuredGame.title}`}
-              className="relative aspect-video w-full h-full rounded-2xl overflow-hidden border border-slate-200 dark:border-cyan-500/25 bg-slate-900 group cursor-pointer shadow-lg dark:shadow-cyan-950/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+              className="card-media-box relative aspect-video w-full h-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 accent-border-panel bg-slate-900 group cursor-pointer shadow-lg dark:shadow-slate-950/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
             >
               {!imgError && featuredGame.thumbnail ? (
                 featuredGame.imageFit === 'contain' ? (
@@ -87,15 +87,20 @@ export default function HeroSpotlight({ featuredGame, onPlayGame, onBrowseAll })
                       alt=""
                       aria-hidden="true"
                       referrerPolicy="no-referrer"
-                      className="absolute inset-0 w-full h-full object-cover opacity-50 blur-md scale-110"
+                      className="absolute inset-0 w-full h-full object-cover opacity-50 blur-lg scale-115"
                     />
-                    <img
-                      src={featuredGame.thumbnail}
-                      alt={featuredGame.title}
-                      referrerPolicy="no-referrer"
-                      onError={() => setImgError(true)}
-                      className="relative z-10 w-full h-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
+                    <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
+                    <div className="card-square-frame p-4">
+                      <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950/45 ring-1 ring-white/15 shadow-lg flex items-center justify-center">
+                        <img
+                          src={featuredGame.thumbnail}
+                          alt={featuredGame.title}
+                          referrerPolicy="no-referrer"
+                          onError={() => setImgError(true)}
+                          className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                    </div>
                   </>
                 ) : (
                   <img
@@ -113,9 +118,9 @@ export default function HeroSpotlight({ featuredGame, onPlayGame, onBrowseAll })
                 </div>
               )}
 
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent z-10 pointer-events-none" />
 
-              <div className="absolute inset-x-0 bottom-0 p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="absolute inset-x-0 bottom-0 p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 z-20">
                 <div>
                   <div className="flex items-center gap-2 text-xs text-slate-200 mb-1">
                     <span>{featuredGame.category}</span>
@@ -128,8 +133,9 @@ export default function HeroSpotlight({ featuredGame, onPlayGame, onBrowseAll })
                     {featuredGame.title}
                   </h2>
                 </div>
-                <span className="inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-lg bg-emerald-500 text-slate-950 group-hover:bg-emerald-400 text-sm font-bold transition-colors whitespace-nowrap shrink-0">
-                  ▶ Launch
+                <span className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-xl bg-emerald-500 text-slate-950 group-hover:bg-emerald-400 text-sm font-bold transition-colors whitespace-nowrap shrink-0">
+                  <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                  <span>Launch</span>
                 </span>
               </div>
             </div>

@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Infinite Craft</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --canvas-dot: #cbd5e1;
+        --panel: #ffffff;
+        --panel-border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #64748b;
+        --item-bg: #ffffff;
+        --item-border: #cbd5e1;
+        --item-hover: #f1f5f9;
+        --item-active: #dbeafe;
+        --item-active-border: #2563eb;
+        --accent: #2563eb;
+        --accent-soft: rgba(37, 99, 235, 0.12);
+        --gold-bg: rgba(245, 158, 11, 0.16);
+        --gold-border: rgba(217, 119, 6, 0.45);
+        --gold-text: #b45309;
+        --danger: #dc2626;
+        --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      }
+
+      html.dark {
+        --bg: #030712;
+        --canvas-dot: #1e293b;
+        --panel: #0f172a;
+        --panel-border: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --item-bg: #111827;
+        --item-border: #334155;
+        --item-hover: #1e293b;
+        --item-active: rgba(56, 189, 248, 0.16);
+        --item-active-border: #38bdf8;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.14);
+        --gold-bg: rgba(251, 191, 36, 0.14);
+        --gold-border: rgba(251, 191, 36, 0.4);
+        --gold-text: #fcd34d;
+        --danger: #f87171;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        user-select: none;
+      }
+
+      .app {
+        display: flex;
+        width: 100%;
+        height: 100%;
+      }
+
+      .board-wrap {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+        background-color: var(--bg);
+        background-image: radial-gradient(var(--canvas-dot) 1.2px, transparent 1.2px);
+        background-size: 24px 24px;
+        overflow: hidden;
+      }
+
+      .topbar {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        pointer-events: none;
+        z-index: 20;
+      }
+
+      .brand-card,
+      .board-actions {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 10px;
+        padding: 7px 11px;
+        box-shadow: var(--shadow);
+      }
+
+      .brand-title {
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: -0.01em;
+      }
+
+      .stats-text {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .action-btn {
+        border: 1px solid var(--item-border);
+        background: var(--item-bg);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.14s ease, border-color 0.14s ease;
+      }
+
+      .action-btn:hover {
+        background: var(--item-hover);
+        border-color: var(--accent);
+      }
+
+      .action-btn.danger:hover {
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+
+      .board {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      .board-hint {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: var(--muted);
+        pointer-events: none;
+        max-width: 320px;
+        font-size: 13px;
+        line-height: 1.5;
+        opacity: 0.9;
+      }
+
+      .board-hint strong {
+        display: block;
+        color: var(--text);
+        font-size: 15px;
+        margin-bottom: 4px;
+      }
+
+      .node {
+        position: absolute;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 13px;
+        border-radius: 9px;
+        border: 1.5px solid var(--item-border);
+        background: var(--item-bg);
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 700;
+        box-shadow: var(--shadow);
+        cursor: grab;
+        touch-action: none;
+        white-space: nowrap;
+        z-index: 5;
+        transition: border-color 0.12s ease, transform 0.12s ease, background-color 0.12s ease;
+      }
+
+      .node:hover {
+        border-color: var(--accent);
+      }
+
+      .node.selected {
+        border-color: var(--item-active-border);
+        background: var(--item-active);
+      }
+
+      .node.drop-target {
+        border-color: var(--accent);
+        transform: scale(1.06);
+        box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+      }
+
+      .node.first-discovery {
+        border-color: var(--gold-border);
+      }
+
+      .node.pop-in {
+        animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      @keyframes popIn {
+        0% {
+          transform: scale(0.76);
+          opacity: 0.5;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .emoji {
+        font-size: 17px;
+        line-height: 1;
+      }
+
+      .discovery-toast {
+        position: absolute;
+        bottom: 16px;
+        left: 16px;
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 10px;
+        padding: 9px 13px;
+        font-size: 12.5px;
+        font-weight: 700;
+        box-shadow: var(--shadow);
+        z-index: 25;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 0.18s ease, transform 0.18s ease;
+        pointer-events: none;
+      }
+
+      .discovery-toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .discovery-toast.first {
+        border-color: var(--gold-border);
+        background: var(--panel);
+        color: var(--gold-text);
+      }
+
+      .sidebar {
+        width: 310px;
+        flex: 0 0 310px;
+        height: 100%;
+        background: var(--panel);
+        border-left: 1px solid var(--panel-border);
+        display: flex;
+        flex-direction: column;
+        z-index: 15;
+      }
+
+      .sidebar-header {
+        padding: 12px;
+        border-bottom: 1px solid var(--panel-border);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 8px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--item-border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        outline: none;
+      }
+
+      .search-input:focus {
+        border-color: var(--accent);
+      }
+
+      .sort-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .sort-btns {
+        display: flex;
+        gap: 4px;
+      }
+
+      .sort-btn {
+        border: 1px solid var(--item-border);
+        background: var(--item-bg);
+        color: var(--muted);
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .sort-btn.active {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .tray {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        padding: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        gap: 7px;
+      }
+
+      .tray-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--item-border);
+        background: var(--item-bg);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+      }
+
+      .tray-item:hover {
+        background: var(--item-hover);
+        border-color: var(--accent);
+      }
+
+      .tray-item.first {
+        border-color: var(--gold-border);
+        background: var(--gold-bg);
+      }
+
+      .tray-item.selected {
+        border-color: var(--accent);
+        background: var(--item-active);
+      }
+
+      .badge-first {
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--gold-text);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .reset-bar {
+        display: none;
+        padding: 10px 12px;
+        border-top: 1px solid var(--panel-border);
+        background: var(--bg);
+        font-size: 12px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .reset-bar.open {
+        display: flex;
+      }
+
+      @media (max-width: 720px) {
+        .app {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          flex: 0 0 42%;
+          border-left: 0;
+          border-top: 1px solid var(--panel-border);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="board-wrap" id="boardWrap">
+        <div class="topbar">
+          <div class="brand-card">
+            <span class="brand-title">Infinite Craft</span>
+            <span class="stats-text" id="statsText">4 discovered · 0 first</span>
+          </div>
+          <div class="board-actions">
+            <button id="clearBoardBtn" class="action-btn" type="button">Clear Board</button>
+            <button id="resetToggleBtn" class="action-btn danger" type="button">Reset Save</button>
+          </div>
+        </div>
+
+        <div class="board" id="board">
+          <div class="board-hint" id="boardHint">
+            <strong>Combine anything to discover more</strong>
+            Drag elements onto the canvas and drop them together — or click two elements in the sidebar to combine instantly.
+          </div>
+        </div>
+
+        <div class="discovery-toast" id="toast"></div>
+      </div>
+
+      <aside class="sidebar" aria-label="Discovered elements">
+        <div class="sidebar-header">
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Filter elements..."
+            aria-label="Filter discovered elements"
+          />
+          <div class="sort-row">
+            <span class="stats-text" id="matchCount">4 items</span>
+            <div class="sort-btns">
+              <button class="sort-btn active" data-sort="recent" type="button">Recent</button>
+              <button class="sort-btn" data-sort="alpha" type="button">A-Z</button>
+              <button class="sort-btn" data-sort="first" type="button">First</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tray" id="tray"></div>
+
+        <div class="reset-bar" id="resetBar">
+          <span>Reset all progress?</span>
+          <div>
+            <button id="confirmResetBtn" class="action-btn danger" type="button">Confirm</button>
+            <button id="cancelResetBtn" class="action-btn" type="button">Cancel</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      (function () {
+        function syncTheme() {
+          try {
+            var saved = localStorage.getItem('recess_theme');
+            document.documentElement.classList.toggle('dark', saved !== 'light');
+          } catch (e) {
+            document.documentElement.classList.add('dark');
+          }
+        }
+        syncTheme();
+        window.addEventListener('storage', syncTheme);
+        window.addEventListener('message', function (ev) {
+          if (ev.data && ev.data.type === 'RECESS_THEME') {
+            document.documentElement.classList.toggle('dark', ev.data.theme !== 'light');
+          }
+        });
+
+        var STORAGE_KEY = 'recess_infinite_craft_v1';
+
+        var BASE_ELEMENTS = [
+          { name: 'Water', emoji: '💧', first: false },
+          { name: 'Fire', emoji: '🔥', first: false },
+          { name: 'Wind', emoji: '🌬️', first: false },
+          { name: 'Earth', emoji: '🌍', first: false },
+        ];
+
+        var RECIPES = {
+          'Earth+Water': ['Plant', '🌱'],
+          'Earth+Fire': ['Lava', '🌋'],
+          'Earth+Wind': ['Dust', '🌫️'],
+          'Earth+Earth': ['Mountain', '⛰️'],
+          'Fire+Water': ['Steam', '💨'],
+          'Fire+Wind': ['Smoke', '💨'],
+          'Fire+Fire': ['Volcano', '🌋'],
+          'Water+Wind': ['Wave', '🌊'],
+          'Water+Water': ['Lake', '🏞️'],
+          'Wind+Wind': ['Tornado', '🌪️'],
+          'Dust+Water': ['Mud', '🟤'],
+          'Fire+Mud': ['Brick', '🧱'],
+          'Brick+Brick': ['Wall', '🧱'],
+          'Wall+Wall': ['House', '🏠'],
+          'House+House': ['Village', '🏘️'],
+          'Village+Village': ['City', '🏙️'],
+          'City+City': ['Metropolis', '🌆'],
+          'Lava+Water': ['Obsidian', '🖤'],
+          'Earth+Obsidian': ['Stone', '🪨'],
+          'Lava+Wind': ['Stone', '🪨'],
+          'Stone+Wind': ['Sand', '🏜️'],
+          'Fire+Sand': ['Glass', '🪟'],
+          'Glass+Sand': ['Hourglass', '⏳'],
+          'Hourglass+Wind': ['Time', '⏰'],
+          'Time+Glass': ['Mirror', '🪞'],
+          'Plant+Water': ['Swamp', '🐊'],
+          'Plant+Plant': ['Tree', '🌳'],
+          'Tree+Tree': ['Forest', '🌲'],
+          'Forest+Fire': ['Ash', '⚱️'],
+          'Ash+Fire': ['Phoenix', '🔥'],
+          'Earth+Plant': ['Seed', '🌰'],
+          'Earth+Swamp': ['Life', '🧬'],
+          'Energy+Swamp': ['Life', '🧬'],
+          'Steam+Wind': ['Cloud', '☁️'],
+          'Cloud+Cloud': ['Rain', '🌧️'],
+          'Rain+Fire': ['Rainbow', '🌈'],
+          'Cloud+Fire': ['Lightning', '⚡'],
+          'Lightning+Wind': ['Storm', '⛈️'],
+          'Cloud+Water': ['Rain', '🌧️'],
+          'Lake+Lake': ['Ocean', '🌊'],
+          'Ocean+Wave': ['Tsunami', '🌊'],
+          'Ocean+Earth': ['Island', '🏝️'],
+          'Mountain+Mountain': ['Mountain Range', '🏔️'],
+          'Mountain+Wind': ['Avalanche', '❄️'],
+          'Mountain+Cloud': ['Snow', '❄️'],
+          'Snow+Wind': ['Blizzard', '🌨️'],
+          'Snow+Water': ['Ice', '🧊'],
+          'Ice+Wind': ['Frost', '🥶'],
+          'Earth+Life': ['Human', '🧑'],
+          'Life+Water': ['Fish', '🐟'],
+          'Life+Wind': ['Bird', '🐦'],
+          'Life+Fire': ['Dragon', '🐉'],
+          'Human+Fire': ['Cook', '👨‍🍳'],
+          'Human+Plant': ['Farmer', '🧑‍🌾'],
+          'Human+Stone': ['Tool', '🔨'],
+          'Tool+Stone': ['Axe', '🪓'],
+          'Axe+Tree': ['Wood', '🪵'],
+          'Wood+Fire': ['Campfire', '🏕️'],
+          'Wood+Water': ['Boat', '⛵'],
+          'Boat+Steam': ['Ship', '🚢'],
+          'Boat+Wind': ['Sailboat', '⛵'],
+          'Fire+Stone': ['Metal', '⚙️'],
+          'Metal+Lightning': ['Electricity', '⚡'],
+          'Electricity+Glass': ['Lightbulb', '💡'],
+          'Electricity+Metal': ['Wire', '🔌'],
+          'Glass+Wire': ['Screen', '🖥️'],
+          'Electricity+Screen': ['Computer', '💻'],
+          'Computer+Computer': ['Internet', '🌐'],
+          'Computer+Human': ['Programmer', '👨‍💻'],
+          'Computer+Play': ['Video Game', '🎮'],
+          'Computer+Fun': ['Video Game', '🎮'],
+          'Internet+Video Game': ['Online Game', '🕹️'],
+          'Internet+Human': ['Meme', '🐸'],
+          'Electricity+Human': ['Cyborg', '🦾'],
+          'Computer+Life': ['AI', '🤖'],
+          'Metal+Life': ['Robot', '🤖'],
+          'Metal+Wind': ['Airplane', '✈️'],
+          'Metal+Steam': ['Train', '🚂'],
+          'Metal+Wheel': ['Car', '🚗'],
+          'Wood+Tool': ['Wheel', '🛞'],
+          'Car+Car': ['Traffic', '🚦'],
+          'Car+Fire': ['Race Car', '🏎️'],
+          'Airplane+Fire': ['Rocket', '🚀'],
+          'Rocket+Wind': ['Space', '🌌'],
+          'Space+Earth': ['Moon', '🌕'],
+          'Space+Fire': ['Sun', '☀️'],
+          'Sun+Water': ['Salt', '🧂'],
+          'Space+Space': ['Galaxy', '🌌'],
+          'Galaxy+Galaxy': ['Universe', '🪐'],
+          'Space+Stone': ['Meteor', '☄️'],
+          'Meteor+Earth': ['Dinosaur', '🦖'],
+          'Space+Sand': ['Mars', '🔴'],
+          'Space+Ice': ['Comet', '☄️'],
+          'Sun+Moon': ['Eclipse', '🌑'],
+          'Sun+Plant': ['Sunflower', '🌻'],
+          'Plant+Earth': ['Grass', '🌿'],
+          'Grass+Water': ['Rice', '🍚'],
+          'Farmer+Plant': ['Wheat', '🌾'],
+          'Wheat+Stone': ['Flour', '🥣'],
+          'Flour+Water': ['Dough', '🥖'],
+          'Dough+Fire': ['Bread', '🍞'],
+          'Bread+Cheese': ['Sandwich', '🥪'],
+          'Dough+Cheese': ['Pizza', '🍕'],
+          'Milk+Time': ['Cheese', '🧀'],
+          'Cow+Human': ['Milk', '🥛'],
+          'Grass+Life': ['Cow', '🐄'],
+          'Pizza+City': ['New York', '🗽'],
+          'Human+Water': ['Swimmer', '🏊'],
+          'Human+Snow': ['Snowman', '⛄'],
+          'Human+Time': ['Elder', '🧓'],
+          'Human+Death': ['Ghost', '👻'],
+          'Life+Time': ['Death', '💀'],
+          'Death+Stone': ['Graveyard', '🪦'],
+          'Death+Human': ['Zombie', '🧟'],
+          'Zombie+Fire': ['Skeleton', '💀'],
+          'Human+Moon': ['Werewolf', '🐺'],
+          'Human+Blood': ['Vampire', '🧛'],
+          'Dragon+Human': ['Knight', '🛡️'],
+          'Metal+Tool': ['Sword', '⚔️'],
+          'Human+Sword': ['Warrior', '⚔️'],
+          'Warrior+Shadow': ['Ninja', '🥷'],
+          'Lightbulb+Darkness': ['Shadow', '👤'],
+          'Darkness+Fire': ['Shadow', '👤'],
+          'Night+Day': ['Time', '⏰'],
+          'Sun+Moon': ['Day', '☀️'],
+          'Moon+Time': ['Night', '🌙'],
+          'Warrior+Mountain': ['Samurai', '⛩️'],
+          'Human+Book': ['Wizard', '🧙'],
+          'Paper+Paper': ['Book', '📖'],
+          'Wood+Water': ['Paper', '📄'],
+          'Tree+Tool': ['Paper', '📄'],
+          'Wizard+Fire': ['Magic', '✨'],
+          'Magic+Stone': ['Crystal', '💎'],
+          'Coal+Pressure': ['Diamond', '💎'],
+          'Stone+Mountain': ['Pressure', '💥'],
+          'Fire+Wood': ['Charcoal', '🪨'],
+          'Charcoal+Earth': ['Coal', '🪨'],
+          'Diamond+Metal': ['Crown', '👑'],
+          'Crown+Human': ['King', '🤴'],
+          'King+King': ['Empire', '🏰'],
+          'King+Castle': ['Kingdom', '🏰'],
+          'House+Stone': ['Castle', '🏰'],
+          'Music+Human': ['Singer', '🎤'],
+          'Wind+Wood': ['Flute', '🎶'],
+          'Flute+Flute': ['Music', '🎵'],
+          'Music+Electricity': ['Rock', '🎸'],
+          'Rock+Wood': ['Guitar', '🎸'],
+          'Human+Human': ['Family', '👪'],
+          'Family+House': ['Home', '🏡'],
+          'Human+Gold': ['Rich', '💰'],
+          'Metal+Sun': ['Gold', '🪙'],
+          'Robot+Human': ['Android', '🤖'],
+          'Computer+Robot': ['AI', '🧠'],
+          'AI+Internet': ['Singularity', '🌐'],
+          'Video Game+Pizza': ['Weekend', '🎉'],
+          'Book+Glass': ['Glasses', '👓'],
+          'Glass+Lightbulb': ['Screen', '📺'],
+          'Rainbow+Cloud': ['Unicorn', '🦄'],
+          'Unicorn+Fire': ['Pegasus', '🪽'],
+          'Sand+Water': ['Beach', '🏖️'],
+          'Beach+Sun': ['Vacation', '🏖️'],
+          'Island+Tree': ['Palm Tree', '🌴'],
+          'Palm Tree+Sun': ['Coconut', '🥥'],
+          'Fire+Apple': ['Pie', '🥧'],
+          'Tree+Seed': ['Apple', '🍎'],
+          'Plant+Sun': ['Fruit', '🍇'],
+          'Fruit+Water': ['Juice', '🧃'],
+          'Human+Rocket': ['Astronaut', '🧑‍🚀'],
+          'Astronaut+Moon': ['Moon Landing', '🚩'],
+          'Volcano+Island': ['Hawaii', '🌺'],
+          'Earth+Space': ['Planet', '🪐'],
+          'Planet+Fire': ['Sun', '☀️'],
+          'Tornado+Water': ['Hurricane', '🌀'],
+          'Hurricane+Fire': ['Firestorm', '🔥'],
+          'Ice+Fire': ['Water', '💧'],
+          'Snow+Fire': ['Water', '💧'],
+          'Gold+Crown': ['Treasure', '💰'],
+          'Ship+Sword': ['Pirate', '🏴‍☠️'],
+          'Pirate+Treasure': ['Pirate Ship', '🏴‍☠️'],
+        };
+
+        var SYNTH_PREFIXES = [
+          'Cyber', 'Solar', 'Aqua', 'Pyro', 'Aero', 'Geo', 'Astro', 'Crystal',
+          'Neon', 'Hyper', 'Shadow', 'Golden', 'Frost', 'Thunder', 'Turbo', 'Mega'
+        ];
+        var SYNTH_EMOJIS = ['✨', '🌀', '⚡', '🔮', '🌟', '🧩', '🛸', '💎', '🌈', '🔥', '💧', '🌪️', '⚙️', '🚀'];
+
+        function loadState() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (Array.isArray(parsed.discovered) && parsed.discovered.length >= 4) {
+                return parsed;
+              }
+            }
+          } catch (e) {}
+          return {
+            discovered: BASE_ELEMENTS.map(function (el) {
+              return { name: el.name, emoji: el.emoji, first: false };
+            }),
+            knownRecipes: {},
+          };
+        }
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
+        }
+
+        var state = loadState();
+        var sortMode = 'recent';
+        var selectedTrayName = null;
+        var nextNodeId = 1;
+        var boardNodes = [];
+        var toastTimer = null;
+
+        var boardEl = document.getElementById('board');
+        var boardWrap = document.getElementById('boardWrap');
+        var boardHint = document.getElementById('boardHint');
+        var trayEl = document.getElementById('tray');
+        var searchInput = document.getElementById('searchInput');
+        var statsText = document.getElementById('statsText');
+        var matchCount = document.getElementById('matchCount');
+        var toastEl = document.getElementById('toast');
+        var clearBoardBtn = document.getElementById('clearBoardBtn');
+        var resetToggleBtn = document.getElementById('resetToggleBtn');
+        var resetBar = document.getElementById('resetBar');
+        var confirmResetBtn = document.getElementById('confirmResetBtn');
+        var cancelResetBtn = document.getElementById('cancelResetBtn');
+
+        function hashString(str) {
+          var h = 2166136261;
+          for (var i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+          }
+          return h >>> 0;
+        }
+
+        function findDiscovered(name) {
+          for (var i = 0; i < state.discovered.length; i++) {
+            if (state.discovered[i].name === name) return state.discovered[i];
+          }
+          return null;
+        }
+
+        function combineNames(a, b) {
+          var pair = [a, b].sort();
+          var key = pair[0] + '+' + pair[1];
+          if (RECIPES[key]) {
+            return { name: RECIPES[key][0], emoji: RECIPES[key][1], isNovel: false };
+          }
+          if (state.knownRecipes[key]) {
+            return {
+              name: state.knownRecipes[key].name,
+              emoji: state.knownRecipes[key].emoji,
+              isNovel: false,
+            };
+          }
+
+          if (a === b) {
+            var doubledName = a.indexOf('Super ') === 0 ? 'Mega ' + a.slice(6) : 'Super ' + a;
+            var elA = findDiscovered(a);
+            var doubled = { name: doubledName, emoji: elA ? elA.emoji : '✨', isNovel: true };
+            state.knownRecipes[key] = { name: doubled.name, emoji: doubled.emoji };
+            return doubled;
+          }
+
+          var h = hashString(key);
+          var prefix = SYNTH_PREFIXES[h % SYNTH_PREFIXES.length];
+          var tail = pair[1].split(' ').pop();
+          var candidate = prefix + ' ' + tail;
+          if (candidate === a || candidate === b) {
+            candidate = prefix + ' ' + pair[0].split(' ').pop();
+          }
+          var emoji = SYNTH_EMOJIS[(h >>> 4) % SYNTH_EMOJIS.length];
+          state.knownRecipes[key] = { name: candidate, emoji: emoji };
+          return { name: candidate, emoji: emoji, isNovel: true };
+        }
+
+        function registerElement(result) {
+          var existing = findDiscovered(result.name);
+          if (existing) {
+            return { item: existing, isNew: false };
+          }
+          var entry = {
+            name: result.name,
+            emoji: result.emoji,
+            first: Boolean(result.isNovel),
+          };
+          state.discovered.push(entry);
+          saveState();
+          return { item: entry, isNew: true };
+        }
+
+        function showToast(text, isFirst) {
+          if (toastTimer) clearTimeout(toastTimer);
+          toastEl.textContent = text;
+          toastEl.className = 'discovery-toast show' + (isFirst ? ' first' : '');
+          toastTimer = setTimeout(function () {
+            toastEl.classList.remove('show');
+          }, 2200);
+        }
+
+        function updateStats() {
+          var firstCount = state.discovered.filter(function (d) {
+            return d.first;
+          }).length;
+          statsText.textContent =
+            state.discovered.length + ' discovered · ' + firstCount + ' first';
+        }
+
+        function renderTray() {
+          var q = (searchInput.value || '').trim().toLowerCase();
+          var list = state.discovered.slice();
+
+          if (sortMode === 'alpha') {
+            list.sort(function (a, b) {
+              return a.name.localeCompare(b.name);
+            });
+          } else if (sortMode === 'first') {
+            list = list.filter(function (d) {
+              return d.first;
+            });
+          } else {
+            list.reverse();
+          }
+
+          if (q) {
+            list = list.filter(function (d) {
+              return d.name.toLowerCase().indexOf(q) !== -1;
+            });
+          }
+
+          matchCount.textContent = list.length + (list.length === 1 ? ' item' : ' items');
+          trayEl.innerHTML = '';
+
+          list.forEach(function (item) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className =
+              'tray-item' +
+              (item.first ? ' first' : '') +
+              (selectedTrayName === item.name ? ' selected' : '');
+
+            var em = document.createElement('span');
+            em.className = 'emoji';
+            em.textContent = item.emoji;
+            btn.appendChild(em);
+
+            var lbl = document.createElement('span');
+            lbl.textContent = item.name;
+            btn.appendChild(lbl);
+
+            if (item.first) {
+              var badge = document.createElement('span');
+              badge.className = 'badge-first';
+              badge.textContent = '1st';
+              btn.appendChild(badge);
+            }
+
+            btn.addEventListener('pointerdown', function (ev) {
+              if (ev.button !== 0) return;
+              startTrayDrag(ev, item);
+            });
+
+            btn.addEventListener('click', function () {
+              if (wasDragged) {
+                wasDragged = false;
+                return;
+              }
+              if (!selectedTrayName) {
+                selectedTrayName = item.name;
+                renderTray();
+              } else {
+                var partner = selectedTrayName;
+                selectedTrayName = null;
+                var combined = combineNames(partner, item.name);
+                var reg = registerElement(combined);
+                var rect = boardWrap.getBoundingClientRect();
+                spawnNode(
+                  reg.item,
+                  Math.max(24, rect.width / 2 - 60 + (Math.random() * 80 - 40)),
+                  Math.max(70, rect.height / 2 - 20 + (Math.random() * 80 - 40)),
+                  true
+                );
+                if (reg.isNew) {
+                  showToast(
+                    (reg.item.first ? '★ First Discovery: ' : 'Discovered: ') +
+                      reg.item.emoji +
+                      ' ' +
+                      reg.item.name,
+                    reg.item.first
+                  );
+                } else {
+                  showToast('Crafted: ' + reg.item.emoji + ' ' + reg.item.name, false);
+                }
+                updateStats();
+                renderTray();
+              }
+            });
+
+            trayEl.appendChild(btn);
+          });
+        }
+
+        function updateBoardHint() {
+          boardHint.style.display = boardNodes.length === 0 ? 'block' : 'none';
+        }
+
+        function removeNode(nodeObj) {
+          if (nodeObj.el && nodeObj.el.parentNode) {
+            nodeObj.el.parentNode.removeChild(nodeObj.el);
+          }
+          boardNodes = boardNodes.filter(function (n) {
+            return n.id !== nodeObj.id;
+          });
+          updateBoardHint();
+        }
+
+        function spawnNode(item, x, y, pop) {
+          var el = document.createElement('div');
+          el.className =
+            'node' + (item.first ? ' first-discovery' : '') + (pop ? ' pop-in' : '');
+          el.style.left = Math.round(x) + 'px';
+          el.style.top = Math.round(y) + 'px';
+
+          var em = document.createElement('span');
+          em.className = 'emoji';
+          em.textContent = item.emoji;
+          el.appendChild(em);
+
+          var txt = document.createElement('span');
+          txt.textContent = item.name;
+          el.appendChild(txt);
+
+          var nodeObj = {
+            id: nextNodeId++,
+            name: item.name,
+            emoji: item.emoji,
+            first: item.first,
+            el: el,
+          };
+
+          el.addEventListener('contextmenu', function (ev) {
+            ev.preventDefault();
+            removeNode(nodeObj);
+          });
+
+          el.addEventListener('dblclick', function () {
+            var rect = el.getBoundingClientRect();
+            var wrapRect = boardWrap.getBoundingClientRect();
+            spawnNode(
+              item,
+              rect.left - wrapRect.left + 18,
+              rect.top - wrapRect.top + 18,
+              true
+            );
+          });
+
+          el.addEventListener('pointerdown', function (ev) {
+            if (ev.button !== 0) return;
+            startNodeDrag(ev, nodeObj);
+          });
+
+          boardEl.appendChild(el);
+          boardNodes.push(nodeObj);
+          updateBoardHint();
+          return nodeObj;
+        }
+
+        var dragState = null;
+        var wasDragged = false;
+
+        function getOverlappingNode(activeEl, excludeId) {
+          var a = activeEl.getBoundingClientRect();
+          var best = null;
+          var bestArea = 0;
+          for (var i = 0; i < boardNodes.length; i++) {
+            var candidate = boardNodes[i];
+            if (candidate.id === excludeId) continue;
+            var b = candidate.el.getBoundingClientRect();
+            var ix = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+            var iy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+            var area = ix * iy;
+            if (area > bestArea) {
+              bestArea = area;
+              best = candidate;
+            }
+          }
+          return best;
+        }
+
+        function clearDropTargets() {
+          for (var i = 0; i < boardNodes.length; i++) {
+            boardNodes[i].el.classList.remove('drop-target');
+          }
+        }
+
+        function startTrayDrag(ev, item) {
+          var startX = ev.clientX;
+          var startY = ev.clientY;
+          var spawned = null;
+
+          function onMove(mv) {
+            var dx = mv.clientX - startX;
+            var dy = mv.clientY - startY;
+            if (!spawned && Math.hypot(dx, dy) > 8) {
+              wasDragged = true;
+              selectedTrayName = null;
+              var wrapRect = boardWrap.getBoundingClientRect();
+              spawned = spawnNode(
+                item,
+                mv.clientX - wrapRect.left - 48,
+                mv.clientY - wrapRect.top - 18,
+                false
+              );
+              spawned.el.style.zIndex = 50;
+            }
+            if (spawned) {
+              var wrapRect = boardWrap.getBoundingClientRect();
+              spawned.el.style.left = Math.round(mv.clientX - wrapRect.left - 48) + 'px';
+              spawned.el.style.top = Math.round(mv.clientY - wrapRect.top - 18) + 'px';
+              clearDropTargets();
+              var hit = getOverlappingNode(spawned.el, spawned.id);
+              if (hit) hit.el.classList.add('drop-target');
+            }
+          }
+
+          function onUp(up) {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            clearDropTargets();
+            if (!spawned) return;
+            spawned.el.style.zIndex = '';
+            var wrapRect = boardWrap.getBoundingClientRect();
+            if (
+              up.clientX < wrapRect.left ||
+              up.clientX > wrapRect.right ||
+              up.clientY < wrapRect.top ||
+              up.clientY > wrapRect.bottom
+            ) {
+              removeNode(spawned);
+              return;
+            }
+            var hit = getOverlappingNode(spawned.el, spawned.id);
+            if (hit) {
+              mergeNodes(spawned, hit);
+            }
+          }
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        }
+
+        function startNodeDrag(ev, nodeObj) {
+          ev.preventDefault();
+          var el = nodeObj.el;
+          var rect = el.getBoundingClientRect();
+          var wrapRect = boardWrap.getBoundingClientRect();
+          var offsetX = ev.clientX - rect.left;
+          var offsetY = ev.clientY - rect.top;
+          el.style.zIndex = 50;
+
+          function onMove(mv) {
+            var nx = mv.clientX - wrapRect.left - offsetX;
+            var ny = mv.clientY - wrapRect.top - offsetY;
+            el.style.left = Math.round(nx) + 'px';
+            el.style.top = Math.round(ny) + 'px';
+            clearDropTargets();
+            var hit = getOverlappingNode(el, nodeObj.id);
+            if (hit) hit.el.classList.add('drop-target');
+          }
+
+          function onUp(up) {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            clearDropTargets();
+            el.style.zIndex = '';
+            var curWrap = boardWrap.getBoundingClientRect();
+            if (
+              up.clientX > curWrap.right ||
+              up.clientY > curWrap.bottom ||
+              up.clientX < curWrap.left ||
+              up.clientY < curWrap.top
+            ) {
+              removeNode(nodeObj);
+              return;
+            }
+            var hit = getOverlappingNode(el, nodeObj.id);
+            if (hit) {
+              mergeNodes(nodeObj, hit);
+            }
+          }
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        }
+
+        function mergeNodes(nodeA, nodeB) {
+          var rectB = nodeB.el.getBoundingClientRect();
+          var wrapRect = boardWrap.getBoundingClientRect();
+          var x = rectB.left - wrapRect.left;
+          var y = rectB.top - wrapRect.top;
+
+          var combined = combineNames(nodeA.name, nodeB.name);
+          var reg = registerElement(combined);
+
+          removeNode(nodeA);
+          removeNode(nodeB);
+          spawnNode(reg.item, x, y, true);
+
+          if (reg.isNew) {
+            showToast(
+              (reg.item.first ? '★ First Discovery: ' : 'Discovered: ') +
+                reg.item.emoji +
+                ' ' +
+                reg.item.name,
+              reg.item.first
+            );
+          }
+          updateStats();
+          renderTray();
+        }
+
+        searchInput.addEventListener('input', renderTray);
+
+        document.querySelectorAll('.sort-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('.sort-btn').forEach(function (b) {
+              b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            sortMode = btn.getAttribute('data-sort') || 'recent';
+            renderTray();
+          });
+        });
+
+        clearBoardBtn.addEventListener('click', function () {
+          boardNodes.slice().forEach(removeNode);
+        });
+
+        resetToggleBtn.addEventListener('click', function () {
+          resetBar.classList.toggle('open');
+        });
+
+        cancelResetBtn.addEventListener('click', function () {
+          resetBar.classList.remove('open');
+        });
+
+        confirmResetBtn.addEventListener('click', function () {
+          resetBar.classList.remove('open');
+          boardNodes.slice().forEach(removeNode);
+          state = {
+            discovered: BASE_ELEMENTS.map(function (el) {
+              return { name: el.name, emoji: el.emoji, first: false };
+            }),
+            knownRecipes: {},
+          };
+          saveState();
+          selectedTrayName = null;
+          updateStats();
+          renderTray();
+          showToast('Progress reset to 4 base elements.', false);
+        });
+
+        updateStats();
+        renderTray();
+        updateBoardHint();
+      })();
+    </script>
+  </body>
+</html>

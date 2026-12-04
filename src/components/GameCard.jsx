@@ -16,12 +16,12 @@ export default function GameCard({
   }, [game.thumbnail]);
 
   return (
-    <article className="group flex flex-col bg-white dark:bg-slate-900/85 dark:backdrop-blur-md border border-slate-200 dark:border-slate-800 accent-border-panel hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-lg dark:hover:shadow-slate-950/60 rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
+    <article className="group flex flex-col bg-white dark:bg-slate-900/90 dark:backdrop-blur-md border border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600/90 shadow-xs hover:shadow-xl dark:hover:shadow-slate-950/70 rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
       <button
         type="button"
         onClick={() => onPlay(game)}
         aria-label={`Play ${game.title}`}
-        className="relative aspect-video w-full overflow-hidden bg-slate-100 dark:bg-slate-950 cursor-pointer block focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-cyan-500"
+        className="card-media-box relative aspect-video w-full overflow-hidden bg-slate-100 dark:bg-slate-950 cursor-pointer block focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-cyan-500"
       >
         {!imgError && game.thumbnail ? (
           game.imageFit === 'contain' ? (
@@ -31,17 +31,21 @@ export default function GameCard({
                 alt=""
                 aria-hidden="true"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover opacity-55 blur-md scale-110 transition-transform duration-300 group-hover:scale-115"
+                className="absolute inset-0 w-full h-full object-cover opacity-50 blur-lg scale-115 transition-transform duration-300 group-hover:scale-120"
               />
-              <div className="absolute inset-0 bg-slate-950/25" aria-hidden="true" />
-              <img
-                src={game.thumbnail}
-                alt={game.title}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                onError={() => setImgError(true)}
-                className="relative z-10 w-full h-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.03]"
-              />
+              <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
+              <div className="card-square-frame p-2">
+                <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950/45 ring-1 ring-white/15 shadow-md flex items-center justify-center">
+                  <img
+                    src={game.thumbnail}
+                    alt={game.title}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
+                  />
+                </div>
+              </div>
             </>
           ) : (
             <img
@@ -61,9 +65,9 @@ export default function GameCard({
         )}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-20 pointer-events-none flex items-end justify-end p-2.5"
+          className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/65 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-20 pointer-events-none flex items-end justify-end p-2.5"
         >
-          <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-500 text-slate-950 shadow-md">
+          <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 shadow-md">
             <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
           </span>
         </div>
@@ -71,7 +75,7 @@ export default function GameCard({
 
       <div className={`flex flex-col flex-1 ${compact ? 'p-4 gap-2.5' : 'p-5 gap-3'}`}>
         <div>
-          <h3 className={`font-display ${compact ? 'text-base' : 'text-lg'} font-semibold text-slate-900 dark:text-slate-50 leading-snug`}>
+          <h3 className={`font-display ${compact ? 'text-base' : 'text-[17px]'} font-semibold text-slate-900 dark:text-slate-50 leading-snug tracking-tight`}>
             {game.titleStyle === 'glitch-red' ? (
               <span className="glitch-title-red" aria-label={game.title}>
                 {game.displayTitle || game.title}
@@ -80,8 +84,8 @@ export default function GameCard({
               game.title
             )}
           </h3>
-          <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <span>{game.category}</span>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="accent-fg font-semibold">{game.category}</span>
             <span aria-hidden="true">·</span>
             <span>{game.players}</span>
             <span aria-hidden="true">·</span>
@@ -96,7 +100,7 @@ export default function GameCard({
         )}
 
         {/* Action row */}
-        <div className={`${showDescription ? 'pt-2' : 'mt-auto pt-2'} flex items-center justify-between gap-2.5 border-t border-slate-100 dark:border-slate-800/80`}>
+        <div className={`${showDescription ? 'pt-2.5' : 'mt-auto pt-2.5'} flex items-center justify-between gap-2.5 border-t border-slate-100 dark:border-slate-800/80`}>
           <button
             type="button"
             onClick={() => onPlay(game)}

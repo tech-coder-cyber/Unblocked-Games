@@ -120,6 +120,43 @@ html.dark[data-accent="amber"] {
   border-color: var(--accent-border);
 }
 
+.card-media-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.card-square-frame {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
 @keyframes lightBlueStream {
   0% {
     background-position: 0% 50%;

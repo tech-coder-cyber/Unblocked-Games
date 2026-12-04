@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zomblox</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6Rdzi_BZZtDw1KiZhRD9hD1h3Aa8X8y42m7lZYN9Zy52n0vSaVQEKknZo&s=10"
+          referrerpolicy="no-referrer"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Zomblox launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6Rdzi_BZZtDw1KiZhRD9hD1h3Aa8X8y42m7lZYN9Zy52n0vSaVQEKknZo&s=10"
+                referrerpolicy="no-referrer"
+                alt="Zomblox cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Action · 1 Player · Zombie Shooter</div>
+              <h1>Zomblox</h1>
+              <p class="desc">
+                Battle relentless waves of blocky undead across stylized 3D survival arenas. Unlock heavier firepower, kite hordes around cover, and stay alive.
+              </p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">▶ Play Here</button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">Fullscreen</button>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Quick controls</div>
+              <p>Click inside the arena to lock mouse look. Move with WASD, sprint with Shift, jump with Space, fire with Left Click, and reload with R.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Load time</div>
+              <p>Downloads segmented Unity WebGL assets directly inside the launcher. Wait a few seconds during initial load.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Preparing Zomblox bundle...</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      window.initGameLauncher({
+        title: 'Zomblox',
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: 'fullscreen; autoplay; encrypted-media; pointer-lock; gamepad',
+        gameXmlUrl:
+          'https://cdn.jsdelivr.net/gh/gitieyfayf6/646444@94111ed0256162a907e6a14b682a51ab0b951a43/9.xml',
+      });
+    </script>
+  </body>
+</html>

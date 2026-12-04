@@ -36,13 +36,15 @@
             </div>
           </div>
 
-          <div class="actions-grid actions-grid--3">
+          <div class="actions-grid">
             <button id="playPrimaryInline" class="btn btn-primary" type="button">▶ Play Here</button>
             <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">Fullscreen</button>
+            <button id="playAltInline" class="btn btn-secondary" type="button">Play Here (Alt)</button>
+            <button id="playAltFullscreen" class="btn btn-secondary" type="button">Fullscreen (Alt)</button>
             <a
               id="openNewTabLink"
-              class="btn btn-secondary"
-              href="./gun-mayhem-1-embed.html"
+              class="btn btn-secondary btn-full"
+              href="https://script.google.com/macros/s/AKfycbwQuFoQjbzIC7BuI9rhdla4vamr-rbsS1uZjz6ydWkMp2rTaTWRTKe11s8RmlGzxvNzqg/exec"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -57,11 +59,11 @@
             </div>
             <div class="card-mini">
               <div class="card-hd"><span class="chip">NOTE</span> Ruffle Flash</div>
-              <p>Emulated directly via Ruffle in your browser. Click inside the stage after loading to focus keyboard controls.</p>
+              <p>Click inside the stage after loading to focus keyboard controls. Switch to Play Here (Alt) if the primary source is blocked.</p>
             </div>
           </div>
 
-          <div id="statusNote" class="status-line">Source ready. Click Play Here to begin.</div>
+          <div id="statusNote" class="status-line">Preparing game mirrors...</div>
         </section>
       </div>
     </div>
@@ -73,7 +75,10 @@
         pageTitle: 'classroom.google.com',
         faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
         allow: 'fullscreen; autoplay; encrypted-media; gamepad',
-        googleScriptUrl: './gun-mayhem-1-embed.html',
+        googleScriptUrl:
+          'https://script.google.com/macros/s/AKfycbwQuFoQjbzIC7BuI9rhdla4vamr-rbsS1uZjz6ydWkMp2rTaTWRTKe11s8RmlGzxvNzqg/exec',
+        gameXmlUrl:
+          'data:application/xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxNb2R1bGU+CjxNb2R1bGVQcmVmcyB0aXRsZT0iIiAvPgo8Q29udGVudCB0eXBlPSJodG1sIj48IVtDREFUQVsKPHN0eWxlPmh0bWwsYm9keSwjY29udGFpbmVye21hcmdpbjowO3BhZGRpbmc6MDtvdmVyZmxvdzpoaWRkZW47d2lkdGg6MTAwJTtoZWlnaHQ6MTAwJTtiYWNrZ3JvdW5kOiMwMDB9I2NvbnRhaW5lcntkaXNwbGF5OmZsZXg7anVzdGlmeS1jb250ZW50OmNlbnRlcjthbGlnbi1pdGVtczpjZW50ZXJ9cnVmZmxlLXBsYXllcixjYW52YXMsb2JqZWN0LGVtYmVke2Rpc3BsYXk6YmxvY2s7d2lkdGg6MTAwJTtoZWlnaHQ6MTAwJX08L3N0eWxlPgo8c2NyaXB0IHNyYz0iaHR0cHM6Ly91bnBrZy5jb20vQHJ1ZmZsZS1ycy9ydWZmbGUiPjwvc2NyaXB0Pgo8c2NyaXB0Pgp3aW5kb3cuUnVmZmxlUGxheWVyID0gd2luZG93LlJ1ZmZsZVBsYXllciB8fCB7fTsKd2luZG93LlJ1ZmZsZVBsYXllci5jb25maWcgPSB7CiAgYXV0b3BsYXk6ICJvZmYiLAogIHBvbHlmaWxsczogdHJ1ZSwKICBsZXR0ZXJib3g6ICJvbiIsCiAgYmFja2dyb3VuZENvbG9yOiBudWxsLAogIHNjYWxlOiAic2hvd0FsbCIsCiAgYWxsb3dGdWxsc2NyZWVuOiB0cnVlLAogIGZvcmNlU2NhbGU6IHRydWUsCiAgZm9yY2VBbGlnbjogdHJ1ZSwKICBzcGxhc2hTY3JlZW46IHRydWUsCiAgd21vZGU6ICJXaW5kb3ciLAogIHVubXV0ZU92ZXJsYXk6ICJoaWRkZW4iLAogIHF1YWxpdHk6ICJoaWdoIgp9Owp3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigibG9hZCIsICgpID0+IHsKICBjb25zdCBydWZmbGUgPSB3aW5kb3cuUnVmZmxlUGxheWVyLm5ld2VzdCgpOwogIGNvbnN0IHBsYXllciA9IHJ1ZmZsZS5jcmVhdGVQbGF5ZXIoKTsKICBjb25zdCBjb250YWluZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiY29udGFpbmVyIik7CiAgY29udGFpbmVyLmFwcGVuZENoaWxkKHBsYXllcik7CiAgcGxheWVyLmxvYWQoImh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9naC9VbmRlcmNvdmVyTW9vc2UvZmxhc2hnYW1lc0A2YTExMTc1ZTljMDIxZjgzNTlkNjI2MzAwYWE3M2UxNmVmOWM2ZWJkL2dhbWVzL2d1bi1tYXloZW0uc3dmIik7CiAgcGxheWVyLnN0eWxlLndpZHRoID0gIjEwMCUiOwogIHBsYXllci5zdHlsZS5oZWlnaHQgPSAiMTAwJSI7Cn0pOwo8L3NjcmlwdD4KPGRpdiBpZD0iY29udGFpbmVyIj48L2Rpdj4KXV0+PC9Db250ZW50Pgo8L01vZHVsZT4K',
       });
     </script>
   </body>

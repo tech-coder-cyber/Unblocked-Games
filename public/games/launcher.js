@@ -8,11 +8,51 @@
     }
   }
 
+  var parentFullscreen = false;
+
+  function isDarkThemeActive() {
+    return document.documentElement.classList.contains('dark');
+  }
+
+  function isAnyFullscreen() {
+    return Boolean(
+      document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        parentFullscreen
+    );
+  }
+
+  function postToInnerFrame(message) {
+    var container = document.getElementById('gameContainer');
+    var activeFrame = container ? container.querySelector('iframe') : null;
+    if (activeFrame && activeFrame.contentWindow) {
+      try {
+        activeFrame.contentWindow.postMessage(message, '*');
+      } catch (e) {}
+    }
+  }
+
+  function updateFullscreenClass() {
+    var active = isAnyFullscreen();
+    document.documentElement.classList.toggle('is-fullscreen', active);
+    postToInnerFrame({ type: 'RECESS_FULLSCREEN', isFullscreen: active });
+  }
+
   syncTheme();
+  updateFullscreenClass();
   window.addEventListener('storage', syncTheme);
+  document.addEventListener('fullscreenchange', updateFullscreenClass);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenClass);
+  document.addEventListener('mozfullscreenchange', updateFullscreenClass);
   window.addEventListener('message', function (ev) {
-    if (ev.data && ev.data.type === 'RECESS_THEME') {
+    if (!ev.data) return;
+    if (ev.data.type === 'RECESS_THEME') {
       document.documentElement.classList.toggle('dark', ev.data.theme !== 'light');
+      postToInnerFrame({ type: 'RECESS_THEME', theme: ev.data.theme });
+    } else if (ev.data.type === 'RECESS_FULLSCREEN') {
+      parentFullscreen = Boolean(ev.data.isFullscreen);
+      updateFullscreenClass();
     }
   });
 
@@ -114,6 +154,18 @@
         try {
           frame.focus();
         } catch (e) {}
+        if (frame.contentWindow) {
+          try {
+            frame.contentWindow.postMessage(
+              { type: 'RECESS_THEME', theme: isDarkThemeActive() ? 'dark' : 'light' },
+              '*'
+            );
+            frame.contentWindow.postMessage(
+              { type: 'RECESS_FULLSCREEN', isFullscreen: isAnyFullscreen() },
+              '*'
+            );
+          } catch (e) {}
+        }
       });
 
       gameContainer.appendChild(loader);
@@ -210,6 +262,20 @@
           doc.documentElement.insertBefore(h, doc.documentElement.firstChild);
         }
 
+        var existingScripts = doc.querySelectorAll('script');
+        for (var si = 0; si < existingScripts.length; si++) {
+          var sc = existingScripts[si];
+          var scMeta =
+            (sc.getAttribute('src') || '') +
+            ' ' +
+            (sc.getAttribute('id') || '') +
+            ' ' +
+            (sc.textContent || '');
+          if (/st39\/sdk|gamemonetize-sdk|sdk\.showBanner/i.test(scMeta)) {
+            if (sc.parentNode) sc.parentNode.removeChild(sc);
+          }
+        }
+
         var titleEl = doc.querySelector('title');
         if (!titleEl) {
           titleEl = doc.createElement('title');
@@ -221,6 +287,13 @@
         iconLink.rel = 'icon';
         iconLink.href = faviconUrl;
         doc.head.appendChild(iconLink);
+
+        var fsHideRule =
+          'html.is-fullscreen #unity-fullscreen-button,' +
+          'html.is-fullscreen .unity-fullscreen-button,' +
+          'html.is-fullscreen .fullscreen-button,' +
+          'html.is-fullscreen [id*="fullscreen-button"],' +
+          'html.is-fullscreen [class*="fullscreen-button"]{display:none!important}';
 
         var styleReset = doc.createElement('style');
         if (config.portraitFit) {
@@ -236,20 +309,23 @@
             '#unity-container{position:relative!important;width:min(100%, max(340px, calc(100vh * 9 / 16)))!important;aspect-ratio:9 / 16!important;height:auto!important;min-height:min(100vh, 604px)!important;margin:0 auto!important;flex:0 0 auto!important;background:#000;box-shadow:0 0 36px rgba(0,0,0,.65)}' +
             '#unity-canvas{width:100%!important;height:100%!important;max-width:100%!important;max-height:none!important;display:block!important}' +
             '#loading-cover{width:100%!important;height:100%!important}' +
-            '#ad-container{display:none!important}';
+            '#ad-container{display:none!important}' +
+            fsHideRule;
         } else if (config.allowScroll) {
           styleReset.textContent =
             'html,body{margin:0;padding:0;width:100%!important;height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}' +
             '#container{margin:0;padding:0;width:100%!important;min-height:100%!important}' +
             '#unity-container{width:100%!important;min-height:100vh!important;display:flex;align-items:center;justify-content:center}' +
             '#unity-canvas{max-width:100%!important}' +
-            '#ad-container{display:none!important}';
+            '#ad-container{display:none!important}' +
+            fsHideRule;
         } else {
           styleReset.textContent =
             'html,body,#container,#game2,#openfl-content{margin:0!important;padding:0!important;width:100%!important;height:100%!important;float:none!important;overflow:hidden!important}' +
             '#unity-container{width:100%!important;height:100%!important;display:flex;align-items:center;justify-content:center}' +
             '#unity-canvas{max-width:100%!important;max-height:100%!important}' +
-            '#ad-container,#preroll,#more,footer,[id^="soccerbros-gg_"],[id^="basketbros-io_"]{display:none!important}';
+            '#ad-container,#preroll,#more,footer,[id^="soccerbros-gg_"],[id^="basketbros-io_"]{display:none!important}' +
+            fsHideRule;
         }
         doc.head.appendChild(styleReset);
 
@@ -354,6 +430,14 @@
           '    async function mapUnityConfig(configOrUrl){ let cfg=typeof configOrUrl==="string"?await (await fetch(makeAbsolute(configOrUrl))).json():Object.assign({},configOrUrl); if(cfg.streamingAssetsUrl){ cfg.streamingAssetsUrl=(cfg.streamingAssetsUrl==="StreamingAssets"||cfg.streamingAssetsUrl==="StreamingAssets/")?new URL("StreamingAssets/",BASE_FOR_REL).toString():makeAbsolute(cfg.streamingAssetsUrl); } const blobKeys=["dataUrl","codeUrl","memoryUrl","symbolsUrl","wasmCodeUrl"]; const passthroughKeys=["frameworkUrl","wasmFrameworkUrl"]; for(const k of passthroughKeys){ if(cfg[k]&&typeof cfg[k]==="string"){ cfg[k]=makeAbsolute(cfg[k]); } } for(const k of blobKeys){ if(cfg[k]&&typeof cfg[k]==="string"){ const abs=makeAbsolute(cfg[k]); if(!/^(?:blob|data):/i.test(abs) && /\\.wasm$|\\.data$|\\.mem$|\\.symbols$/i.test(abs)){ cfg[k]=await toBlobUrl(abs); } else { cfg[k]=abs; } } } return cfg; }',
           '    let originalCreate=null;',
           '    try{ Object.defineProperty(window,"createUnityInstance",{ configurable:true, enumerable:true, get:function(){ return async function(container,config,onProgress){ const start=Date.now(); while(!originalCreate&&Date.now()-start<8000){ await new Promise(r=>setTimeout(r,25)); } let mapped=config; try{ mapped=await mapUnityConfig(config); }catch(e){} if(originalCreate) return originalCreate(container,mapped,onProgress); if(typeof window.__createUnityInstance_orig==="function") return window.__createUnityInstance_orig(container,mapped,onProgress); throw new Error("createUnityInstance not found"); }; }, set:function(fn){ if(typeof fn==="function"){ originalCreate=fn; window.__createUnityInstance_orig=fn; } } }); }catch(e){}',
+          '  })();',
+          '  (function(){',
+          '    var pFs=false;',
+          '    function syncFs(){ try{ document.documentElement.classList.toggle("is-fullscreen", Boolean(document.fullscreenElement||document.webkitFullscreenElement||pFs)); }catch(e){} }',
+          '    document.addEventListener("fullscreenchange", syncFs);',
+          '    document.addEventListener("webkitfullscreenchange", syncFs);',
+          '    window.addEventListener("message", function(ev){ if(ev.data && ev.data.type==="RECESS_FULLSCREEN"){ pFs=Boolean(ev.data.isFullscreen); syncFs(); } });',
+          '    syncFs();',
           '  })();',
           '})();',
         ];

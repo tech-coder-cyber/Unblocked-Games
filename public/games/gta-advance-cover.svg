@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Grand Theft Auto: Advance cover art">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b132b" />
+      <stop offset="55%" stop-color="#1c2541" />
+      <stop offset="100%" stop-color="#090d16" />
+    </linearGradient>
+    <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.85" />
+      <stop offset="55%" stop-color="#ec4899" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#0b132b" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="stripe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#facc15" />
+      <stop offset="50%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#ef4444" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="40" fill="url(#bgGrad)" />
+  <circle cx="256" cy="185" r="145" fill="url(#sunset)" />
+
+  <!-- Stylized Liberty City top-down skyline -->
+  <g fill="#060913" opacity="0.92">
+    <rect x="42" y="210" width="44" height="120" rx="3" />
+    <rect x="92" y="168" width="52" height="162" rx="3" />
+    <rect x="150" y="192" width="38" height="138" rx="3" />
+    <rect x="196" y="140" width="58" height="190" rx="3" />
+    <rect x="262" y="176" width="48" height="154" rx="3" />
+    <rect x="318" y="152" width="56" height="178" rx="3" />
+    <rect x="382" y="186" width="44" height="144" rx="3" />
+    <rect x="432" y="216" width="38" height="114" rx="3" />
+  </g>
+
+  <!-- Window highlights -->
+  <g fill="#fde047" opacity="0.5">
+    <rect x="104" y="182" width="10" height="8" />
+    <rect x="122" y="182" width="10" height="8" />
+    <rect x="208" y="156" width="12" height="9" />
+    <rect x="230" y="156" width="12" height="9" />
+    <rect x="208" y="176" width="12" height="9" />
+    <rect x="330" y="168" width="11" height="9" />
+    <rect x="349" y="168" width="11" height="9" />
+  </g>
+
+  <!-- Diagonal asphalt road strip -->
+  <rect x="0" y="308" width="512" height="164" fill="#090d16" />
+  <rect x="0" y="304" width="512" height="6" fill="url(#stripe)" />
+
+  <!-- Top-down sports coupe motif -->
+  <g transform="translate(362 346) rotate(-14)">
+    <rect x="-42" y="-20" width="84" height="40" rx="10" fill="#ef4444" stroke="#f8fafc" stroke-width="2.5" />
+    <rect x="-18" y="-14" width="32" height="28" rx="4" fill="#0f172a" />
+    <rect x="34" y="-15" width="7" height="7" rx="1.5" fill="#fef08a" />
+    <rect x="34" y="8" width="7" height="7" rx="1.5" fill="#fef08a" />
+  </g>
+
+  <!-- Typography -->
+  <text
+    x="256"
+    y="86"
+    text-anchor="middle"
+    fill="#f8fafc"
+    font-family="Impact, 'Arial Black', system-ui, sans-serif"
+    font-size="40"
+    letter-spacing="2"
+    stroke="#020617"
+    stroke-width="6"
+    paint-order="stroke"
+  >
+    GRAND THEFT AUTO
+  </text>
+
+  <rect x="78" y="392" width="356" height="68" rx="12" fill="#111827" stroke="#facc15" stroke-width="3" />
+  <text
+    x="256"
+    y="440"
+    text-anchor="middle"
+    fill="#facc15"
+    font-family="Impact, 'Arial Black', system-ui, sans-serif"
+    font-size="44"
+    letter-spacing="5"
+  >
+    ADVANCE
+  </text>
+
+  <text
+    x="256"
+    y="486"
+    text-anchor="middle"
+    fill="#94a3b8"
+    font-family="system-ui, -apple-system, sans-serif"
+    font-size="14"
+    font-weight="700"
+    letter-spacing="3"
+  >
+    TOP-DOWN EDITION
+  </text>
+</svg>

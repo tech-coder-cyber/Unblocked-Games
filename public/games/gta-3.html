@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GTA 3</title>
+    <title>GTA III</title>
     <link rel="stylesheet" href="./launcher.css" />
   </head>
   <body>
@@ -18,20 +18,20 @@
       </div>
 
       <div class="wrap">
-        <section class="panel" aria-label="GTA 3 launcher">
+        <section class="panel" aria-label="GTA III launcher">
           <div class="top">
             <div class="icon">
               <img
                 src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Grand_Theft_Auto_III_logo.svg/1280px-Grand_Theft_Auto_III_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail"
                 referrerpolicy="no-referrer"
-                alt="GTA 3 cover"
+                alt="GTA III cover"
               />
             </div>
             <div class="title-block">
               <div class="title-kicker">Action · 1 Player · Open World</div>
-              <h1>GTA 3</h1>
+              <h1>GTA III</h1>
               <p class="desc">
-                Select a launch option below to explore Liberty City directly inside this frame, expand to fullscreen, or open in a new tab for full pointer lock.
+                Select a launch option below to explore Liberty City directly inside this frame, expand to fullscreen, or open in a dedicated tab for full pointer lock.
               </p>
             </div>
           </div>
@@ -42,7 +42,7 @@
             <a
               id="openNewTabLink"
               class="btn btn-secondary"
-              href="https://quenq.com/apps/gta-3/"
+              href="https://script.google.com/macros/s/AKfycbwbH1nYESge6q2_BSofY3PRawPm_wCOIt3RhHcSSaofn794LuJasmD-FFEv5DFBk39X9w/exec"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -53,11 +53,11 @@
           <div class="info-row">
             <div class="card-mini">
               <div class="card-hd"><span class="chip">TIP</span> Quick controls</div>
-              <p>Click inside the game once loaded to lock the mouse. Use WASD to move or drive, Space for jump/handbrake, and F or Enter for vehicles.</p>
+              <p>Click inside the game once loaded to lock the mouse. Use WASD to move or drive, Space for jump/handbrake, Left Click to fire, and F or Enter for vehicles.</p>
             </div>
             <div class="card-mini">
-              <div class="card-hd"><span class="chip">NOTE</span> Host fallback</div>
-              <p>Initial browser engine streaming can take a moment. If your host blocks embedded frames, click Open in New Tab above.</p>
+              <div class="card-hd"><span class="chip">NOTE</span> Load time</div>
+              <p>Initial browser engine streaming can take a moment. If your network blocks embedded frames, click Open in New Tab above.</p>
             </div>
             <div class="card-mini card-mini--full">
               <div class="card-hd"><span class="chip chip--warn">WARNING</span> Maturity Notice</div>
@@ -73,11 +73,12 @@
     <script src="./launcher.js"></script>
     <script>
       window.initGameLauncher({
-        title: 'GTA 3',
+        title: 'GTA III',
         pageTitle: 'classroom.google.com',
         faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
         allow: 'fullscreen; autoplay; encrypted-media; pointer-lock; gamepad',
-        googleScriptUrl: 'https://quenq.com/apps/gta-3/',
+        googleScriptUrl:
+          'https://script.google.com/macros/s/AKfycbwbH1nYESge6q2_BSofY3PRawPm_wCOIt3RhHcSSaofn794LuJasmD-FFEv5DFBk39X9w/exec',
       });
     </script>
   </body>

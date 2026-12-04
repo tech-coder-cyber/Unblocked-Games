@@ -27,14 +27,14 @@ export default function GameGrid({
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10"
     >
       {/* Toolbar */}
-      <div className="flex flex-col gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col gap-4 pb-6 border-b border-slate-200 dark:border-slate-800/90">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* View switcher */}
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg self-start">
+          <div className="inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl self-start">
             <button
               type="button"
               onClick={() => onSelectView('catalog')}
-              className={`px-3 py-1.5 min-h-[36px] text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3.5 py-1.5 min-h-[36px] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'catalog'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -45,7 +45,7 @@ export default function GameGrid({
             <button
               type="button"
               onClick={() => onSelectView('favorites')}
-              className={`px-3 py-1.5 min-h-[36px] text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+              className={`px-3.5 py-1.5 min-h-[36px] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                 activeView === 'favorites'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -56,7 +56,7 @@ export default function GameGrid({
             <button
               type="button"
               onClick={() => onSelectView('recent')}
-              className={`px-3 py-1.5 min-h-[36px] text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+              className={`px-3.5 py-1.5 min-h-[36px] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                 activeView === 'recent'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -71,7 +71,7 @@ export default function GameGrid({
             <div className="flex items-center gap-2">
               {onChangeDensity && (
                 <div
-                  className="hidden xl:inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg"
+                  className="hidden xl:inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl"
                   role="group"
                   aria-label="Grid density"
                 >
@@ -80,7 +80,7 @@ export default function GameGrid({
                     onClick={() => onChangeDensity('comfortable')}
                     aria-pressed={!isCompact}
                     title="Comfortable 3-column grid"
-                    className={`inline-flex items-center justify-center w-9 h-9 rounded-md transition-colors cursor-pointer ${
+                    className={`inline-flex items-center justify-center w-9 h-9 rounded-lg transition-colors cursor-pointer ${
                       !isCompact
                         ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs'
                         : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -93,7 +93,7 @@ export default function GameGrid({
                     onClick={() => onChangeDensity('compact')}
                     aria-pressed={isCompact}
                     title="Compact 4-column grid"
-                    className={`inline-flex items-center justify-center w-9 h-9 rounded-md transition-colors cursor-pointer ${
+                    className={`inline-flex items-center justify-center w-9 h-9 rounded-lg transition-colors cursor-pointer ${
                       isCompact
                         ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs'
                         : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -116,7 +116,7 @@ export default function GameGrid({
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search library..."
                 aria-label="Search games"
-                className="w-full pl-9 pr-9 py-2 min-h-[40px] text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className="w-full pl-9 pr-9 py-2 min-h-[40px] text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
               />
               {searchQuery && (
                 <button
@@ -144,10 +144,10 @@ export default function GameGrid({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => onSelectCategory(cat)}
-                  className={`px-3.5 py-1.5 min-h-[36px] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3.5 py-1.5 min-h-[36px] text-xs font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selected
                       ? 'accent-solid-btn shadow-xs'
-                      : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                      : 'bg-slate-100 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
                   {cat}

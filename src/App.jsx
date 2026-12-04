@@ -24,6 +24,7 @@ import {
   saveUserPrefs,
   importAllSiteData,
 } from './utils/storage.js';
+import { matchesGameSearch } from './utils/search.js';
 
 export default function App() {
   const [games, setGames] = useState([]);
@@ -151,14 +152,8 @@ export default function App() {
       list = list.filter((g) => g.category === activeCategory);
     }
 
-    const q = searchQuery.trim().toLowerCase();
-    if (q) {
-      list = list.filter(
-        (g) =>
-          g.title.toLowerCase().includes(q) ||
-          g.category.toLowerCase().includes(q) ||
-          g.description.toLowerCase().includes(q)
-      );
+    if (searchQuery.trim()) {
+      list = list.filter((g) => matchesGameSearch(g, searchQuery));
     }
 
     list.sort((a, b) => a.title.localeCompare(b.title));

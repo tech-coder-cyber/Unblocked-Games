@@ -8,11 +8,12 @@
 }
 
 :root {
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --accent-solid: #0891b2;
   --accent-solid-hover: #0e7490;
   --accent-solid-text: #ffffff;
   --accent-fg: #0891b2;
-  --accent-border: rgba(8, 145, 178, 0.32);
+  --accent-border: rgba(8, 145, 178, 0.28);
   --accent-soft: rgba(8, 145, 178, 0.1);
 }
 
@@ -21,7 +22,7 @@ html.dark {
   --accent-solid-hover: #22d3ee;
   --accent-solid-text: #020617;
   --accent-fg: #22d3ee;
-  --accent-border: rgba(34, 211, 238, 0.28);
+  --accent-border: rgba(34, 211, 238, 0.26);
   --accent-soft: rgba(6, 182, 212, 0.14);
 }
 
@@ -29,7 +30,7 @@ html[data-accent="emerald"] {
   --accent-solid: #059669;
   --accent-solid-hover: #047857;
   --accent-fg: #059669;
-  --accent-border: rgba(5, 150, 105, 0.34);
+  --accent-border: rgba(5, 150, 105, 0.3);
   --accent-soft: rgba(5, 150, 105, 0.1);
 }
 
@@ -45,7 +46,7 @@ html[data-accent="violet"] {
   --accent-solid: #7c3aed;
   --accent-solid-hover: #6d28d9;
   --accent-fg: #7c3aed;
-  --accent-border: rgba(124, 58, 237, 0.34);
+  --accent-border: rgba(124, 58, 237, 0.3);
   --accent-soft: rgba(124, 58, 237, 0.1);
 }
 
@@ -61,7 +62,7 @@ html[data-accent="amber"] {
   --accent-solid: #d97706;
   --accent-solid-hover: #b45309;
   --accent-fg: #d97706;
-  --accent-border: rgba(217, 119, 6, 0.34);
+  --accent-border: rgba(217, 119, 6, 0.3);
   --accent-soft: rgba(217, 119, 6, 0.1);
 }
 
@@ -77,6 +78,8 @@ html.dark[data-accent="amber"] {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, .font-display {
@@ -92,22 +95,38 @@ html.dark[data-accent="amber"] {
   }
 }
 
+.app-canvas {
+  background-image: radial-gradient(900px 420px at 50% -120px, rgba(14, 165, 233, 0.06), transparent 70%);
+}
+
+html.dark .app-canvas {
+  background-image: radial-gradient(1000px 480px at 50% -140px, rgba(56, 189, 248, 0.08), transparent 72%);
+}
+
 .accent-fg {
   color: var(--accent-fg);
 }
 
 .accent-nav-active {
   color: var(--accent-fg);
-  border-bottom-color: var(--accent-fg);
+}
+
+.accent-nav-bar {
+  background-color: var(--accent-fg);
 }
 
 .accent-solid-btn {
   background-color: var(--accent-solid);
   color: var(--accent-solid-text);
+  transition: background-color 0.16s var(--ease-spring), transform 0.16s var(--ease-spring), box-shadow 0.18s var(--ease-spring);
 }
 
 .accent-solid-btn:hover {
   background-color: var(--accent-solid-hover);
+}
+
+.accent-solid-btn:active {
+  transform: scale(0.98);
 }
 
 .accent-soft-box {
@@ -118,6 +137,17 @@ html.dark[data-accent="amber"] {
 
 .accent-border-panel {
   border-color: var(--accent-border);
+}
+
+.card-interactive {
+  transition:
+    transform 0.22s var(--ease-spring),
+    border-color 0.2s ease,
+    box-shadow 0.22s var(--ease-spring);
+}
+
+.card-interactive:hover {
+  transform: translateY(-3px);
 }
 
 .card-media-box {
@@ -149,12 +179,21 @@ html.dark[data-accent="amber"] {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.32);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.55);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @keyframes lightBlueStream {
@@ -174,18 +213,18 @@ html.dark[data-accent="amber"] {
   background-size: 240% 240%;
   animation: lightBlueStream 5s ease-in-out infinite;
   color: #041322;
-  box-shadow: 0 10px 30px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+  box-shadow: 0 10px 30px rgba(56, 189, 248, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease-spring), filter 0.2s ease;
 }
 
 .btn-enter-stream:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 38px rgba(56, 189, 248, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  box-shadow: 0 16px 38px rgba(56, 189, 248, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.72);
   filter: brightness(1.04);
 }
 
 .btn-enter-stream:active {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.985);
 }
 
 @keyframes glitchFlicker {

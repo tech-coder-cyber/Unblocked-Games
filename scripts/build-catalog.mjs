@@ -5,8 +5,6 @@ const gamesDir = path.resolve('public/games');
 const outDir = path.resolve('public/data');
 const outFile = path.join(outDir, 'games.json');
 
-const SQUARE_COVERS = new Set(['clash-royale']);
-
 if (!fs.existsSync(outDir)) {
   fs.mkdirSync(outDir, { recursive: true });
 }
@@ -21,16 +19,34 @@ function decodeHtml(str) {
     .trim();
 }
 
+let existingById = new Map();
+let existingVersion = '1.0';
+if (fs.existsSync(outFile)) {
+  try {
+    const existing = JSON.parse(fs.readFileSync(outFile, 'utf8'));
+    if (existing.version) existingVersion = existing.version;
+    if (Array.isArray(existing.games)) {
+      for (const entry of existing.games) {
+        if (entry && entry.id) {
+          existingById.set(entry.id, entry);
+        }
+      }
+    }
+  } catch {
+    // Ignore malformed existing catalog and rebuild from launchers
+  }
+}
+
 const files = fs.existsSync(gamesDir) ? fs.readdirSync(gamesDir) : [];
 
 const games = files
-  .filter((f) => f.endsWith('.html') && f !== 'index.html')
+  .filter((f) => f.endsWith('.html') && f !== 'index.html' && !f.endsWith('-embed.html'))
   .sort()
   .map((file) => {
     const fullPath = path.join(gamesDir, file);
     let html = fs.readFileSync(fullPath, 'utf8');
 
-    // Fix ALL root-relative /games/ paths so Codeberg Pages never looks for a repo named "games"
+    // Keep relative ./ paths inside launcher HTML so static sub-path hosts resolve cleanly
     const fixedHtml = html
       .replace(/(["'])\/games\//gi, '$1./')
       .replace(/\/games\/launcher\.css/gi, './launcher.css')
@@ -41,7 +57,16 @@ const games = files
       html = fixedHtml;
     }
 
+    // Skip helper HTML files that are not game launchers
+    if (!html.includes('initGameLauncher')) {
+      return null;
+    }
+
     const id = file.replace(/\.html$/i, '');
+    const existingEntry = existingById.get(id);
+    if (existingEntry) {
+      return existingEntry;
+    }
 
     const h1Match = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
     const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
@@ -65,7 +90,13 @@ const games = files
         : '');
 
     const kickerMatch = html.match(/<div class=["']title-kicker["']>([\s\S]*?)<\/div>/i);
-    const category = decodeHtml(kickerMatch?.at(1)?.split('·')?.at(0)) || 'Arcade';
+    const kickerParts = decodeHtml(kickerMatch?.at(1) || '')
+      .split('·')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const category = kickerParts[0] || 'Arcade';
+    const players = kickerParts[1] || '1 Player';
+    const difficulty = kickerParts[2] || 'Arcade';
 
     const descMatch = html.match(/<p class=["']desc["']>([\s\S]*?)<\/p>/i);
     const description =
@@ -80,34 +111,33 @@ const games = files
       'First load can take a few moments on lower-end devices.';
 
     const launchPath = `./games/${file}`;
-    const imageFit = SQUARE_COVERS.has(id) ? 'contain' : 'cover';
 
     return {
       id,
       title,
       category,
-      players: '1P',
-      difficulty: 'Medium',
+      players,
+      difficulty,
+      featured: false,
+      imageFit: 'contain',
       description,
       tip,
       note,
-      imageFit,
       controls: [
         { key: 'WASD / Arrows', action: 'Move' },
         { key: 'Mouse / Space', action: 'Interact / Action' },
       ],
+      thumbnail,
+      iframeHtml: `<iframe src="${launchPath}" title="${title}" allow="fullscreen; autoplay; encrypted-media; pointer-lock; gamepad" loading="eager"></iframe>`,
       iframe: {
         src: launchPath,
-        title: `${title} Game Frame`,
+        title,
         allow: 'fullscreen; autoplay; encrypted-media; pointer-lock; gamepad',
       },
-      iframeHtml: `<iframe src="${launchPath}" title="${title}" allowfullscreen></iframe>`,
-      thumbnail,
-      image: thumbnail,
-      cover: thumbnail,
-      icon: thumbnail,
     };
-  });
+  })
+  .filter(Boolean)
+  .sort((a, b) => a.title.localeCompare(b.title));
 
-fs.writeFileSync(outFile, JSON.stringify({ games }, null, 2), 'utf8');
-console.log(`Generated ${games.length} games cleanly.`);
+fs.writeFileSync(outFile, JSON.stringify({ version: existingVersion, games }, null, 2) + '\n', 'utf8');
+console.log(`Synced ${games.length} games cleanly.`);

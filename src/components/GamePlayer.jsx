@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   Maximize2,
@@ -19,20 +20,22 @@ function RelatedThumbnail({ src, title, imageFit }) {
 
   if (failed || !src) {
     return (
-      <div className="w-16 h-10 rounded-md bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
+      <div className="w-12 h-12 rounded-lg bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
         <Gamepad2 className="w-5 h-5" aria-hidden="true" />
       </div>
     );
   }
 
   return (
-    <img
-      src={src}
-      alt={title}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={`w-16 h-10 rounded-md ${imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'} bg-slate-200 dark:bg-slate-800 shrink-0`}
-    />
+    <div className="w-12 h-12 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-800/90 border border-slate-300/60 dark:border-slate-700/60 shrink-0 flex items-center justify-center">
+      <img
+        src={src}
+        alt={title}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className={`w-full h-full ${imageFit === 'contain' ? 'object-contain p-1' : 'object-cover'}`}
+      />
+    </div>
   );
 }
 
@@ -119,19 +122,20 @@ export default function GamePlayer({
 
   return (
     <section
-      className={`${isTheater ? 'max-w-[1440px]' : 'max-w-6xl'} mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 transition-all duration-200`}
+      className={`${isTheater ? 'max-w-[1440px]' : 'max-w-6xl'} mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 transition-[max-width] duration-300 ease-out`}
     >
       {/* Stage header bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-4">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.96 }}
             onClick={onBack}
             className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold text-slate-800 dark:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Library</span>
-          </button>
+          </motion.button>
           <div>
             <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 leading-tight">
               {game.titleStyle === 'glitch-red' ? (
@@ -153,8 +157,9 @@ export default function GamePlayer({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.96 }}
             onClick={() => onToggleFavorite(game.id)}
             aria-pressed={isFavorite}
             className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl border text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
@@ -163,28 +168,30 @@ export default function GamePlayer({
                 : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
-            <Star className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
+            <Star className={`w-4 h-4 transition-transform duration-150 ${isFavorite ? 'fill-current scale-105' : ''}`} aria-hidden="true" />
             <span>{isFavorite ? 'Favorited' : 'Favorite'}</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.96 }}
             onClick={handleReload}
             className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
             <span>Restart</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.96 }}
             onClick={() => setIsTheater((t) => !t)}
             aria-pressed={isTheater}
             className="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Columns2 className="w-4 h-4" aria-hidden="true" />
             <span>{isTheater ? 'Standard Width' : 'Wide View'}</span>
-          </button>
+          </motion.button>
 
           {game.externalUrl && (
             <a
@@ -199,14 +206,15 @@ export default function GamePlayer({
           )}
 
           {!isFullscreen && (
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.96 }}
               onClick={handleFullscreen}
               className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Maximize2 className="w-4 h-4" aria-hidden="true" />
               <span>Fullscreen</span>
-            </button>
+            </motion.button>
           )}
         </div>
       </div>
@@ -216,17 +224,25 @@ export default function GamePlayer({
         ref={stageRef}
         className="mt-5 relative w-full h-[min(74vh,720px)] min-h-[420px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 accent-border-panel bg-slate-100 dark:bg-slate-950 shadow-xl"
       >
-        {isLoading && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-100 dark:bg-slate-950 z-10 pointer-events-none">
-            <div
-              className="w-7 h-7 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-cyan-500 animate-spin"
-              aria-hidden="true"
-            />
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
-              Loading {game.title}...
-            </p>
-          </div>
-        )}
+        <AnimatePresence>
+          {isLoading && (
+            <motion.div
+              key="stage-loader"
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-100 dark:bg-slate-950 z-10 pointer-events-none"
+            >
+              <div
+                className="w-7 h-7 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-cyan-500 animate-spin"
+                aria-hidden="true"
+              />
+              <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                Loading {game.title}...
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {iframeConfig.src ? (
           <iframe
@@ -304,7 +320,7 @@ export default function GamePlayer({
                 className="flex items-center justify-between gap-4 text-sm"
               >
                 <span className="text-slate-600 dark:text-slate-400">{item.action}</span>
-                <kbd className="font-mono text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                <kbd className="font-mono text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/95 border border-slate-200 border-b-2 dark:border-slate-700 text-slate-800 dark:text-slate-200 shadow-2xs whitespace-nowrap">
                   {item.key}
                 </kbd>
               </li>
@@ -321,11 +337,12 @@ export default function GamePlayer({
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {relatedGames.map((item) => (
-              <button
+              <motion.button
                 key={item.id}
                 type="button"
+                whileTap={{ scale: 0.98 }}
                 onClick={() => onSelectGame(item)}
-                className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 dark:hover:border-cyan-400 text-left transition-colors cursor-pointer"
+                className="card-interactive flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 dark:hover:border-cyan-400 hover:shadow-md text-left cursor-pointer"
               >
                 <RelatedThumbnail src={item.thumbnail} title={item.title} imageFit={item.imageFit} />
                 <div className="min-w-0">
@@ -342,7 +359,7 @@ export default function GamePlayer({
                     {item.category} · {item.difficulty}
                   </div>
                 </div>
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>

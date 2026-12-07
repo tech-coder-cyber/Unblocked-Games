@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { ArrowUp } from 'lucide-react';
 import Header from './components/Header.jsx';
 import HomeLanding from './components/HomeLanding.jsx';
 import HeroSpotlight from './components/HeroSpotlight.jsx';
@@ -26,6 +27,8 @@ import {
 } from './utils/storage.js';
 import { matchesGameSearch } from './utils/search.js';
 
+const SPOTLIGHT_PREFERRED_IDS = ['infinite-craft', 'super-mario-64', 'gta-3', 'drift-boss'];
+
 export default function App() {
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -44,6 +47,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reloadSignal, setReloadSignal] = useState(0);
+  const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
     applyTheme(theme);
@@ -56,6 +60,15 @@ export default function App() {
   useEffect(() => {
     applyUserPrefs(prefs);
   }, [prefs]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowScrollTop(window.scrollY > 480);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Global Panic Key shortcut (Shift + P outside text inputs)
   useEffect(() => {
@@ -126,6 +139,31 @@ export default function App() {
   const featuredGame = useMemo(() => {
     return games.find((g) => g.featured) || games[0] || null;
   }, [games]);
+
+  const spotlightGames = useMemo(() => {
+    if (!games.length) return [];
+    const picks = [];
+    const seen = new Set();
+
+    const add = (game) => {
+      if (game && !seen.has(game.id)) {
+        seen.add(game.id);
+        picks.push(game);
+      }
+    };
+
+    add(featuredGame);
+    for (const id of SPOTLIGHT_PREFERRED_IDS) {
+      if (picks.length >= 4) break;
+      add(games.find((g) => g.id === id));
+    }
+    for (const game of games) {
+      if (picks.length >= 4) break;
+      if (game.thumbnail) add(game);
+    }
+
+    return picks;
+  }, [games, featuredGame]);
 
   const recentIds = useMemo(() => recentList.map((r) => r.id), [recentList]);
 
@@ -269,131 +307,158 @@ export default function App() {
         : currentScreen;
 
   return (
-    <div
-      id="top"
-      className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200"
-    >
-      <Header
-        currentScreen={currentScreen}
-        activeGameId={activeGameId}
-        activeView={activeView}
-        searchQuery={searchQuery}
-        showTopStrip={prefs.showTopStrip}
-        totalGames={totalGamesCount}
-        totalCategories={Math.max(0, categories.length - 1)}
-        favoritesCount={favorites.length}
-        onSearchChange={handleHeaderSearchChange}
-        onSelectLanding={handleSelectLanding}
-        onSelectAllGames={handleSelectAllGames}
-        onSelectView={handleSelectView}
-        onSelectProxy={handleSelectProxy}
-        onSelectMiscTools={handleSelectMiscTools}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
+    <MotionConfig reducedMotion={prefs.reducedMotion ? 'always' : 'user'}>
+      <div
+        id="top"
+        className="app-canvas min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200"
+      >
+        <Header
+          currentScreen={currentScreen}
+          activeGameId={activeGameId}
+          activeView={activeView}
+          searchQuery={searchQuery}
+          showTopStrip={prefs.showTopStrip}
+          totalGames={totalGamesCount}
+          totalCategories={Math.max(0, categories.length - 1)}
+          favoritesCount={favorites.length}
+          onSearchChange={handleHeaderSearchChange}
+          onSelectLanding={handleSelectLanding}
+          onSelectAllGames={handleSelectAllGames}
+          onSelectView={handleSelectView}
+          onSelectProxy={handleSelectProxy}
+          onSelectMiscTools={handleSelectMiscTools}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
 
-      <main className="flex-1">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={viewTransitionKey}
-            initial={prefs.reducedMotion ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefs.reducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
-            transition={{ duration: prefs.reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {loading ? (
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
-                  Loading game catalog...
-                </p>
-              </div>
-            ) : loadError ? (
-              <div className="max-w-xl mx-auto px-4 py-20 text-center">
-                <h1 className="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
-                  Unable to load games catalog
-                </h1>
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{loadError}</p>
-                <button
-                  type="button"
-                  onClick={() => window.location.reload()}
-                  className="mt-4 px-4 py-2 rounded-lg accent-solid-btn text-sm font-bold cursor-pointer"
-                >
-                  Retry
-                </button>
-              </div>
-            ) : activeGame ? (
-              <GamePlayer
-                game={activeGame}
-                allGames={games}
-                theme={theme}
-                isFavorite={favorites.includes(activeGame.id)}
-                reloadSignal={reloadSignal}
-                onBack={() => setActiveGameId(null)}
-                onSelectGame={handlePlayGame}
-                onToggleFavorite={handleToggleFavorite}
-              />
-            ) : currentScreen === 'home' ? (
-              <HomeLanding
-                games={games}
-                showTopStrip={prefs.showTopStrip}
-                reducedMotion={prefs.reducedMotion}
-                onEnterCatalog={handleSelectAllGames}
-                onPlayGame={handlePlayGame}
-              />
-            ) : currentScreen === 'proxy' ? (
-              <WebProxyView onBackToCatalog={handleSelectAllGames} />
-            ) : currentScreen === 'misc-tools' ? (
-              <MiscToolsView
-                games={games}
-                tabCloak={tabCloak}
-                onChangeCloak={setTabCloak}
-                onPlayGame={handlePlayGame}
-                onBackToCatalog={handleSelectAllGames}
-              />
-            ) : (
-              <div className="pb-12">
-                {activeView === 'catalog' && activeCategory === 'All' && !searchQuery && (
-                  <HeroSpotlight
-                    featuredGame={featuredGame}
-                    onPlayGame={handlePlayGame}
-                    onBrowseAll={scrollToCatalog}
+        <main className="flex-1">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={viewTransitionKey}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {loading ? (
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+                  <div
+                    className="w-7 h-7 mx-auto mb-3 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-cyan-500 animate-spin"
+                    aria-hidden="true"
                   />
-                )}
-                <GameGrid
-                  games={filteredGames}
-                  categories={categories}
-                  activeCategory={activeCategory}
-                  activeView={activeView}
-                  gridDensity={prefs.gridDensity}
-                  showDescriptions={prefs.showDescriptions}
-                  searchQuery={searchQuery}
-                  favorites={favorites}
-                  recentIds={recentIds}
-                  onSelectCategory={setActiveCategory}
-                  onSelectView={setActiveView}
-                  onChangeDensity={(density) => handleUpdatePrefs({ gridDensity: density })}
-                  onSearchChange={setSearchQuery}
-                  onResetFilters={handleResetFilters}
-                  onPlayGame={handlePlayGame}
+                  <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                    Loading game catalog...
+                  </p>
+                </div>
+              ) : loadError ? (
+                <div className="max-w-xl mx-auto px-4 py-20 text-center">
+                  <h1 className="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
+                    Unable to load games catalog
+                  </h1>
+                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{loadError}</p>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="mt-4 px-4 py-2 rounded-lg accent-solid-btn text-sm font-bold cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : activeGame ? (
+                <GamePlayer
+                  game={activeGame}
+                  allGames={games}
+                  theme={theme}
+                  isFavorite={favorites.includes(activeGame.id)}
+                  reloadSignal={reloadSignal}
+                  onBack={() => setActiveGameId(null)}
+                  onSelectGame={handlePlayGame}
                   onToggleFavorite={handleToggleFavorite}
                 />
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </main>
+              ) : currentScreen === 'home' ? (
+                <HomeLanding
+                  games={games}
+                  showTopStrip={prefs.showTopStrip}
+                  reducedMotion={prefs.reducedMotion}
+                  onEnterCatalog={handleSelectAllGames}
+                  onPlayGame={handlePlayGame}
+                />
+              ) : currentScreen === 'proxy' ? (
+                <WebProxyView onBackToCatalog={handleSelectAllGames} />
+              ) : currentScreen === 'misc-tools' ? (
+                <MiscToolsView
+                  games={games}
+                  tabCloak={tabCloak}
+                  onChangeCloak={setTabCloak}
+                  onPlayGame={handlePlayGame}
+                  onBackToCatalog={handleSelectAllGames}
+                />
+              ) : (
+                <div className="pb-12">
+                  {activeView === 'catalog' && activeCategory === 'All' && !searchQuery && (
+                    <HeroSpotlight
+                      featuredGame={featuredGame}
+                      spotlightGames={spotlightGames}
+                      onPlayGame={handlePlayGame}
+                      onBrowseAll={scrollToCatalog}
+                    />
+                  )}
+                  <GameGrid
+                    games={filteredGames}
+                    categories={categories}
+                    activeCategory={activeCategory}
+                    activeView={activeView}
+                    gridDensity={prefs.gridDensity}
+                    showDescriptions={prefs.showDescriptions}
+                    searchQuery={searchQuery}
+                    favorites={favorites}
+                    recentIds={recentIds}
+                    onSelectCategory={setActiveCategory}
+                    onSelectView={setActiveView}
+                    onChangeDensity={(density) => handleUpdatePrefs({ gridDensity: density })}
+                    onResetFilters={handleResetFilters}
+                    onPlayGame={handlePlayGame}
+                    onToggleFavorite={handleToggleFavorite}
+                  />
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </main>
 
-      <SettingsModal
-        isOpen={settingsOpen}
-        theme={theme}
-        prefs={prefs}
-        tabCloak={tabCloak}
-        onChangeTheme={setTheme}
-        onUpdatePrefs={handleUpdatePrefs}
-        onChangeCloak={setTabCloak}
-        onImportSiteData={handleImportSiteData}
-        onClearSiteData={handleClearSiteData}
-        onClose={() => setSettingsOpen(false)}
-      />
-    </div>
+        <AnimatePresence>
+          {showScrollTop && currentScreen === 'catalog' && !activeGame && (
+            <motion.button
+              key="scroll-to-top"
+              type="button"
+              initial={{ opacity: 0, scale: 0.9, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 12 }}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.94 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              aria-label="Scroll back to top"
+              title="Back to top"
+              className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700/90 text-slate-700 dark:text-slate-100 shadow-lg hover:border-cyan-500/60 dark:hover:border-cyan-400/60 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+            >
+              <ArrowUp className="w-4 h-4" aria-hidden="true" />
+            </motion.button>
+          )}
+        </AnimatePresence>
+
+        <SettingsModal
+          isOpen={settingsOpen}
+          theme={theme}
+          prefs={prefs}
+          tabCloak={tabCloak}
+          onChangeTheme={setTheme}
+          onUpdatePrefs={handleUpdatePrefs}
+          onChangeCloak={setTabCloak}
+          onImportSiteData={handleImportSiteData}
+          onClearSiteData={handleClearSiteData}
+          onClose={() => setSettingsOpen(false)}
+        />
+      </div>
+    </MotionConfig>
   );
 }

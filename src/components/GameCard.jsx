@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { Play, Star, Gamepad2 } from 'lucide-react';
 
 export default function GameCard({
@@ -16,7 +17,7 @@ export default function GameCard({
   }, [game.thumbnail]);
 
   return (
-    <article className="group flex flex-col bg-white dark:bg-slate-900/90 dark:backdrop-blur-md border border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600/90 shadow-xs hover:shadow-xl dark:hover:shadow-slate-950/70 rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
+    <article className="card-interactive group flex flex-col bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs hover:shadow-lg dark:hover:shadow-slate-950/75 rounded-2xl overflow-hidden">
       <button
         type="button"
         onClick={() => onPlay(game)}
@@ -31,18 +32,18 @@ export default function GameCard({
                 alt=""
                 aria-hidden="true"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover opacity-50 blur-lg scale-115 transition-transform duration-300 group-hover:scale-120"
+                className="absolute inset-0 w-full h-full object-cover opacity-50 blur-lg scale-115 transition-transform duration-300 ease-out group-hover:scale-120"
               />
               <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
               <div className="card-square-frame p-2">
-                <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950/45 ring-1 ring-white/15 shadow-md flex items-center justify-center">
+                <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950/55 ring-1 ring-white/15 shadow-md flex items-center justify-center">
                   <img
                     src={game.thumbnail}
                     alt={game.title}
                     loading="lazy"
                     referrerPolicy="no-referrer"
                     onError={() => setImgError(true)}
-                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
+                    className="w-full h-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.04]"
                   />
                 </div>
               </div>
@@ -54,7 +55,7 @@ export default function GameCard({
               loading="lazy"
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
-              className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.04]"
+              className="w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.04]"
             />
           )
         ) : (
@@ -65,9 +66,9 @@ export default function GameCard({
         )}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/65 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-20 pointer-events-none flex items-end justify-end p-2.5"
+          className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-20 pointer-events-none flex items-end justify-end p-2.5"
         >
-          <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 shadow-md">
+          <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 shadow-md translate-y-1.5 group-hover:translate-y-0 transition-transform duration-200 ease-out">
             <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
           </span>
         </div>
@@ -100,29 +101,31 @@ export default function GameCard({
         )}
 
         {/* Action row */}
-        <div className={`${showDescription ? 'pt-2.5' : 'mt-auto pt-2.5'} flex items-center justify-between gap-2.5 border-t border-slate-100 dark:border-slate-800/80`}>
-          <button
+        <div className={`${showDescription ? 'pt-3' : 'mt-auto pt-3'} flex items-center justify-between gap-2.5 border-t border-slate-100 dark:border-slate-800/80`}>
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.97 }}
             onClick={() => onPlay(game)}
             className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
           >
             <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
             <span>Play Here</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.85 }}
             onClick={() => onToggleFavorite(game.id)}
             aria-label={isFavorite ? `Remove ${game.title} from favorites` : `Add ${game.title} to favorites`}
             aria-pressed={isFavorite}
             className={`inline-flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${
               isFavorite
                 ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-600 dark:text-amber-400'
-                : 'bg-white dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800'
+                : 'bg-slate-50 dark:bg-slate-950/70 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
-            <Star className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
-          </button>
+            <Star className={`w-4 h-4 transition-transform duration-150 ${isFavorite ? 'fill-current scale-105' : ''}`} aria-hidden="true" />
+          </motion.button>
         </div>
       </div>
     </article>

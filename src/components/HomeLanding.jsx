@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { Play, ArrowRight, Search, X } from 'lucide-react';
 import { matchesGameSearch } from '../utils/search.js';
 
@@ -254,7 +255,12 @@ export default function HomeLanding({
       <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left intro + moving light-blue Enter button */}
-          <div className="lg:col-span-6 text-center lg:text-left">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 text-center lg:text-left"
+          >
             <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white leading-[1.08] text-balance">
               Recess Arcade
             </h1>
@@ -263,24 +269,33 @@ export default function HomeLanding({
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-4">
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 onClick={onEnterCatalog}
-                className="btn-enter-stream normal-case inline-flex items-center justify-center gap-2.5 px-8 py-3.5 min-h-[48px] rounded-xl text-base font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+                className="btn-enter-stream normal-case inline-flex items-center justify-center gap-2.5 px-8 py-3.5 min-h-[48px] rounded-xl text-base font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 group"
               >
                 <span>Enter</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right text-only games list (no images) */}
-          <div className="lg:col-span-6">
-            <div className="rounded-2xl bg-slate-900/75 backdrop-blur-md border border-white/15 shadow-2xl overflow-hidden">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6"
+          >
+            <div className="rounded-2xl bg-slate-900/78 backdrop-blur-md border border-white/15 shadow-2xl overflow-hidden">
               <div className="px-5 py-3.5 border-b border-white/10 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-base font-semibold text-white">
+                    <h2 className="font-display text-base font-semibold text-white tabular-nums">
                       Games ({sortedGames.length})
                     </h2>
                   </div>
@@ -298,7 +313,7 @@ export default function HomeLanding({
                     onChange={(e) => setHomeSearch(e.target.value)}
                     placeholder="Search games by title or genre..."
                     aria-label="Search games on home directory"
-                    className="w-full pl-8 pr-8 py-1.5 min-h-[36px] text-xs rounded-lg bg-slate-950/80 border border-white/15 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                    className="w-full pl-8 pr-8 py-1.5 min-h-[36px] text-xs rounded-lg bg-slate-950/80 border border-white/15 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 transition-colors"
                   />
                   {homeSearch && (
                     <button
@@ -329,7 +344,7 @@ export default function HomeLanding({
                         onClick={() => onPlayGame(game)}
                         className="w-full px-5 py-3.5 text-left flex items-center justify-between gap-4 hover:bg-white/6 transition-colors duration-150 group cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-sky-300"
                       >
-                        <div className="min-w-0">
+                        <div className="min-w-0 transition-transform duration-150 group-hover:translate-x-0.5">
                           <div className="font-display text-base font-semibold text-white group-hover:text-sky-300 transition-colors truncate">
                             {game.titleStyle === 'glitch-red' ? (
                               <span className="glitch-title-red" aria-label={game.title}>
@@ -348,7 +363,7 @@ export default function HomeLanding({
                           </div>
                         </div>
 
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-lg bg-white/10 group-hover:bg-sky-400 group-hover:text-slate-950 text-xs font-semibold text-white transition-colors shrink-0">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-lg bg-white/10 group-hover:bg-sky-400 group-hover:text-slate-950 text-xs font-semibold text-white transition-colors duration-150 shrink-0">
                           <Play className="w-3 h-3 fill-current" aria-hidden="true" />
                           <span>Play</span>
                         </span>
@@ -358,7 +373,7 @@ export default function HomeLanding({
                 )}
               </ul>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

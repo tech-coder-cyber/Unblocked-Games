@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 
 export default function CollegeDecoy({ children }) {
   const [unlocked, setUnlocked] = useState(false);
@@ -32,19 +33,32 @@ export default function CollegeDecoy({ children }) {
     }
   };
 
-  if (unlocked) {
-    return <>{children}</>;
-  }
-
   return (
-    <div
-      style={{
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        backgroundColor: '#f8fafc',
-        minHeight: '100vh',
-        color: '#1e293b',
-      }}
-    >
+    <AnimatePresence mode="wait" initial={false}>
+      {unlocked ? (
+        <motion.div
+          key="unlocked-app"
+          initial={{ opacity: 0, scale: 0.992 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {children}
+        </motion.div>
+      ) : (
+        <motion.div
+          key="decoy-gate"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+          style={{
+            fontFamily: 'system-ui, -apple-system, sans-serif',
+            backgroundColor: '#f8fafc',
+            minHeight: '100vh',
+            color: '#1e293b',
+          }}
+        >
       <div
         style={{
           backgroundColor: '#14532d',
@@ -235,6 +249,8 @@ export default function CollegeDecoy({ children }) {
         </span>
         <span> Northbridge State College Library • 800 College Ave, Northbridge • All Rights Reserved</span>
       </footer>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

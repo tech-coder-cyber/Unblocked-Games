@@ -13,8 +13,16 @@
   --accent-solid-hover: #0e7490;
   --accent-solid-text: #ffffff;
   --accent-fg: #0891b2;
-  --accent-border: rgba(8, 145, 178, 0.28);
-  --accent-soft: rgba(8, 145, 178, 0.1);
+  --accent-border: rgba(8, 145, 178, 0.32);
+  --accent-soft: rgba(8, 145, 178, 0.11);
+  --accent-glow: rgba(8, 145, 178, 0.24);
+
+  /* Quality / Resolution Scaling Defaults (Balanced) */
+  --surface-blur: 10px;
+  --card-blur: 12px;
+  --spotlight-alpha: 0.12;
+  --rim-alpha: 0.1;
+  --cinema-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.16);
 }
 
 html.dark {
@@ -22,64 +30,124 @@ html.dark {
   --accent-solid-hover: #22d3ee;
   --accent-solid-text: #020617;
   --accent-fg: #22d3ee;
-  --accent-border: rgba(34, 211, 238, 0.26);
-  --accent-soft: rgba(6, 182, 212, 0.14);
+  --accent-border: rgba(34, 211, 238, 0.28);
+  --accent-soft: rgba(6, 182, 212, 0.15);
+  --accent-glow: rgba(34, 211, 238, 0.24);
+  --cinema-shadow: 0 22px 48px -12px rgba(2, 6, 23, 0.68);
+}
+
+html[data-quality="low"] {
+  --surface-blur: 0px;
+  --card-blur: 0px;
+  --spotlight-alpha: 0.03;
+  --rim-alpha: 0.04;
+  --cinema-shadow: 0 4px 14px rgba(2, 6, 23, 0.12);
+}
+
+html.dark[data-quality="low"] {
+  --cinema-shadow: 0 6px 18px rgba(2, 6, 23, 0.45);
+}
+
+html[data-quality="balanced"] {
+  --surface-blur: 10px;
+  --card-blur: 12px;
+  --spotlight-alpha: 0.12;
+  --rim-alpha: 0.1;
+}
+
+html[data-quality="high"] {
+  --surface-blur: 16px;
+  --card-blur: 18px;
+  --spotlight-alpha: 0.18;
+  --rim-alpha: 0.16;
+  --cinema-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.22);
+}
+
+html.dark[data-quality="high"] {
+  --cinema-shadow: 0 26px 62px -12px rgba(2, 6, 23, 0.8);
+}
+
+html[data-quality="ultra"] {
+  --surface-blur: 24px;
+  --card-blur: 24px;
+  --spotlight-alpha: 0.25;
+  --rim-alpha: 0.22;
+  --cinema-shadow: 0 28px 70px -12px rgba(15, 23, 42, 0.26);
+}
+
+html.dark[data-quality="ultra"] {
+  --cinema-shadow: 0 32px 78px -10px rgba(0, 0, 0, 0.9), 0 0 36px -8px var(--accent-glow);
+}
+
+html[data-spotlight="off"] {
+  --spotlight-alpha: 0 !important;
 }
 
 html[data-accent="emerald"] {
   --accent-solid: #059669;
   --accent-solid-hover: #047857;
   --accent-fg: #059669;
-  --accent-border: rgba(5, 150, 105, 0.3);
-  --accent-soft: rgba(5, 150, 105, 0.1);
+  --accent-border: rgba(5, 150, 105, 0.32);
+  --accent-soft: rgba(5, 150, 105, 0.11);
+  --accent-glow: rgba(16, 185, 129, 0.24);
 }
 
 html.dark[data-accent="emerald"] {
   --accent-solid: #10b981;
   --accent-solid-hover: #34d399;
   --accent-fg: #34d399;
-  --accent-border: rgba(52, 211, 153, 0.28);
-  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-border: rgba(52, 211, 153, 0.3);
+  --accent-soft: rgba(16, 185, 129, 0.15);
+  --accent-glow: rgba(52, 211, 153, 0.25);
 }
 
 html[data-accent="violet"] {
   --accent-solid: #7c3aed;
   --accent-solid-hover: #6d28d9;
   --accent-fg: #7c3aed;
-  --accent-border: rgba(124, 58, 237, 0.3);
-  --accent-soft: rgba(124, 58, 237, 0.1);
+  --accent-border: rgba(124, 58, 237, 0.32);
+  --accent-soft: rgba(124, 58, 237, 0.11);
+  --accent-glow: rgba(124, 58, 237, 0.24);
 }
 
 html.dark[data-accent="violet"] {
   --accent-solid: #8b5cf6;
   --accent-solid-hover: #a78bfa;
   --accent-fg: #a78bfa;
-  --accent-border: rgba(167, 139, 250, 0.28);
-  --accent-soft: rgba(139, 92, 246, 0.14);
+  --accent-border: rgba(167, 139, 250, 0.3);
+  --accent-soft: rgba(139, 92, 246, 0.15);
+  --accent-glow: rgba(167, 139, 250, 0.27);
 }
 
 html[data-accent="amber"] {
   --accent-solid: #d97706;
   --accent-solid-hover: #b45309;
   --accent-fg: #d97706;
-  --accent-border: rgba(217, 119, 6, 0.3);
-  --accent-soft: rgba(217, 119, 6, 0.1);
+  --accent-border: rgba(217, 119, 6, 0.32);
+  --accent-soft: rgba(217, 119, 6, 0.11);
+  --accent-glow: rgba(245, 158, 11, 0.24);
 }
 
 html.dark[data-accent="amber"] {
   --accent-solid: #f59e0b;
   --accent-solid-hover: #fbbf24;
   --accent-fg: #fbbf24;
-  --accent-border: rgba(251, 191, 36, 0.28);
-  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-border: rgba(251, 191, 36, 0.3);
+  --accent-soft: rgba(245, 158, 11, 0.15);
+  --accent-glow: rgba(251, 191, 36, 0.25);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  img {
+    image-rendering: high-quality;
   }
 
   h1, h2, h3, .font-display {
@@ -96,11 +164,25 @@ html.dark[data-accent="amber"] {
 }
 
 .app-canvas {
-  background-image: radial-gradient(900px 420px at 50% -120px, rgba(14, 165, 233, 0.06), transparent 70%);
+  position: relative;
+  background-image: radial-gradient(1200px 560px at 50% -140px, var(--accent-soft), transparent 72%);
 }
 
-html.dark .app-canvas {
-  background-image: radial-gradient(1000px 480px at 50% -140px, rgba(56, 189, 248, 0.08), transparent 72%);
+.cinema-header {
+  backdrop-filter: blur(var(--surface-blur));
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+}
+
+.cinema-blur-backdrop {
+  filter: blur(var(--card-blur));
+}
+
+.spotlight-cone {
+  background:
+    radial-gradient(960px 560px at 66% 18%, var(--accent-glow), transparent 68%),
+    conic-gradient(from 196deg at 64% -8%, transparent 0deg, var(--accent-soft) 18deg, transparent 42deg);
+  opacity: calc(var(--spotlight-alpha) * 5.2);
+  transition: opacity 0.28s ease;
 }
 
 .accent-fg {
@@ -113,12 +195,13 @@ html.dark .app-canvas {
 
 .accent-nav-bar {
   background-color: var(--accent-fg);
+  box-shadow: 0 0 12px var(--accent-glow);
 }
 
 .accent-solid-btn {
   background-color: var(--accent-solid);
   color: var(--accent-solid-text);
-  transition: background-color 0.16s var(--ease-spring), transform 0.16s var(--ease-spring), box-shadow 0.18s var(--ease-spring);
+  transition: background-color 0.16s var(--ease-spring), transform 0.16s var(--ease-spring), box-shadow 0.2s var(--ease-spring);
 }
 
 .accent-solid-btn:hover {
@@ -143,11 +226,24 @@ html.dark .app-canvas {
   transition:
     transform 0.22s var(--ease-spring),
     border-color 0.2s ease,
-    box-shadow 0.22s var(--ease-spring);
+    box-shadow 0.24s var(--ease-spring);
 }
 
 .card-interactive:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
+}
+
+.card-cinema {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, var(--rim-alpha)),
+    var(--cinema-shadow);
+}
+
+.card-cinema:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--rim-alpha) * 1.5)),
+    var(--cinema-shadow),
+    0 0 30px -10px var(--accent-glow);
 }
 
 .card-media-box {
@@ -162,6 +258,18 @@ html.dark .app-canvas {
   z-index: 10;
   height: 100%;
   aspect-ratio: 1 / 1;
+  max-width: 100%;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-portrait-frame {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  aspect-ratio: 3 / 4;
   max-width: 100%;
   margin-inline: auto;
   display: flex;

@@ -6,6 +6,7 @@ import HomeLanding from './components/HomeLanding.jsx';
 import HeroSpotlight from './components/HeroSpotlight.jsx';
 import GameGrid from './components/GameGrid.jsx';
 import GamePlayer from './components/GamePlayer.jsx';
+import DownloadsView from './components/DownloadsView.jsx';
 import WebProxyView from './components/WebProxyView.jsx';
 import MiscToolsView from './components/MiscToolsView.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
@@ -31,6 +32,7 @@ const SPOTLIGHT_PREFERRED_IDS = ['infinite-craft', 'super-mario-64', 'gta-3', 'd
 
 export default function App() {
   const [games, setGames] = useState([]);
+  const [downloads, setDownloads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
@@ -40,8 +42,9 @@ export default function App() {
   const [favorites, setFavorites] = useState(() => getFavorites());
   const [recentList, setRecentList] = useState(() => getRecentGames());
 
-  const [currentScreen, setCurrentScreen] = useState(() => prefs.startScreen); // 'home' | 'catalog' | 'proxy' | 'misc-tools'
+  const [currentScreen, setCurrentScreen] = useState(() => prefs.startScreen); // 'home' | 'catalog' | 'downloads' | 'proxy' | 'misc-tools'
   const [activeGameId, setActiveGameId] = useState(null);
+  const [selectedDownloadId, setSelectedDownloadId] = useState(null);
   const [activeView, setActiveView] = useState('catalog'); // 'catalog' | 'favorites' | 'recent'
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -97,13 +100,22 @@ export default function App() {
       try {
         setLoading(true);
         setLoadError('');
-        const res = await fetch('./data/games.json', { cache: 'no-store' });
-        if (!res.ok) {
-          throw new Error(`Failed to load catalog (${res.status})`);
+        const [gamesRes, downloadsRes] = await Promise.all([
+          fetch('./data/games.json', { cache: 'no-store' }),
+          fetch('./data/downloads.json', { cache: 'no-store' }).catch(() => null),
+        ]);
+
+        if (!gamesRes.ok) {
+          throw new Error(`Failed to load catalog (${gamesRes.status})`);
         }
-        const data = await res.json();
+
+        const data = await gamesRes.json();
+        const downloadsData =
+          downloadsRes && downloadsRes.ok ? await downloadsRes.json().catch(() => ({})) : {};
+
         if (!cancelled) {
           setGames(Array.isArray(data.games) ? data.games : []);
+          setDownloads(Array.isArray(downloadsData.downloads) ? downloadsData.downloads : []);
         }
       } catch (err) {
         if (!cancelled) {
@@ -154,11 +166,11 @@ export default function App() {
 
     add(featuredGame);
     for (const id of SPOTLIGHT_PREFERRED_IDS) {
-      if (picks.length >= 4) break;
+      if (picks.length >= 5) break;
       add(games.find((g) => g.id === id));
     }
     for (const game of games) {
-      if (picks.length >= 4) break;
+      if (picks.length >= 5) break;
       if (game.thumbnail) add(game);
     }
 
@@ -166,6 +178,11 @@ export default function App() {
   }, [games, featuredGame]);
 
   const recentIds = useMemo(() => recentList.map((r) => r.id), [recentList]);
+
+  const recentGames = useMemo(() => {
+    const map = new Map(games.map((g) => [g.id, g]));
+    return recentList.map((entry) => map.get(entry.id)).filter(Boolean);
+  }, [games, recentList]);
 
   const totalGamesCount = useMemo(
     () =>
@@ -197,6 +214,21 @@ export default function App() {
     list.sort((a, b) => a.title.localeCompare(b.title));
     return list;
   }, [games, activeView, activeCategory, searchQuery, favorites, recentIds]);
+
+  const filteredDownloads = useMemo(() => {
+    let list = [...downloads];
+    if (activeView !== 'catalog') {
+      return [];
+    }
+    if (activeCategory !== 'All') {
+      list = list.filter((d) => d.category === activeCategory);
+    }
+    if (searchQuery.trim()) {
+      list = list.filter((d) => matchesGameSearch(d, searchQuery));
+    }
+    list.sort((a, b) => a.title.localeCompare(b.title));
+    return list;
+  }, [downloads, activeView, activeCategory, searchQuery]);
 
   const activeGame = useMemo(
     () => games.find((g) => g.id === activeGameId) || null,
@@ -236,6 +268,15 @@ export default function App() {
     setActiveView('catalog');
     setActiveCategory('All');
     setSearchQuery('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectDownloads = (downloadId = null) => {
+    setActiveGameId(null);
+    if (typeof downloadId === 'string' && downloadId) {
+      setSelectedDownloadId(downloadId);
+    }
+    setCurrentScreen('downloads');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -319,11 +360,13 @@ export default function App() {
           searchQuery={searchQuery}
           showTopStrip={prefs.showTopStrip}
           totalGames={totalGamesCount}
+          totalDownloads={downloads.length}
           totalCategories={Math.max(0, categories.length - 1)}
           favoritesCount={favorites.length}
           onSearchChange={handleHeaderSearchChange}
           onSelectLanding={handleSelectLanding}
           onSelectAllGames={handleSelectAllGames}
+          onSelectDownloads={() => handleSelectDownloads()}
           onSelectView={handleSelectView}
           onSelectProxy={handleSelectProxy}
           onSelectMiscTools={handleSelectMiscTools}
@@ -368,19 +411,34 @@ export default function App() {
                   game={activeGame}
                   allGames={games}
                   theme={theme}
+                  stageResolution={prefs.stageResolution}
                   isFavorite={favorites.includes(activeGame.id)}
                   reloadSignal={reloadSignal}
                   onBack={() => setActiveGameId(null)}
                   onSelectGame={handlePlayGame}
                   onToggleFavorite={handleToggleFavorite}
+                  onChangeStageResolution={(stageResolution) => handleUpdatePrefs({ stageResolution })}
                 />
               ) : currentScreen === 'home' ? (
                 <HomeLanding
                   games={games}
+                  downloads={downloads}
+                  recentGames={recentGames}
                   showTopStrip={prefs.showTopStrip}
                   reducedMotion={prefs.reducedMotion}
+                  visualQuality={prefs.visualQuality}
                   onEnterCatalog={handleSelectAllGames}
+                  onEnterDownloads={handleSelectDownloads}
                   onPlayGame={handlePlayGame}
+                />
+              ) : currentScreen === 'downloads' ? (
+                <DownloadsView
+                  downloads={downloads}
+                  selectedDownloadId={selectedDownloadId}
+                  onSelectDownload={setSelectedDownloadId}
+                  visualQuality={prefs.visualQuality}
+                  spotlightGlow={prefs.spotlightGlow}
+                  onBackToCatalog={handleSelectAllGames}
                 />
               ) : currentScreen === 'proxy' ? (
                 <WebProxyView onBackToCatalog={handleSelectAllGames} />
@@ -398,12 +456,17 @@ export default function App() {
                     <HeroSpotlight
                       featuredGame={featuredGame}
                       spotlightGames={spotlightGames}
+                      visualQuality={prefs.visualQuality}
+                      spotlightGlow={prefs.spotlightGlow}
+                      downloadsCount={downloads.length}
                       onPlayGame={handlePlayGame}
                       onBrowseAll={scrollToCatalog}
+                      onOpenDownloads={() => handleSelectDownloads()}
                     />
                   )}
                   <GameGrid
                     games={filteredGames}
+                    downloads={filteredDownloads}
                     categories={categories}
                     activeCategory={activeCategory}
                     activeView={activeView}
@@ -418,6 +481,7 @@ export default function App() {
                     onResetFilters={handleResetFilters}
                     onPlayGame={handlePlayGame}
                     onToggleFavorite={handleToggleFavorite}
+                    onOpenDownloads={handleSelectDownloads}
                   />
                 </div>
               )}
@@ -426,7 +490,7 @@ export default function App() {
         </main>
 
         <AnimatePresence>
-          {showScrollTop && currentScreen === 'catalog' && !activeGame && (
+          {showScrollTop && (currentScreen === 'catalog' || currentScreen === 'downloads') && !activeGame && (
             <motion.button
               key="scroll-to-top"
               type="button"
@@ -439,7 +503,7 @@ export default function App() {
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               aria-label="Scroll back to top"
               title="Back to top"
-              className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700/90 text-slate-700 dark:text-slate-100 shadow-lg hover:border-cyan-500/60 dark:hover:border-cyan-400/60 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+              className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-white/95 dark:bg-slate-900/95 cinema-header border border-slate-200 dark:border-slate-700/90 text-slate-700 dark:text-slate-100 shadow-lg hover:border-cyan-500/60 dark:hover:border-cyan-400/60 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
             >
               <ArrowUp className="w-4 h-4" aria-hidden="true" />
             </motion.button>

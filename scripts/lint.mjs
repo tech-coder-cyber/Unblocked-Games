@@ -58,10 +58,23 @@ async function run() {
     }
   }
 
+  const downloadsJsonPath = path.join(rootDir, 'public', 'data', 'downloads.json');
+  if (fs.existsSync(downloadsJsonPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(downloadsJsonPath, 'utf8'));
+      if (!Array.isArray(parsed.downloads)) {
+        throw new Error('downloads.json must contain a "downloads" array');
+      }
+    } catch (err) {
+      hasErrors = true;
+      console.error(`Invalid public/data/downloads.json: ${err.message}`);
+    }
+  }
+
   if (hasErrors) {
     process.exit(1);
   }
-  console.log(`Checked ${jsFiles.length} JavaScript files and games.json with zero errors.`);
+  console.log(`Checked ${jsFiles.length} JavaScript files, games.json, and downloads.json with zero errors.`);
 }
 
 run();

@@ -7,17 +7,21 @@ import {
   X,
   Check,
   Palette,
+  Monitor,
   LayoutGrid,
   Shield,
   Database,
   Download,
   Upload,
   AlertCircle,
+  Play,
 } from 'lucide-react';
 import {
   ACCENT_PRESETS,
   PANIC_URL_PRESETS,
+  STAGE_RESOLUTION_PRESETS,
   TAB_CLOAK_PRESETS,
+  VISUAL_QUALITY_PRESETS,
   exportAllSiteData,
   formatBytes,
   getSiteDataSummary,
@@ -26,6 +30,7 @@ import {
 
 const TABS = [
   { id: 'appearance', label: 'Appearance', icon: Palette },
+  { id: 'resolution', label: 'Display & Quality', icon: Monitor },
   { id: 'layout', label: 'Layout', icon: LayoutGrid },
   { id: 'privacy', label: 'Privacy', icon: Shield },
   { id: 'data', label: 'Save Data', icon: Database },
@@ -64,6 +69,40 @@ function ToggleRow({ title, description, checked, onChange }) {
         />
       </span>
     </button>
+  );
+}
+
+function LiveVisualPreview({ theme, prefs }) {
+  const qualityLabel =
+    VISUAL_QUALITY_PRESETS.find((q) => q.id === prefs.visualQuality)?.label || 'Balanced';
+  const stageLabel =
+    STAGE_RESOLUTION_PRESETS.find((r) => r.id === prefs.stageResolution)?.label || 'Native Fit';
+
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-4">
+      {prefs.spotlightGlow && prefs.visualQuality !== 'low' && (
+        <div className="spotlight-cone absolute inset-0 pointer-events-none" aria-hidden="true" />
+      )}
+      <div className="relative flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-[11px] font-semibold accent-fg">Live Console Preview</div>
+          <div className="font-display text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+            {theme === 'dark' ? 'Dark Cinema' : 'Light Studio'} · {qualityLabel} · {stageLabel}
+          </div>
+          <div className="mt-1 h-1 w-24 rounded-full accent-nav-bar" aria-hidden="true" />
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold shadow-sm">
+            <Play className="w-3 h-3 fill-current" aria-hidden="true" />
+            <span>Launch</span>
+          </span>
+          <span className="inline-flex items-center px-3 py-1.5 rounded-lg accent-solid-btn text-xs font-bold shadow-sm">
+            Accent
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -191,7 +230,7 @@ export default function SettingsModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="settings-modal-title"
@@ -205,7 +244,7 @@ export default function SettingsModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-xl max-h-[88vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 accent-border-panel shadow-2xl overflow-hidden"
+            className="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 accent-border-panel shadow-2xl overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
@@ -214,10 +253,10 @@ export default function SettingsModal({
                   id="settings-modal-title"
                   className="font-display text-lg font-bold text-slate-900 dark:text-slate-50"
                 >
-                  Settings
+                  Console Settings
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Customize theme, catalog layout, tab cloak, and save backups.
+                  Customize cinema appearance, stage resolution, storefront layout, and backups.
                 </p>
               </div>
               <motion.button
@@ -231,11 +270,11 @@ export default function SettingsModal({
               </motion.button>
             </div>
 
-            {/* Navigation Tabs with sliding accent pill */}
+            {/* Mobile Horizontal Tabs */}
             <div
               role="tablist"
               aria-label="Settings sections"
-              className="no-scrollbar px-6 pt-3 pb-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto shrink-0"
+              className="md:hidden no-scrollbar px-4 pt-3 pb-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto shrink-0"
             >
               {TABS.map((tab) => {
                 const Icon = tab.icon;
@@ -258,7 +297,7 @@ export default function SettingsModal({
                   >
                     {selected && (
                       <motion.span
-                        layoutId="settings-tab-pill"
+                        layoutId="settings-tab-pill-mobile"
                         transition={{ type: 'spring', stiffness: 460, damping: 34 }}
                         className="absolute inset-0 rounded-lg accent-solid-btn"
                       />
@@ -270,455 +309,589 @@ export default function SettingsModal({
               })}
             </div>
 
-            {/* Tab Body */}
-            <div className="p-6 space-y-6 overflow-y-auto flex-1">
-              <AnimatePresence>
-                {statusBanner && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16 }}
-                    role="status"
-                    className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-medium ${
-                      statusBanner.type === 'error'
-                        ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
-                        : 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
-                    }`}
-                  >
-                    {statusBanner.type === 'error' ? (
-                      <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    ) : (
-                      <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    )}
-                    <span>{statusBanner.text}</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+            {/* Split Body (Desktop Rail + Content Pane) */}
+            <div className="flex flex-1 min-h-0 overflow-hidden">
+              <aside
+                aria-label="Settings navigation"
+                className="hidden md:flex flex-col gap-1 w-52 shrink-0 p-3 border-r border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50"
+              >
+                {TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const selected = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setStatusBanner(null);
+                      }}
+                      className={`relative flex items-center gap-2.5 px-3.5 py-2.5 min-h-[40px] rounded-xl text-xs font-semibold text-left transition-colors cursor-pointer ${
+                        selected
+                          ? 'text-[var(--accent-solid-text)]'
+                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-slate-100'
+                      }`}
+                    >
+                      {selected && (
+                        <motion.span
+                          layoutId="settings-tab-rail"
+                          transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                          className="absolute inset-0 rounded-xl accent-solid-btn"
+                        />
+                      )}
+                      <Icon className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span className="relative z-10 truncate">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </aside>
 
-              <AnimatePresence mode="wait" initial={false}>
-                {activeTab === 'appearance' && (
-                  <motion.div
-                    key="tab-appearance"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        Color Mode
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Switch between light and dark mode across the catalog and game launchers.
-                      </p>
-                      <div className="mt-3 grid grid-cols-2 gap-3">
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => onChangeTheme('light')}
-                          aria-pressed={theme === 'light'}
-                          className={optionClass(theme === 'light')}
-                        >
-                          <Sun className="w-4 h-4" aria-hidden="true" />
-                          <span>Light Mode</span>
-                        </motion.button>
+              {/* Tab Content Pane */}
+              <div className="p-6 space-y-6 overflow-y-auto flex-1">
+                <AnimatePresence>
+                  {statusBanner && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16 }}
+                      role="status"
+                      className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-medium ${
+                        statusBanner.type === 'error'
+                          ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
+                          : 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                      }`}
+                    >
+                      {statusBanner.type === 'error' ? (
+                        <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{statusBanner.text}</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => onChangeTheme('dark')}
-                          aria-pressed={theme === 'dark'}
-                          className={optionClass(theme === 'dark')}
-                        >
-                          <Moon className="w-4 h-4" aria-hidden="true" />
-                          <span>Dark Mode</span>
-                        </motion.button>
-                      </div>
-                    </div>
+                <AnimatePresence mode="wait" initial={false}>
+                  {activeTab === 'appearance' && (
+                    <motion.div
+                      key="tab-appearance"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-6"
+                    >
+                      <LiveVisualPreview theme={theme} prefs={prefs} />
 
-                    <hr className="border-slate-200 dark:border-slate-800" />
-
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        Accent Palette
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Personalize highlights, active filters, and primary action accents.
-                      </p>
-                      <div className="mt-3 grid grid-cols-2 gap-2.5">
-                        {ACCENT_PRESETS.map((preset) => {
-                          const selected = prefs.accent === preset.id;
-                          return (
-                            <motion.button
-                              key={preset.id}
-                              type="button"
-                              whileTap={{ scale: 0.98 }}
-                              onClick={() => onUpdatePrefs({ accent: preset.id })}
-                              aria-pressed={selected}
-                              className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 min-h-[42px] rounded-xl border text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                                selected
-                                  ? 'accent-soft-box'
-                                  : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                              }`}
-                            >
-                              <span className="flex items-center gap-2.5 min-w-0">
-                                <span
-                                  className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/15"
-                                  style={{ backgroundColor: preset.swatch }}
-                                  aria-hidden="true"
-                                />
-                                <span className="truncate">{preset.label}</span>
-                              </span>
-                              {selected && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
-                            </motion.button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <hr className="border-slate-200 dark:border-slate-800" />
-
-                    <div className="space-y-3">
-                      <ToggleRow
-                        title="Show Top Clock & Library Strip"
-                        description="Displays live clock, date, game count, and saved counter above navigation."
-                        checked={prefs.showTopStrip}
-                        onChange={(val) => onUpdatePrefs({ showTopStrip: val })}
-                      />
-                      <ToggleRow
-                        title="Reduced Motion & Effects"
-                        description="Pauses landing canvas particles and minimizes transitions for smoother Chromebook battery life."
-                        checked={prefs.reducedMotion}
-                        onChange={(val) => onUpdatePrefs({ reducedMotion: val })}
-                      />
-                    </div>
-                  </motion.div>
-                )}
-
-                {activeTab === 'layout' && (
-                  <motion.div
-                    key="tab-layout"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        Startup Screen
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Choose whether opening Recess Arcade starts on the Home Directory or straight in All Games.
-                      </p>
-                      <div className="mt-3 grid grid-cols-2 gap-3">
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => onUpdatePrefs({ startScreen: 'home' })}
-                          aria-pressed={prefs.startScreen === 'home'}
-                          className={optionClass(prefs.startScreen === 'home')}
-                        >
-                          Home Directory
-                        </motion.button>
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => onUpdatePrefs({ startScreen: 'catalog' })}
-                          aria-pressed={prefs.startScreen === 'catalog'}
-                          className={optionClass(prefs.startScreen === 'catalog')}
-                        >
-                          Game Catalog
-                        </motion.button>
-                      </div>
-                    </div>
-
-                    <hr className="border-slate-200 dark:border-slate-800" />
-
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        Catalog Grid Density
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Switch between roomy 3-column cards and dense 4-column browsing on desktop screens.
-                      </p>
-                      <div className="mt-3 grid grid-cols-2 gap-3">
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => onUpdatePrefs({ gridDensity: 'comfortable' })}
-                          aria-pressed={prefs.gridDensity === 'comfortable'}
-                          className={optionClass(prefs.gridDensity === 'comfortable')}
-                        >
-                          Comfortable (3-Col)
-                        </motion.button>
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => onUpdatePrefs({ gridDensity: 'compact' })}
-                          aria-pressed={prefs.gridDensity === 'compact'}
-                          className={optionClass(prefs.gridDensity === 'compact')}
-                        >
-                          Compact (4-Col)
-                        </motion.button>
-                      </div>
-                    </div>
-
-                    <ToggleRow
-                      title="Show Game Descriptions on Cards"
-                      description="Hide descriptions for cleaner, faster visual scanning across large grids."
-                      checked={prefs.showDescriptions}
-                      onChange={(val) => onUpdatePrefs({ showDescriptions: val })}
-                    />
-                  </motion.div>
-                )}
-
-                {activeTab === 'privacy' && (
-                  <motion.div
-                    key="tab-privacy"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        Browser Tab Cloak
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Instantly disguise the page title and browser favicon.
-                      </p>
-                      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {TAB_CLOAK_PRESETS.map((preset) => {
-                          const active = tabCloak === preset.id;
-                          return (
-                            <motion.button
-                              key={preset.id}
-                              type="button"
-                              whileTap={{ scale: 0.98 }}
-                              onClick={() => onChangeCloak(preset.id)}
-                              aria-pressed={active}
-                              className={`flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[42px] rounded-xl border text-left text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                                active
-                                  ? 'accent-soft-box'
-                                  : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                              }`}
-                            >
-                              <span className="truncate">{preset.label}</span>
-                              {active && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
-                            </motion.button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <hr className="border-slate-200 dark:border-slate-800" />
-
-                    <div className="space-y-3">
-                      <ToggleRow
-                        title="Enable Panic Shortcut (Shift + P)"
-                        description="Press Shift + P anywhere outside text boxes to quickly redirect the tab."
-                        checked={prefs.panicEnabled}
-                        onChange={(val) => onUpdatePrefs({ panicEnabled: val })}
-                      />
-
-                      <div className="space-y-2.5">
-                        <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          Panic Destination URL
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {PANIC_URL_PRESETS.map((item) => (
-                            <button
-                              key={item.url}
-                              type="button"
-                              onClick={() => {
-                                setCustomPanicUrl(item.url);
-                                onUpdatePrefs({ panicUrl: item.url });
-                              }}
-                              className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
-                                prefs.panicUrl === item.url
-                                  ? 'accent-soft-box'
-                                  : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                              }`}
-                            >
-                              {item.label}
-                            </button>
-                          ))}
-                        </div>
-                        <form onSubmit={handleSavePanicUrl} className="flex items-center gap-2">
-                          <input
-                            type="url"
-                            value={customPanicUrl}
-                            onChange={(e) => setCustomPanicUrl(e.target.value)}
-                            placeholder="https://classroom.google.com"
-                            aria-label="Custom panic redirect URL"
-                            className="flex-1 px-3 py-2 min-h-[38px] text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                          />
-                          <button
-                            type="submit"
-                            className="px-3.5 py-2 min-h-[38px] rounded-lg accent-solid-btn text-xs font-bold cursor-pointer shrink-0"
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Color Mode
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Switch between light and dark mode across the catalog and game launchers.
+                        </p>
+                        <div className="mt-3 grid grid-cols-2 gap-3">
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => onChangeTheme('light')}
+                            aria-pressed={theme === 'light'}
+                            className={optionClass(theme === 'light')}
                           >
-                            Save URL
-                          </button>
-                        </form>
-                      </div>
-                    </div>
+                            <Sun className="w-4 h-4" aria-hidden="true" />
+                            <span>Light Mode</span>
+                          </motion.button>
 
-                    <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
-                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                        Keyboard Shortcuts
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600 dark:text-slate-400">
-                        <div className="flex items-center justify-between gap-2">
-                          <span>Search</span>
-                          <kbd className="font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 border-b-2 dark:border-slate-700">
-                            /
-                          </kbd>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span>Close / Blur</span>
-                          <kbd className="font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 border-b-2 dark:border-slate-700">
-                            Esc
-                          </kbd>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span>Panic</span>
-                          <kbd className="font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 border-b-2 dark:border-slate-700">
-                            Shift+P
-                          </kbd>
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => onChangeTheme('dark')}
+                            aria-pressed={theme === 'dark'}
+                            className={optionClass(theme === 'dark')}
+                          >
+                            <Moon className="w-4 h-4" aria-hidden="true" />
+                            <span>Dark Mode</span>
+                          </motion.button>
                         </div>
                       </div>
-                    </div>
-                  </motion.div>
-                )}
 
-                {activeTab === 'data' && (
-                  <motion.div
-                    key="tab-data"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        Browser Site Data
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Favorites, play history, and custom preferences are saved locally inside your browser.
-                      </p>
+                      <hr className="border-slate-200 dark:border-slate-800" />
 
-                      <dl className="mt-3 grid grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
-                        <div>
-                          <dt className="text-slate-500 dark:text-slate-400">Favorites</dt>
-                          <dd className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                            {summary.favoritesCount}
-                          </dd>
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Accent Palette
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Personalize highlights, spotlights, active filters, and focus rings.
+                        </p>
+                        <div className="mt-3 grid grid-cols-2 gap-2.5">
+                          {ACCENT_PRESETS.map((preset) => {
+                            const selected = prefs.accent === preset.id;
+                            return (
+                              <motion.button
+                                key={preset.id}
+                                type="button"
+                                whileTap={{ scale: 0.98 }}
+                                onClick={() => onUpdatePrefs({ accent: preset.id })}
+                                aria-pressed={selected}
+                                className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 min-h-[42px] rounded-xl border text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                                  selected
+                                    ? 'accent-soft-box'
+                                    : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                }`}
+                              >
+                                <span className="flex items-center gap-2.5 min-w-0">
+                                  <span
+                                    className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/15"
+                                    style={{ backgroundColor: preset.swatch }}
+                                    aria-hidden="true"
+                                  />
+                                  <span className="truncate">{preset.label}</span>
+                                </span>
+                                {selected && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                              </motion.button>
+                            );
+                          })}
                         </div>
-                        <div>
-                          <dt className="text-slate-500 dark:text-slate-400">Recent Plays</dt>
-                          <dd className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                            {summary.recentCount}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500 dark:text-slate-400">Storage Used</dt>
-                          <dd className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                            {formatBytes(summary.totalBytes)}
-                          </dd>
-                        </div>
-                      </dl>
-                    </div>
+                      </div>
 
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        Backup &amp; Restore
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Transfer your favorites, play history, and settings between devices via JSON.
-                      </p>
-                      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={handleExportBackup}
-                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-                        >
-                          <Download className="w-4 h-4" aria-hidden="true" />
-                          <span>Export Backup</span>
-                        </motion.button>
+                      <hr className="border-slate-200 dark:border-slate-800" />
 
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => fileInputRef.current?.click()}
-                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-                        >
-                          <Upload className="w-4 h-4" aria-hidden="true" />
-                          <span>Import Backup</span>
-                        </motion.button>
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          accept="application/json,.json"
-                          onChange={handleImportFile}
-                          className="hidden"
+                      <div className="space-y-3">
+                        <ToggleRow
+                          title="Show Top Clock & Library Strip"
+                          description="Adds a compact utility strip with live time, game count, and saved counter above the top bar."
+                          checked={prefs.showTopStrip}
+                          onChange={(val) => onUpdatePrefs({ showTopStrip: val })}
+                        />
+                        <ToggleRow
+                          title="Reduced Motion & Effects"
+                          description="Pauses landing canvas particles and minimizes transitions for longer battery life."
+                          checked={prefs.reducedMotion}
+                          onChange={(val) => onUpdatePrefs({ reducedMotion: val })}
                         />
                       </div>
-                    </div>
+                    </motion.div>
+                  )}
 
-                    <hr className="border-slate-200 dark:border-slate-800" />
+                  {activeTab === 'resolution' && (
+                    <motion.div
+                      key="tab-resolution"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-6"
+                    >
+                      <LiveVisualPreview theme={theme} prefs={prefs} />
 
-                    <div>
-                      {!confirmClear ? (
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => {
-                            setStatusBanner(null);
-                            setConfirmClear(true);
-                          }}
-                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/70 text-red-700 dark:text-red-300 text-sm font-semibold transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                          <span>Clear Site Data</span>
-                        </motion.button>
-                      ) : (
-                        <motion.div
-                          initial={{ opacity: 0, scale: 0.98 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ duration: 0.16 }}
-                          className="p-3.5 rounded-xl border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 space-y-2.5"
-                        >
-                          <p className="text-xs font-medium text-red-800 dark:text-red-200">
-                            This will erase all favorites, play history, tab cloak, and appearance settings.
-                          </p>
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={handleConfirmClear}
-                              className="flex-1 px-3 py-2 min-h-[40px] rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors cursor-pointer"
-                            >
-                              Confirm Clear Data
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmClear(false)}
-                              className="px-3 py-2 min-h-[40px] rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
-                            >
-                              Cancel
-                            </button>
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Visual Quality &amp; Effects
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Controls backdrop blur, spotlight lighting, shadows, and landing canvas sharpness. Balanced is default.
+                        </p>
+                        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {VISUAL_QUALITY_PRESETS.map((preset) => {
+                            const selected = prefs.visualQuality === preset.id;
+                            return (
+                              <motion.button
+                                key={preset.id}
+                                type="button"
+                                whileTap={{ scale: 0.98 }}
+                                onClick={() => onUpdatePrefs({ visualQuality: preset.id })}
+                                aria-pressed={selected}
+                                className={`flex flex-col items-start gap-1 p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                                  selected
+                                    ? 'accent-soft-box'
+                                    : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                }`}
+                              >
+                                <div className="w-full flex items-center justify-between gap-2">
+                                  <span className="text-sm font-bold">{preset.label}</span>
+                                  <span className="text-[11px] font-semibold opacity-80">
+                                    {preset.badge}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] opacity-80 leading-relaxed font-normal">
+                                  {preset.description}
+                                </p>
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <hr className="border-slate-200 dark:border-slate-800" />
+
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Game Stage Resolution
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Set the internal render target used when running browser games. Lower to 720p for extra speed, or raise to 1440p/4K for crisp detail.
+                        </p>
+                        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {STAGE_RESOLUTION_PRESETS.map((preset) => {
+                            const selected = prefs.stageResolution === preset.id;
+                            return (
+                              <motion.button
+                                key={preset.id}
+                                type="button"
+                                whileTap={{ scale: 0.98 }}
+                                onClick={() => onUpdatePrefs({ stageResolution: preset.id })}
+                                aria-pressed={selected}
+                                className={`flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[46px] rounded-xl border text-left transition-colors cursor-pointer ${
+                                  selected
+                                    ? 'accent-soft-box'
+                                    : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                }`}
+                              >
+                                <div>
+                                  <div className="text-xs sm:text-sm font-semibold">{preset.label}</div>
+                                  <div className="text-[11px] opacity-75 font-normal">{preset.detail}</div>
+                                </div>
+                                {selected && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <ToggleRow
+                        title="Dynamic Spotlight Glow"
+                        description="Enables overhead volumetric lighting cones and pointer-tracking glare on spotlight showcases."
+                        checked={prefs.spotlightGlow}
+                        onChange={(val) => onUpdatePrefs({ spotlightGlow: val })}
+                      />
+                    </motion.div>
+                  )}
+
+                  {activeTab === 'layout' && (
+                    <motion.div
+                      key="tab-layout"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-6"
+                    >
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Startup Screen
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Choose whether opening Recess Arcade starts on the Home Directory or straight in All Games.
+                        </p>
+                        <div className="mt-3 grid grid-cols-2 gap-3">
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => onUpdatePrefs({ startScreen: 'home' })}
+                            aria-pressed={prefs.startScreen === 'home'}
+                            className={optionClass(prefs.startScreen === 'home')}
+                          >
+                            Home Directory
+                          </motion.button>
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => onUpdatePrefs({ startScreen: 'catalog' })}
+                            aria-pressed={prefs.startScreen === 'catalog'}
+                            className={optionClass(prefs.startScreen === 'catalog')}
+                          >
+                            Game Catalog
+                          </motion.button>
+                        </div>
+                      </div>
+
+                      <hr className="border-slate-200 dark:border-slate-800" />
+
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Catalog Grid Density
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Switch between roomy 3-column cards and dense 4-column browsing on desktop screens.
+                        </p>
+                        <div className="mt-3 grid grid-cols-2 gap-3">
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => onUpdatePrefs({ gridDensity: 'comfortable' })}
+                            aria-pressed={prefs.gridDensity === 'comfortable'}
+                            className={optionClass(prefs.gridDensity === 'comfortable')}
+                          >
+                            Comfortable (3-Col)
+                          </motion.button>
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => onUpdatePrefs({ gridDensity: 'compact' })}
+                            aria-pressed={prefs.gridDensity === 'compact'}
+                            className={optionClass(prefs.gridDensity === 'compact')}
+                          >
+                            Compact (4-Col)
+                          </motion.button>
+                        </div>
+                      </div>
+
+                      <ToggleRow
+                        title="Show Game Descriptions on Cards"
+                        description="Hide descriptions for cleaner, faster visual scanning across large grids."
+                        checked={prefs.showDescriptions}
+                        onChange={(val) => onUpdatePrefs({ showDescriptions: val })}
+                      />
+                    </motion.div>
+                  )}
+
+                  {activeTab === 'privacy' && (
+                    <motion.div
+                      key="tab-privacy"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-6"
+                    >
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Browser Tab Cloak
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Instantly disguise the page title and browser favicon.
+                        </p>
+                        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {TAB_CLOAK_PRESETS.map((preset) => {
+                            const active = tabCloak === preset.id;
+                            return (
+                              <motion.button
+                                key={preset.id}
+                                type="button"
+                                whileTap={{ scale: 0.98 }}
+                                onClick={() => onChangeCloak(preset.id)}
+                                aria-pressed={active}
+                                className={`flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[42px] rounded-xl border text-left text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                                  active
+                                    ? 'accent-soft-box'
+                                    : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                }`}
+                              >
+                                <span className="truncate">{preset.label}</span>
+                                {active && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <hr className="border-slate-200 dark:border-slate-800" />
+
+                      <div className="space-y-3">
+                        <ToggleRow
+                          title="Enable Panic Shortcut (Shift + P)"
+                          description="Press Shift + P anywhere outside text boxes to quickly redirect the tab."
+                          checked={prefs.panicEnabled}
+                          onChange={(val) => onUpdatePrefs({ panicEnabled: val })}
+                        />
+
+                        <div className="space-y-2.5">
+                          <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                            Panic Destination URL
                           </div>
-                        </motion.div>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                          <div className="flex flex-wrap gap-1.5">
+                            {PANIC_URL_PRESETS.map((item) => (
+                              <button
+                                key={item.url}
+                                type="button"
+                                onClick={() => {
+                                  setCustomPanicUrl(item.url);
+                                  onUpdatePrefs({ panicUrl: item.url });
+                                }}
+                                className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                                  prefs.panicUrl === item.url
+                                    ? 'accent-soft-box'
+                                    : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                }`}
+                              >
+                                {item.label}
+                              </button>
+                            ))}
+                          </div>
+                          <form onSubmit={handleSavePanicUrl} className="flex items-center gap-2">
+                            <input
+                              type="url"
+                              value={customPanicUrl}
+                              onChange={(e) => setCustomPanicUrl(e.target.value)}
+                              placeholder="https://classroom.google.com"
+                              aria-label="Custom panic redirect URL"
+                              className="flex-1 px-3 py-2 min-h-[38px] text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                            />
+                            <button
+                              type="submit"
+                              className="px-3.5 py-2 min-h-[38px] rounded-lg accent-solid-btn text-xs font-bold cursor-pointer shrink-0"
+                            >
+                              Save URL
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+                        <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                          Keyboard Shortcuts
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600 dark:text-slate-400">
+                          <div className="flex items-center justify-between gap-2">
+                            <span>Search</span>
+                            <kbd className="font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 border-b-2 dark:border-slate-700">
+                              /
+                            </kbd>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span>Close / Exit Focus</span>
+                            <kbd className="font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 border-b-2 dark:border-slate-700">
+                              Esc
+                            </kbd>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span>Panic</span>
+                            <kbd className="font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 border-b-2 dark:border-slate-700">
+                              Shift+P
+                            </kbd>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {activeTab === 'data' && (
+                    <motion.div
+                      key="tab-data"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-6"
+                    >
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Browser Site Data
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Favorites, play history, and custom preferences are saved locally inside your browser.
+                        </p>
+
+                        <dl className="mt-3 grid grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                          <div>
+                            <dt className="text-slate-500 dark:text-slate-400">Favorites</dt>
+                            <dd className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                              {summary.favoritesCount}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500 dark:text-slate-400">Recent Plays</dt>
+                            <dd className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                              {summary.recentCount}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500 dark:text-slate-400">Storage Used</dt>
+                            <dd className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                              {formatBytes(summary.totalBytes)}
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Backup &amp; Restore
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Transfer your favorites, play history, and settings between devices via JSON.
+                        </p>
+                        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.98 }}
+                            onClick={handleExportBackup}
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                          >
+                            <Download className="w-4 h-4" aria-hidden="true" />
+                            <span>Export Backup</span>
+                          </motion.button>
+
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => fileInputRef.current?.click()}
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                          >
+                            <Upload className="w-4 h-4" aria-hidden="true" />
+                            <span>Import Backup</span>
+                          </motion.button>
+                          <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="application/json,.json"
+                            onChange={handleImportFile}
+                            className="hidden"
+                          />
+                        </div>
+                      </div>
+
+                      <hr className="border-slate-200 dark:border-slate-800" />
+
+                      <div>
+                        {!confirmClear ? (
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => {
+                              setStatusBanner(null);
+                              setConfirmClear(true);
+                            }}
+                            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/70 text-red-700 dark:text-red-300 text-sm font-semibold transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
+                            <span>Clear Site Data</span>
+                          </motion.button>
+                        ) : (
+                          <motion.div
+                            initial={{ opacity: 0, scale: 0.98 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.16 }}
+                            className="p-3.5 rounded-xl border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 space-y-2.5"
+                          >
+                            <p className="text-xs font-medium text-red-800 dark:text-red-200">
+                              This will erase all favorites, play history, tab cloak, and appearance settings.
+                            </p>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={handleConfirmClear}
+                                className="flex-1 px-3 py-2 min-h-[40px] rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                              >
+                                Confirm Clear Data
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmClear(false)}
+                                className="px-3 py-2 min-h-[40px] rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </motion.div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
           </motion.div>
         </motion.div>

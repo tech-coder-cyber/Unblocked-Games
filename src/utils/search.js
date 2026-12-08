@@ -1,6 +1,7 @@
 const SEARCH_ALIASES = [
   ['gta', 'grand theft auto'],
   ['gta 3', 'gta iii', 'grand theft auto 3', 'grand theft auto iii'],
+  ['gta sa', 'gta san andreas', 'san andreas', 'grand theft auto san andreas'],
   ['iii', '3'],
   ['pvz', 'plants vs zombies', 'plants vs. zombies'],
   ['fnaf', "five nights at freddy's", 'five nights at freddys'],
@@ -9,6 +10,10 @@ const SEARCH_ALIASES = [
   ['sm63', 'super mario 63'],
   ['wbwwb', 'we become what we behold'],
   ['cs', 'counter strike', 'counter-strike'],
+  ['cod', 'call of duty'],
+  ['mw', 'modern warfare'],
+  ['mw2', 'modern warfare 2'],
+  ['mw3', 'modern warfare 3'],
 ];
 
 function normalizeText(value) {

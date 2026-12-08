@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { LayoutGrid, Grid3x3 } from 'lucide-react';
+import { LayoutGrid, Grid3x3, Download, HardDriveDownload, ArrowRight } from 'lucide-react';
 import GameCard from './GameCard.jsx';
 
 const VIEW_TABS = [
@@ -10,6 +10,7 @@ const VIEW_TABS = [
 
 export default function GameGrid({
   games,
+  downloads = [],
   categories,
   activeCategory,
   activeView,
@@ -24,8 +25,10 @@ export default function GameGrid({
   onResetFilters,
   onPlayGame,
   onToggleFavorite,
+  onOpenDownloads,
 }) {
   const isCompact = gridDensity === 'compact';
+  const totalCount = games.length + downloads.length;
 
   return (
     <section
@@ -89,7 +92,7 @@ export default function GameGrid({
                 </button>
               )}
               <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
-                Showing {games.length} {games.length === 1 ? 'game' : 'games'} · Sorted A-Z
+                Showing {totalCount} {totalCount === 1 ? 'game' : 'games'} · Sorted A-Z
               </p>
             </div>
 
@@ -188,26 +191,162 @@ export default function GameGrid({
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
         >
-          {games.length > 0 ? (
-            <div
-              className={`mt-6 grid ${
-                isCompact
-                  ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'
-                  : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
-              }`}
-            >
-              {games.map((game) => (
-                <GameCard
-                  key={game.id}
-                  game={game}
-                  isFavorite={favorites.includes(game.id)}
-                  compact={isCompact}
-                  showDescription={showDescriptions}
-                  onPlay={onPlayGame}
-                  onToggleFavorite={onToggleFavorite}
-                />
-              ))}
-            </div>
+          {totalCount > 0 ? (
+            <>
+              {games.length > 0 && (
+                <div
+                  className={`mt-6 grid ${
+                    isCompact
+                      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'
+                      : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+                  }`}
+                >
+                  {games.map((game) => (
+                    <GameCard
+                      key={game.id}
+                      game={game}
+                      isFavorite={favorites.includes(game.id)}
+                      compact={isCompact}
+                      showDescription={showDescriptions}
+                      onPlay={onPlayGame}
+                      onToggleFavorite={onToggleFavorite}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Downloadable Games Section */}
+              {downloads.length > 0 && (
+                <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800/90">
+                  <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+                    <div className="flex items-center gap-2.5">
+                      <HardDriveDownload className="w-5 h-5 accent-fg shrink-0" aria-hidden="true" />
+                      <div>
+                        <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
+                          Downloadable Games
+                        </h2>
+                        <p className="text-xs text-slate-600 dark:text-slate-400">
+                          Full desktop releases packaged for local download.
+                        </p>
+                      </div>
+                    </div>
+
+                    {onOpenDownloads && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenDownloads()}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold accent-fg hover:underline cursor-pointer"
+                      >
+                        <span>Open Downloadable Spotlight</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div
+                    className={`grid ${
+                      isCompact
+                        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'
+                        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+                    }`}
+                  >
+                    {downloads.map((item) => (
+                      <article
+                        key={item.id}
+                        className="card-interactive card-cinema group flex flex-col bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl overflow-hidden"
+                      >
+                        <a
+                          href={item.downloadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Download ${item.title}`}
+                          className="card-media-box relative aspect-video w-full overflow-hidden bg-slate-950 cursor-pointer block"
+                        >
+                          {item.thumbnail && (
+                            item.imageFit === 'cover' ? (
+                              <img
+                                src={item.thumbnail}
+                                alt={item.title}
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                              />
+                            ) : (
+                              <>
+                                <img
+                                  src={item.thumbnail}
+                                  alt=""
+                                  aria-hidden="true"
+                                  referrerPolicy="no-referrer"
+                                  className="cinema-blur-backdrop absolute inset-0 w-full h-full object-cover opacity-50 scale-115 transition-transform duration-300 group-hover:scale-120"
+                                />
+                                <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
+                                <div className={`${item.imageFit === 'portrait' ? 'card-portrait-frame' : 'card-square-frame'} p-2`}>
+                                  <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950 ring-1 ring-white/20 shadow-lg flex items-center justify-center">
+                                    <img
+                                      src={item.thumbnail}
+                                      alt={item.title}
+                                      loading="lazy"
+                                      referrerPolicy="no-referrer"
+                                      className={`w-full h-full ${item.imageFit === 'portrait' ? 'object-cover' : 'object-contain'} transition-transform duration-300 ease-out group-hover:scale-[1.04]`}
+                                    />
+                                  </div>
+                                </div>
+                              </>
+                            )
+                          )}
+                        </a>
+
+                        <div className={`flex flex-col flex-1 ${isCompact ? 'p-4 gap-2.5' : 'p-5 gap-3'}`}>
+                          <div>
+                            <h3 className={`font-display ${isCompact ? 'text-base' : 'text-[17px]'} font-semibold text-slate-900 dark:text-slate-50 leading-snug tracking-tight`}>
+                              {item.title}
+                            </h3>
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                              <span className="accent-fg font-semibold">{item.category}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>Download Only</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{item.hostLabel || 'Drive'}</span>
+                            </div>
+                          </div>
+
+                          {showDescriptions && (
+                            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2 flex-1">
+                              {item.description}
+                            </p>
+                          )}
+
+                          <div className={`${showDescriptions ? 'pt-3' : 'mt-auto pt-3'} flex items-center gap-2.5 border-t border-slate-100 dark:border-slate-800/80`}>
+                            <motion.a
+                              whileTap={{ scale: 0.97 }}
+                              href={item.downloadUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-colors whitespace-nowrap"
+                            >
+                              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Download</span>
+                            </motion.a>
+
+                            {onOpenDownloads && (
+                              <motion.button
+                                type="button"
+                                whileTap={{ scale: 0.97 }}
+                                onClick={() => onOpenDownloads(item.id)}
+                                className="px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                              >
+                                Details
+                              </motion.button>
+                            )}
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
           ) : (
             <div className="mt-8 py-14 px-6 text-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-50">

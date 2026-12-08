@@ -16,8 +16,10 @@ export default function GameCard({
     setImgError(false);
   }, [game.thumbnail]);
 
+  const isContainOrPortrait = game.imageFit === 'contain' || game.imageFit === 'portrait';
+
   return (
-    <article className="card-interactive group flex flex-col bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs hover:shadow-lg dark:hover:shadow-slate-950/75 rounded-2xl overflow-hidden">
+    <article className="card-interactive card-cinema group flex flex-col bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl overflow-hidden">
       <button
         type="button"
         onClick={() => onPlay(game)}
@@ -25,17 +27,17 @@ export default function GameCard({
         className="card-media-box relative aspect-video w-full overflow-hidden bg-slate-100 dark:bg-slate-950 cursor-pointer block focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-cyan-500"
       >
         {!imgError && game.thumbnail ? (
-          game.imageFit === 'contain' ? (
+          isContainOrPortrait ? (
             <>
               <img
                 src={game.thumbnail}
                 alt=""
                 aria-hidden="true"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover opacity-50 blur-lg scale-115 transition-transform duration-300 ease-out group-hover:scale-120"
+                className="cinema-blur-backdrop absolute inset-0 w-full h-full object-cover opacity-50 scale-115 transition-transform duration-300 ease-out group-hover:scale-120"
               />
               <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
-              <div className="card-square-frame p-2">
+              <div className={`${game.imageFit === 'portrait' ? 'card-portrait-frame' : 'card-square-frame'} p-2`}>
                 <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950/55 ring-1 ring-white/15 shadow-md flex items-center justify-center">
                   <img
                     src={game.thumbnail}
@@ -43,7 +45,7 @@ export default function GameCard({
                     loading="lazy"
                     referrerPolicy="no-referrer"
                     onError={() => setImgError(true)}
-                    className="w-full h-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                    className={`w-full h-full ${game.imageFit === 'portrait' ? 'object-cover' : 'object-contain'} transition-transform duration-300 ease-out group-hover:scale-[1.04]`}
                   />
                 </div>
               </div>

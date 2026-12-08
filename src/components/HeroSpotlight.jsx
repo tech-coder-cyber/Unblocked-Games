@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Play, Gamepad2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring } from 'motion/react';
+import { Play, Gamepad2, ChevronLeft, ChevronRight, HardDriveDownload } from 'lucide-react';
 
 export default function HeroSpotlight({
   featuredGame,
   spotlightGames = [],
+  visualQuality = 'balanced',
+  spotlightGlow = true,
+  downloadsCount = 0,
   onPlayGame,
   onBrowseAll,
+  onOpenDownloads,
 }) {
   const pool =
     Array.isArray(spotlightGames) && spotlightGames.length > 0
@@ -17,13 +21,31 @@ export default function HeroSpotlight({
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [imgError, setImgError] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const cardRef = useRef(null);
+
+  const mouseX = useMotionValue(50);
+  const mouseY = useMotionValue(50);
+  const smoothX = useSpring(mouseX, { stiffness: 220, damping: 28 });
+  const smoothY = useSpring(mouseY, { stiffness: 220, damping: 28 });
+  const sheenBg = useMotionTemplate`radial-gradient(520px circle at ${smoothX}% ${smoothY}%, rgba(255, 255, 255, 0.18), transparent 58%)`;
 
   const safeIndex = pool.length > 0 ? activeIndex % pool.length : 0;
   const activeGame = pool[safeIndex] || featuredGame;
+  const interactiveSpotlight = visualQuality !== 'low' && spotlightGlow;
 
   useEffect(() => {
     setImgError(false);
   }, [activeGame?.thumbnail]);
+
+  // Subtle auto-rotation across featured spotlight slides
+  useEffect(() => {
+    if (pool.length <= 1 || isPaused) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveIndex((idx) => (idx + 1) % pool.length);
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [pool.length, isPaused]);
 
   if (!activeGame) return null;
 
@@ -35,9 +57,26 @@ export default function HeroSpotlight({
     setActiveIndex((idx) => (idx + 1) % pool.length);
   };
 
+  const handlePointerMove = (e) => {
+    if (!interactiveSpotlight || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    mouseX.set(((e.clientX - rect.left) / rect.width) * 100);
+    mouseY.set(((e.clientY - rect.top) / rect.height) * 100);
+  };
+
+  const handlePointerLeave = () => {
+    mouseX.set(50);
+    mouseY.set(50);
+  };
+
   return (
-    <section className="relative overflow-hidden border-b border-slate-200 dark:border-slate-800/80">
-      {/* Subtle blurred cover backdrop */}
+    <section
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="relative overflow-hidden border-b border-slate-200 dark:border-slate-800/80"
+    >
+      {/* Atmospheric blurred cover backdrop */}
       <AnimatePresence mode="wait" initial={false}>
         {!imgError && activeGame.thumbnail && (
           <motion.div
@@ -45,29 +84,37 @@ export default function HeroSpotlight({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
-            className="absolute inset-0 pointer-events-none hidden dark:block"
+            transition={{ duration: 0.4 }}
+            className="absolute inset-0 pointer-events-none"
             aria-hidden="true"
           >
             <img
               src={activeGame.thumbnail}
               alt=""
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover opacity-15 blur-2xl scale-110"
+              className="cinema-blur-backdrop w-full h-full object-cover opacity-14 dark:opacity-26 scale-115"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/80 to-slate-950" />
+            <div className="absolute inset-0 bg-gradient-to-b from-slate-50/82 via-slate-50/90 to-slate-50 dark:from-slate-950/60 dark:via-slate-950/80 dark:to-slate-950" />
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      {/* Overhead volumetric spotlight cone */}
+      {interactiveSpotlight && (
+        <div
+          className="spotlight-cone absolute inset-0 pointer-events-none"
+          aria-hidden="true"
+        />
+      )}
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-7 sm:pt-12 sm:pb-9">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left spotlight info column */}
+          {/* Left spotlight editorial column */}
           <div className="lg:col-span-5 flex flex-col justify-center">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`info-${activeGame.id}`}
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
@@ -75,7 +122,7 @@ export default function HeroSpotlight({
                 <p className="text-xs font-semibold accent-fg tracking-wide mb-2">
                   Featured Spotlight · {activeGame.category}
                 </p>
-                <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.1] text-balance">
+                <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.08] text-balance">
                   {activeGame.title}
                 </h1>
                 <p className="mt-4 text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-lg">
@@ -95,7 +142,7 @@ export default function HeroSpotlight({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onPlayGame(activeGame)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold shadow-lg shadow-emerald-500/20 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
               >
                 <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                 <span>Play Here</span>
@@ -104,48 +151,36 @@ export default function HeroSpotlight({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={onBrowseAll}
-                className="inline-flex items-center px-5 py-2.5 min-h-[44px] rounded-xl bg-white dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center px-5 py-2.5 min-h-[44px] rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Browse All Games
               </motion.button>
-
-              {pool.length > 1 && (
-                <div className="inline-flex items-center gap-1 ml-auto sm:ml-2">
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.92 }}
-                    onClick={handlePrev}
-                    aria-label="Previous spotlight game"
-                    className="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                  </motion.button>
-                  <span className="px-2 text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums select-none">
-                    {safeIndex + 1} / {pool.length}
-                  </span>
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.92 }}
-                    onClick={handleNext}
-                    aria-label="Next spotlight game"
-                    className="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                  </motion.button>
-                </div>
+              {downloadsCount > 0 && onOpenDownloads && (
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.97 }}
+                  onClick={onOpenDownloads}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <HardDriveDownload className="w-4 h-4 accent-fg" aria-hidden="true" />
+                  <span>Downloads ({downloadsCount})</span>
+                </motion.button>
               )}
             </div>
           </div>
 
-          {/* Right 16:9 unobstructed cover showcase */}
+          {/* Right 16:9 unobstructed cinema showcase frame */}
           <div className="lg:col-span-7">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
+                ref={cardRef}
                 key={`media-${activeGame.id}`}
                 initial={{ opacity: 0, scale: 0.985 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.985 }}
                 transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                onPointerMove={handlePointerMove}
+                onPointerLeave={handlePointerLeave}
                 onClick={() => onPlayGame(activeGame)}
                 role="button"
                 tabIndex={0}
@@ -156,27 +191,27 @@ export default function HeroSpotlight({
                   }
                 }}
                 aria-label={`Play ${activeGame.title}`}
-                className="card-media-box relative aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 group cursor-pointer shadow-lg dark:shadow-slate-950/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+                className="card-media-box card-cinema relative aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-white/12 bg-slate-900 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
               >
                 {!imgError && activeGame.thumbnail ? (
-                  activeGame.imageFit === 'contain' ? (
+                  activeGame.imageFit === 'contain' || activeGame.imageFit === 'portrait' ? (
                     <>
                       <img
                         src={activeGame.thumbnail}
                         alt=""
                         aria-hidden="true"
                         referrerPolicy="no-referrer"
-                        className="absolute inset-0 w-full h-full object-cover opacity-50 blur-lg scale-115"
+                        className="cinema-blur-backdrop absolute inset-0 w-full h-full object-cover opacity-50 scale-115"
                       />
                       <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
-                      <div className="card-square-frame p-4">
-                        <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950/45 ring-1 ring-white/15 shadow-lg flex items-center justify-center">
+                      <div className={`${activeGame.imageFit === 'portrait' ? 'card-portrait-frame' : 'card-square-frame'} p-4`}>
+                        <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950/50 ring-1 ring-white/20 shadow-xl flex items-center justify-center">
                           <img
                             src={activeGame.thumbnail}
                             alt={activeGame.title}
                             referrerPolicy="no-referrer"
                             onError={() => setImgError(true)}
-                            className="w-full h-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                            className={`w-full h-full ${activeGame.imageFit === 'portrait' ? 'object-cover' : 'object-contain'} transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
                           />
                         </div>
                       </div>
@@ -187,7 +222,7 @@ export default function HeroSpotlight({
                       alt={activeGame.title}
                       referrerPolicy="no-referrer"
                       onError={() => setImgError(true)}
-                      className="w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     />
                   )
                 ) : (
@@ -195,6 +230,15 @@ export default function HeroSpotlight({
                     <Gamepad2 className="w-12 h-12 mb-3 text-slate-400" aria-hidden="true" />
                     <span className="font-display text-lg font-semibold">{activeGame.title}</span>
                   </div>
+                )}
+
+                {/* Mouse-reactive spotlight sheen */}
+                {interactiveSpotlight && (
+                  <motion.div
+                    aria-hidden="true"
+                    style={{ background: sheenBg }}
+                    className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
+                  />
                 )}
 
                 <div
@@ -210,6 +254,88 @@ export default function HeroSpotlight({
             </AnimatePresence>
           </div>
         </div>
+
+        {/* Interactive Console Thumbnail Filmstrip */}
+        {pool.length > 1 && (
+          <div className="mt-7 pt-5 border-t border-slate-200/70 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div
+              className="no-scrollbar flex items-center gap-2.5 overflow-x-auto pb-1 flex-1"
+              role="tablist"
+              aria-label="Spotlight games"
+            >
+              {pool.map((item, idx) => {
+                const isCurrent = idx === safeIndex;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isCurrent}
+                    aria-label={`Spotlight ${idx + 1}: ${item.title}`}
+                    onClick={() => setActiveIndex(idx)}
+                    className={`relative group flex items-center gap-2.5 pr-3 pl-1.5 py-1.5 min-h-[48px] rounded-xl border transition-all duration-150 cursor-pointer shrink-0 max-w-[210px] ${
+                      isCurrent
+                        ? 'bg-white dark:bg-slate-900 accent-border-panel shadow-md'
+                        : 'bg-white/65 dark:bg-slate-900/55 border-slate-200/80 dark:border-white/10 opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <div className="w-14 h-9 rounded-lg overflow-hidden bg-slate-950 shrink-0 flex items-center justify-center">
+                      {item.thumbnail ? (
+                        <img
+                          src={item.thumbnail}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                          className={`w-full h-full ${item.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
+                        />
+                      ) : (
+                        <Gamepad2 className="w-4 h-4 text-slate-400" aria-hidden="true" />
+                      )}
+                    </div>
+                    <div className="min-w-0 text-left">
+                      <div className={`text-xs font-semibold truncate ${isCurrent ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                        {item.title}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        {item.category}
+                      </div>
+                    </div>
+                    {isCurrent && (
+                      <motion.span
+                        layoutId="hero-filmstrip-active"
+                        transition={{ type: 'spring', stiffness: 440, damping: 32 }}
+                        className="absolute inset-x-3 bottom-0 h-0.5 rounded-full accent-nav-bar"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 self-end sm:self-auto shrink-0">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={handlePrev}
+                aria-label="Previous spotlight game"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              </motion.button>
+              <span className="px-2 text-xs font-mono font-medium text-slate-500 dark:text-slate-400 tabular-nums select-none">
+                {String(safeIndex + 1).padStart(2, '0')} / {String(pool.length).padStart(2, '0')}
+              </span>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={handleNext}
+                aria-label="Next spotlight game"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </motion.button>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

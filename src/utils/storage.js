@@ -38,6 +38,41 @@ export const ACCENT_PRESETS = [
   { id: 'amber', label: 'Solar Amber', swatch: '#f59e0b' },
 ];
 
+export const VISUAL_QUALITY_PRESETS = [
+  {
+    id: 'low',
+    label: 'Low',
+    badge: 'Fast FPS',
+    description: 'Minimal blur & lightweight shadows for Chromebooks and battery life.',
+  },
+  {
+    id: 'balanced',
+    label: 'Balanced',
+    badge: 'Default',
+    description: 'Smooth glass depth, balanced spotlight lighting, and crisp artwork.',
+  },
+  {
+    id: 'high',
+    label: 'High',
+    badge: '1440p Crisp',
+    description: 'Deeper frosted glass, vibrant dual spotlights, and high-DPI canvas detail.',
+  },
+  {
+    id: 'ultra',
+    label: 'Ultra',
+    badge: '4K Cinema',
+    description: 'Maximum pixel crispness, interactive volumetric lighting, and cinema bloom.',
+  },
+];
+
+export const STAGE_RESOLUTION_PRESETS = [
+  { id: 'auto', label: 'Native Fit', detail: 'Matches your screen automatically' },
+  { id: '720p', label: '720p HD', detail: '1280×720 lightweight render scale', height: 720 },
+  { id: '1080p', label: '1080p FHD', detail: '1920×1080 sharp standard render', height: 1080 },
+  { id: '1440p', label: '1440p QHD', detail: '2560×1440 high-resolution scale', height: 1440 },
+  { id: '4k', label: '4K UHD', detail: '3840×2160 maximum detail scale', height: 2160 },
+];
+
 export const PANIC_URL_PRESETS = [
   { label: 'Google Classroom', url: 'https://classroom.google.com' },
   { label: 'Google Docs', url: 'https://docs.google.com' },
@@ -49,14 +84,19 @@ export const DEFAULT_PREFS = {
   accent: 'cyan',
   startScreen: 'home',
   gridDensity: 'comfortable',
+  visualQuality: 'balanced',
+  stageResolution: 'auto',
+  spotlightGlow: true,
   showDescriptions: true,
-  showTopStrip: true,
+  showTopStrip: false,
   reducedMotion: false,
   panicEnabled: false,
   panicUrl: 'https://classroom.google.com',
 };
 
 const VALID_ACCENTS = new Set(ACCENT_PRESETS.map((a) => a.id));
+const VALID_QUALITIES = new Set(VISUAL_QUALITY_PRESETS.map((q) => q.id));
+const VALID_STAGE_RES = new Set(STAGE_RESOLUTION_PRESETS.map((r) => r.id));
 
 export function normalizePanicUrl(value) {
   const raw = String(value || '').trim();
@@ -78,6 +118,9 @@ export function normalizePrefs(input) {
     accent: VALID_ACCENTS.has(src.accent) ? src.accent : DEFAULT_PREFS.accent,
     startScreen: src.startScreen === 'catalog' ? 'catalog' : 'home',
     gridDensity: src.gridDensity === 'compact' ? 'compact' : 'comfortable',
+    visualQuality: VALID_QUALITIES.has(src.visualQuality) ? src.visualQuality : DEFAULT_PREFS.visualQuality,
+    stageResolution: VALID_STAGE_RES.has(src.stageResolution) ? src.stageResolution : DEFAULT_PREFS.stageResolution,
+    spotlightGlow: typeof src.spotlightGlow === 'boolean' ? src.spotlightGlow : DEFAULT_PREFS.spotlightGlow,
     showDescriptions: typeof src.showDescriptions === 'boolean' ? src.showDescriptions : DEFAULT_PREFS.showDescriptions,
     showTopStrip: typeof src.showTopStrip === 'boolean' ? src.showTopStrip : DEFAULT_PREFS.showTopStrip,
     reducedMotion: typeof src.reducedMotion === 'boolean' ? src.reducedMotion : DEFAULT_PREFS.reducedMotion,
@@ -99,6 +142,8 @@ export function getUserPrefs() {
 export function applyUserPrefs(prefs) {
   const safe = normalizePrefs(prefs);
   document.documentElement.dataset.accent = safe.accent;
+  document.documentElement.dataset.quality = safe.visualQuality;
+  document.documentElement.dataset.spotlight = safe.spotlightGlow ? 'on' : 'off';
   document.documentElement.classList.toggle('reduce-motion', Boolean(safe.reducedMotion));
 }
 

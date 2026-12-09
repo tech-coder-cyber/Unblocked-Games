@@ -44,30 +44,24 @@ async function run() {
     }
   }
 
-  // Validate games.json syntax and structure
-  const gamesJsonPath = path.join(rootDir, 'public', 'data', 'games.json');
-  if (fs.existsSync(gamesJsonPath)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(gamesJsonPath, 'utf8'));
-      if (!Array.isArray(parsed.games)) {
-        throw new Error('games.json must contain a "games" array');
-      }
-    } catch (err) {
-      hasErrors = true;
-      console.error(`Invalid public/data/games.json: ${err.message}`);
-    }
-  }
+  const dataChecks = [
+    { rel: path.join('src', 'data', 'games.json'), key: 'games' },
+    { rel: path.join('src', 'data', 'downloads.json'), key: 'downloads' },
+    { rel: path.join('public', 'data', 'games.json'), key: 'games' },
+    { rel: path.join('public', 'data', 'downloads.json'), key: 'downloads' },
+  ];
 
-  const downloadsJsonPath = path.join(rootDir, 'public', 'data', 'downloads.json');
-  if (fs.existsSync(downloadsJsonPath)) {
+  for (const check of dataChecks) {
+    const filePath = path.join(rootDir, check.rel);
+    if (!fs.existsSync(filePath)) continue;
     try {
-      const parsed = JSON.parse(fs.readFileSync(downloadsJsonPath, 'utf8'));
-      if (!Array.isArray(parsed.downloads)) {
-        throw new Error('downloads.json must contain a "downloads" array');
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (!Array.isArray(parsed[check.key])) {
+        throw new Error(`${check.rel} must contain a "${check.key}" array`);
       }
     } catch (err) {
       hasErrors = true;
-      console.error(`Invalid public/data/downloads.json: ${err.message}`);
+      console.error(`Invalid ${check.rel}: ${err.message}`);
     }
   }
 

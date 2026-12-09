@@ -27,14 +27,16 @@ import {
   importAllSiteData,
 } from './utils/storage.js';
 import { matchesGameSearch } from './utils/search.js';
+import gamesCatalog from './data/games.json';
+import downloadsCatalog from './data/downloads.json';
 
 const SPOTLIGHT_PREFERRED_IDS = ['infinite-craft', 'super-mario-64', 'gta-3', 'drift-boss'];
+const BUNDLED_GAMES = Array.isArray(gamesCatalog?.games) ? gamesCatalog.games : [];
+const BUNDLED_DOWNLOADS = Array.isArray(downloadsCatalog?.downloads) ? downloadsCatalog.downloads : [];
 
 export default function App() {
-  const [games, setGames] = useState([]);
-  const [downloads, setDownloads] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
+  const [games] = useState(BUNDLED_GAMES);
+  const [downloads] = useState(BUNDLED_DOWNLOADS);
 
   const [theme, setTheme] = useState(() => getInitialTheme());
   const [tabCloak, setTabCloak] = useState(() => getInitialCloak());
@@ -92,47 +94,6 @@ export default function App() {
     window.addEventListener('keydown', handlePanicKey);
     return () => window.removeEventListener('keydown', handlePanicKey);
   }, [prefs.panicEnabled, prefs.panicUrl]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function fetchCatalog() {
-      try {
-        setLoading(true);
-        setLoadError('');
-        const [gamesRes, downloadsRes] = await Promise.all([
-          fetch('./data/games.json', { cache: 'no-store' }),
-          fetch('./data/downloads.json', { cache: 'no-store' }).catch(() => null),
-        ]);
-
-        if (!gamesRes.ok) {
-          throw new Error(`Failed to load catalog (${gamesRes.status})`);
-        }
-
-        const data = await gamesRes.json();
-        const downloadsData =
-          downloadsRes && downloadsRes.ok ? await downloadsRes.json().catch(() => ({})) : {};
-
-        if (!cancelled) {
-          setGames(Array.isArray(data.games) ? data.games : []);
-          setDownloads(Array.isArray(downloadsData.downloads) ? downloadsData.downloads : []);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err?.message || 'Unable to load games.json');
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchCatalog();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(games.map((g) => g.category).filter(Boolean))).sort((a, b) =>
@@ -339,13 +300,9 @@ export default function App() {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const viewTransitionKey = loading
-    ? 'loading'
-    : loadError
-      ? 'error'
-      : activeGame
-        ? `player-${activeGame.id}`
-        : currentScreen;
+  const viewTransitionKey = activeGame
+    ? `player-${activeGame.id}`
+    : currentScreen;
 
   return (
     <MotionConfig reducedMotion={prefs.reducedMotion ? 'always' : 'user'}>
@@ -382,31 +339,7 @@ export default function App() {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             >
-              {loading ? (
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-                  <div
-                    className="w-7 h-7 mx-auto mb-3 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-cyan-500 animate-spin"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
-                    Loading game catalog...
-                  </p>
-                </div>
-              ) : loadError ? (
-                <div className="max-w-xl mx-auto px-4 py-20 text-center">
-                  <h1 className="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
-                    Unable to load games catalog
-                  </h1>
-                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{loadError}</p>
-                  <button
-                    type="button"
-                    onClick={() => window.location.reload()}
-                    className="mt-4 px-4 py-2 rounded-lg accent-solid-btn text-sm font-bold cursor-pointer"
-                  >
-                    Retry
-                  </button>
-                </div>
-              ) : activeGame ? (
+              {activeGame ? (
                 <GamePlayer
                   game={activeGame}
                   allGames={games}

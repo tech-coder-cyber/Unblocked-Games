@@ -139,5 +139,11 @@ const games = files
   .filter(Boolean)
   .sort((a, b) => a.title.localeCompare(b.title));
 
-fs.writeFileSync(outFile, JSON.stringify({ version: existingVersion, games }, null, 2) + '\n', 'utf8');
+const payload = JSON.stringify({ version: existingVersion, games }, null, 2) + '\n';
+fs.writeFileSync(outFile, payload, 'utf8');
+const srcDataDir = path.resolve('src/data');
+if (!fs.existsSync(srcDataDir)) {
+  fs.mkdirSync(srcDataDir, { recursive: true });
+}
+fs.writeFileSync(path.join(srcDataDir, 'games.json'), payload, 'utf8');
 console.log(`Synced ${games.length} games cleanly.`);

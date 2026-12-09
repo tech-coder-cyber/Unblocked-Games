@@ -16,7 +16,7 @@ export default function HomeLanding({
   games,
   downloads = [],
   recentGames = [],
-  showTopStrip = false,
+  showTopStrip = true,
   reducedMotion = false,
   visualQuality = 'balanced',
   onEnterCatalog,

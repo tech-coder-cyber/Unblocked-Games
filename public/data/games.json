@@ -1,0 +1,2437 @@
+{
+  "version": "1.0",
+  "games": [
+    {
+      "id": "1-on-1-basketball",
+      "title": "1 on 1 Basketball",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Classic",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Classic 1v1 Flash streetball showdown. Time your jump shots, swat opponents at the rim, and outscore your rival solo or in local 2-player matches.",
+      "tip": "Player 1 moves and jumps with the Arrow Keys and shoots or blocks with Space. Player 2 uses ; / ' / [ / ] + Shift (customizable in Options).",
+      "note": "Powered by Ruffle Flash emulation. Switch to Play Here (Alt) inside the launcher if the primary source is blocked.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbwDVKSBVuNK4axJUnLuqHJHWh7EubO4icUJldVaUPoVqjsalm2SB9mCKg7x6f0rU7O6OA/exec",
+      "controls": [
+        {
+          "key": "Arrow Keys",
+          "action": "Player 1 Move & Jump"
+        },
+        {
+          "key": "Space",
+          "action": "Player 1 Shoot & Block"
+        },
+        {
+          "key": "; / ' / [ / ] + Shift",
+          "action": "Player 2 Controls (2P)"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgGi9FTwja5x1zm6R1aGCRFzygW5c15PeYmDtHZ5eJvjF6yEd8wi2bres&s=10",
+      "iframeHtml": "<iframe src=\"./games/1-on-1-basketball.html\" title=\"1 on 1 Basketball\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/1-on-1-basketball.html",
+        "title": "1 on 1 Basketball",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "1-on-1-soccer",
+      "title": "1 on 1 Soccer",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Classic",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Classic 1v1 Flash head-and-foot soccer showdown. Pick your national team, time jumps and headers, and outscore your opponent before the whistle blows.",
+      "tip": "Player 1 moves and jumps with the Arrow Keys (Left / Right / Up). In 2-player matches, Player 2 uses A / D to move and W to jump.",
+      "note": "Powered by Ruffle Flash emulation. Switch to Play Here (Alt) inside the launcher if the primary source is blocked.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbxJ3oet4bnNqQK_nqPo6KSwPlvIMR448__kEYKx_WN-QbncNc98PEc-qaFme7l2tbKH/exec",
+      "controls": [
+        {
+          "key": "Arrow Keys",
+          "action": "Player 1 Move & Jump"
+        },
+        {
+          "key": "A / D + W",
+          "action": "Player 2 Move & Jump (2P)"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMLPZpapEJpGBNlMN1YY54Wh2QFoUFghMll3cqWq5ij1aNcdGGJBnQ-SJs&s=10",
+      "iframeHtml": "<iframe src=\"./games/1-on-1-soccer.html\" title=\"1 on 1 Soccer\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/1-on-1-soccer.html",
+        "title": "1 on 1 Soccer",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "1v1-lol",
+      "title": "1v1.lol",
+      "category": "Action",
+      "players": "1-2 Players",
+      "difficulty": "Competitive",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Fast-paced third-person tactical building and arena shooter. Construct walls, ramps, and floors mid-duel to outplay opponents.",
+      "tip": "Click inside the stage to capture mouse controls. Move with WASD, shoot with Left Click, and build with Z / X / C / V.",
+      "note": "Initial WebGL load can take a few seconds. Switch to Play Here (Alt) if the primary source is blocked or slow.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse Click",
+          "action": "Aim & Fire"
+        },
+        {
+          "key": "Z / X / C / V",
+          "action": "Build structures"
+        },
+        {
+          "key": "Space",
+          "action": "Jump"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqbjn5V8dNpaW51deBHrxYXAc87Xpc6teMf40GjKFGEL7UbJvDFyyLTmpD&s=10",
+      "iframeHtml": "<iframe src=\"./games/1v1-lol.html\" title=\"1v1.lol\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/1v1-lol.html",
+        "title": "1v1.lol",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "99-nights-in-forest",
+      "title": "99 Nights in Forest",
+      "category": "Horror",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Gather timber, keep your campfire burning bright, scavenge supplies by day, and defend yourself against lurking forest threats across 99 perilous nights.",
+      "tip": "Click inside the woods to capture mouse look. Move with WASD, sprint with Shift, jump with Space, chop or attack with Left Click, and interact or pick up loot with E / F.",
+      "note": "Downloads segmented Unity WebGL files directly inside the launcher. Wait a few seconds during initial load.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse",
+          "action": "Look around"
+        },
+        {
+          "key": "Left Click",
+          "action": "Chop / Attack / Use Item"
+        },
+        {
+          "key": "E / F",
+          "action": "Interact & Pick Up"
+        },
+        {
+          "key": "Shift",
+          "action": "Sprint"
+        },
+        {
+          "key": "Space",
+          "action": "Jump"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsWy3aqBjY-eYLd8_fQvgsWDYSRNE4bHnzKb7TYf11zjK26EcE8IiozHw&s=10",
+      "iframeHtml": "<iframe src=\"./games/99-nights-in-forest.html\" title=\"99 Nights in Forest\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/99-nights-in-forest.html",
+        "title": "99 Nights in Forest",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "among-us",
+      "title": "Among Us",
+      "category": "Strategy",
+      "players": "Online / Local",
+      "difficulty": "Stealth",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Complete ship tasks with your crewmates—or covertly sabotage systems and eliminate targets as the Impostor without getting caught.",
+      "tip": "Use WASD or Arrow keys to move around the Skeld, interact with tasks or vents using Space / E, and use Q to kill or sabotage.",
+      "note": "If the primary source is slow or blocked, switch to Play Here (Alt) inside the launcher for the standalone mirror.",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move character"
+        },
+        {
+          "key": "Space / E",
+          "action": "Use / Report / Vent"
+        },
+        {
+          "key": "Q",
+          "action": "Kill / Sabotage"
+        },
+        {
+          "key": "Mouse Click",
+          "action": "Complete tasks & vote"
+        }
+      ],
+      "thumbnail": "https://static.wikia.nocookie.net/among-us-wiki/images/8/84/Among_Us.png/revision/latest/thumbnail/width/360/height/450?cb=20240408020746",
+      "iframeHtml": "<iframe src=\"./games/among-us.html\" title=\"Among Us\" allow=\"fullscreen; autoplay; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/among-us.html",
+        "title": "Among Us",
+        "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "backrooms",
+      "title": "Backrooms",
+      "category": "Horror",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "No-clip into an endless labyrinth of damp yellow corridors, humming fluorescent lights, and lurking entities waiting around every corner.",
+      "tip": "Click inside the hallway to lock mouse look. Move with WASD, hold Shift to sprint carefully, and track turns so you never lose your bearings.",
+      "note": "Initial Unity WebGL load can take a few moments. Use Fullscreen or Open in New Tab for clean pointer lock.",
+      "externalUrl": "./games/backrooms-embed.html",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Shift",
+          "action": "Sprint"
+        },
+        {
+          "key": "Mouse",
+          "action": "Look around"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJdsc-uZNDumnqB8kuyQA77nQI3ihSlSUiHNbdMmvHHYEQ-YFXGoF60kA&s=10",
+      "iframeHtml": "<iframe src=\"./games/backrooms.html\" title=\"Backrooms\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/backrooms.html",
+        "title": "Backrooms",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "bad-time",
+      "title": "Bad Time",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Challenging",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Face off against Sans in this intense bullet-hell boss battle simulator. Dodge relentless bone waves, blue gravity slams, and gaster blasters across every phase.",
+      "tip": "Click inside the arena once loaded to capture Arrow Keys, then confirm menu picks with Z or Enter and hold X to slow your soul movement.",
+      "note": "Runs cleanly inside the HTML5 canvas stage with no external downloads required.",
+      "controls": [
+        {
+          "key": "Arrow Keys",
+          "action": "Move Soul & Dodge"
+        },
+        {
+          "key": "Z / Enter",
+          "action": "Confirm / Attack"
+        },
+        {
+          "key": "X / Shift",
+          "action": "Cancel / Slow Move"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/sZ-yJhGPw8_Sg1_ITp8B-b-z4w971n1IZ5CMBrAAu7wXUfghYvs0SlzKvT-X-yxDuJJ_Pcca19OH40eZ4JDhVA",
+      "iframeHtml": "<iframe src=\"./games/bad-time.html\" title=\"Bad Time\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/bad-time.html",
+        "title": "Bad Time",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "baldis-basics",
+      "title": "Baldi's Basics",
+      "category": "Horror",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Explore Baldi's weird schoolhouse, solve tricky math notebooks, manage your stamina, and escape all four exits before Baldi catches up.",
+      "tip": "Click inside the stage to capture mouse look. Use WASD to walk, Shift to sprint, Space to glance behind you, and Right Click for items.",
+      "note": "Initial Unity WebGL load can take a few moments. Switch to Play Here (Alt) if the primary bundle is slow.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Shift",
+          "action": "Sprint"
+        },
+        {
+          "key": "Space",
+          "action": "Look behind"
+        },
+        {
+          "key": "Left / Right Click",
+          "action": "Pick up & use items"
+        }
+      ],
+      "thumbnail": "https://upload.wikimedia.org/wikipedia/en/1/13/Baldis_Basics_in_Education_and_Learining_cover_art.webp?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+      "iframeHtml": "<iframe src=\"./games/baldis-basics.html\" title=\"Baldi's Basics\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/baldis-basics.html",
+        "title": "Baldi's Basics",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "bank-robbery-2",
+      "title": "Bank Robbery 2",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Competitive",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "High-stakes first-person bank heist shooter. Drill armored vaults, grab cash bags, and hold off waves of SWAT teams while making your escape.",
+      "tip": "Click inside the stage to capture mouse look. Use WASD to move, Left Click to shoot, Right Click to aim, E to drill/grab loot, and 1–5 to swap weapons.",
+      "note": "Downloads segmented Unity WebGL files (~36 MB) inside the launcher; wait a few seconds during initial load.",
+      "externalUrl": "./games/bank-robbery-2-embed.html",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Left / Right Click",
+          "action": "Fire & Aim"
+        },
+        {
+          "key": "E",
+          "action": "Interact & Drill Vault"
+        },
+        {
+          "key": "1 - 5 / R",
+          "action": "Swap Weapons & Reload"
+        }
+      ],
+      "thumbnail": "https://imgs.crazygames.com/bank-robbery-2/20221226200359/bank-robbery-2-cover?metadata=none&quality=100&width=1200&height=630&fit=crop",
+      "iframeHtml": "<iframe src=\"./games/bank-robbery-2.html\" title=\"Bank Robbery 2\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/bank-robbery-2.html",
+        "title": "Bank Robbery 2",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "basket-bros-27",
+      "title": "Basket Bros 27",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Fast-paced arcade 1v1 basketball with high-flying dunks, updated rosters, unlockable ballers, and chaotic local 2-player or tournament matchups.",
+      "tip": "In 1P mode, move and jump with W A S D or Arrow Keys and shoot/steal with Space, G, X, or L. In 2P mode, P1 uses W A S D + G and P2 uses Arrows + L.",
+      "note": "Runs cleanly inside the browser frame via the standalone CDN build. Click inside the court once loaded to capture keyboard input.",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move & Jump (1P)"
+        },
+        {
+          "key": "Space / G / X / L",
+          "action": "Shoot, Dunk & Steal (1P)"
+        },
+        {
+          "key": "W A S D + G",
+          "action": "Player 1 Controls (2P)"
+        },
+        {
+          "key": "Arrows + L",
+          "action": "Player 2 Controls (2P)"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbIKJ-aC9ZFyYIoeK8cyiqqxAigrU8QpsLijj6x4QLcQ&s",
+      "iframeHtml": "<iframe src=\"./games/basket-bros-27.html\" title=\"Basket Bros 27\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/basket-bros-27.html",
+        "title": "Basket Bros 27",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "basket-random",
+      "title": "Basket Random",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Arcade",
+      "featured": true,
+      "imageFit": "cover",
+      "description": "Wild ragdoll physics basketball across changing courts, balls, and players. Score five baskets first to take the match solo or against a friend.",
+      "tip": "Click inside the game once it opens to focus keyboard controls. Player 1 uses W and Player 2 uses Up Arrow.",
+      "note": "If the primary source is slow on your network, switch to Play Here (Alt) for the backup mirror.",
+      "controls": [
+        {
+          "key": "W",
+          "action": "Player 1 jump & shoot"
+        },
+        {
+          "key": "Up Arrow",
+          "action": "Player 2 jump & shoot"
+        },
+        {
+          "key": "Click / Tap",
+          "action": "Single-button action"
+        }
+      ],
+      "thumbnail": "https://imgs.crazygames.com/basket-random_16x9/20240617090207/basket-random_16x9-cover?metadata=none&quality=100&width=1200&height=630&fit=crop",
+      "iframeHtml": "<iframe src=\"./games/basket-random.html\" title=\"Basket Random\" allow=\"fullscreen; autoplay; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/basket-random.html",
+        "title": "Basket Random",
+        "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "basketball-legends",
+      "title": "Basketball Legends",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Classic Flash edition of Basketball Legends. Throw down mega dunks, steal the rock, unleash supershots, and battle solo or in 2-player tournaments.",
+      "tip": "Solo: W A S D or Arrows to move/jump/block, X or L to shoot/steal, and Z or K for supershot. 2P: P1 uses W A S D + B / V and P2 uses Arrows + L / K.",
+      "note": "This is the classic Flash edition powered by Ruffle (rather than the HTML5 2020 edition).",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move, Jump & Block (1P)"
+        },
+        {
+          "key": "X / L",
+          "action": "Shoot & Steal (1P)"
+        },
+        {
+          "key": "Z / K",
+          "action": "Supershot (1P)"
+        },
+        {
+          "key": "W A S D + B / V",
+          "action": "Player 1 Controls (2P)"
+        },
+        {
+          "key": "Arrows + L / K",
+          "action": "Player 2 Controls (2P)"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1DLCVqiqovgRFDBL7kf1mNHG4B4gq5_00Vvmu2tkPhr3njFCpPBemDDl2&s=10",
+      "iframeHtml": "<iframe src=\"./games/basketball-legends.html\" title=\"Basketball Legends\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/basketball-legends.html",
+        "title": "Basketball Legends",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "basketball-stars",
+      "title": "Basketball Stars",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Head onto the hardwood for 1v1 and 2v2 arcade basketball action! Pull off alley-oops, blocks, quick dashes, and unstoppable supershots.",
+      "tip": "Solo: W A S D or Arrows to move (double-tap left/right to dash), X / L to shoot or steal, and Z / K for supershot. 2P: P1 uses W A S D + B / V and P2 uses Arrows + L / K.",
+      "note": "HTML5 assets load directly inside the launcher. Click inside the court once loaded to capture keyboard input.",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move, Jump & Block (1P)"
+        },
+        {
+          "key": "Double-Tap Left / Right",
+          "action": "Dash"
+        },
+        {
+          "key": "X / L",
+          "action": "Shoot & Steal (1P)"
+        },
+        {
+          "key": "Z / K",
+          "action": "Supershot (1P)"
+        },
+        {
+          "key": "W A S D + B / V",
+          "action": "Player 1 Controls (2P)"
+        },
+        {
+          "key": "Arrows + L / K",
+          "action": "Player 2 Controls (2P)"
+        }
+      ],
+      "thumbnail": "https://imgs.crazygames.com/games/basketball-stars-2019/cover-1583231506155.png?metadata=none&quality=100&width=1200&height=630&fit=crop",
+      "iframeHtml": "<iframe src=\"./games/basketball-stars.html\" title=\"Basketball Stars\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/basketball-stars.html",
+        "title": "Basketball Stars",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "boxing-random",
+      "title": "Boxing Random",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Wild ragdoll physics boxing with unpredictable arenas, long-arm strikes, and shifting rules. Land clean hits to reach five points first solo or with a friend.",
+      "tip": "Click inside the ring once it opens to focus keyboard controls. Player 1 uses W and Player 2 uses Up Arrow.",
+      "note": "If the primary source is slow on your network, switch to Play Here (Alt) for the backup mirror.",
+      "controls": [
+        {
+          "key": "W",
+          "action": "Player 1 punch & jump"
+        },
+        {
+          "key": "Up Arrow",
+          "action": "Player 2 punch & jump"
+        },
+        {
+          "key": "Click / Tap",
+          "action": "Single-button action"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFRbsXpQyJH2t-V9kMSGvcQ4k3nR5yt9JGST-6fmNBlkTdkqp2D72WLFA&s=10",
+      "iframeHtml": "<iframe src=\"./games/boxing-random.html\" title=\"Boxing Random\" allow=\"fullscreen; autoplay; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/boxing-random.html",
+        "title": "Boxing Random",
+        "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "brawl-guys",
+      "title": "Brawl Guys",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Fast-paced top-down arena combat! Pick your brawler, dodge incoming shots, charge your super attack, and outlast rival squads in the showdown zone.",
+      "tip": "Move with W A S D or Arrow Keys, aim with your Mouse, fire with Left Click, and unleash your special or super ability with Space or Right Click.",
+      "note": "Click inside the arena once loaded to capture input. Switch to Play Here (Alt) inside the launcher if the primary source is blocked on your network.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycby2-8wV6Z0j1rs8FEOpgLh45K2Psh7qsbQX9PFQqvuVhkiIxgbYZCQbnYTQvb6KyiGG/exec",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move Brawler"
+        },
+        {
+          "key": "Mouse / Left Click",
+          "action": "Aim & Fire"
+        },
+        {
+          "key": "Space / Right Click",
+          "action": "Super / Special Ability"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTaiI6k6VTl4f8ZaEta3oo9jEfpoS2I56btfCOKTAa5Dxrq6HVkLvrDHNA&s=10",
+      "iframeHtml": "<iframe src=\"./games/brawl-guys.html\" title=\"Brawl Guys\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/brawl-guys.html",
+        "title": "Brawl Guys",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "car-driving",
+      "title": "Car Driving",
+      "category": "Racing",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Free-roam 3D car driving simulator. Cruise through city streets, launch off stunt ramps, drift corners, and switch vehicles in your browser.",
+      "tip": "Click inside the stage to focus controls, drive with W A S D or Arrow Keys, pull the handbrake with Space, and cycle camera angles with C.",
+      "note": "Initial Unity WebGL build can take a few seconds. Switch to Play Here (Alt) if the primary source is slow or blocked.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbzQlpr1tIkhRPz587329iVg2MEKG1JuFGIsqoiaxezladgDxbYHMpwNiIUTn_5T16w6/exec",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Drive & Steer"
+        },
+        {
+          "key": "Space",
+          "action": "Handbrake / Drift"
+        },
+        {
+          "key": "C",
+          "action": "Change Camera"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9YoBEPkncPfR8aGT5Ut8UkALF1M-jvENgr7JUp3sHkM-z020b5mFv4ylP&s=10",
+      "iframeHtml": "<iframe src=\"./games/car-driving.html\" title=\"Car Driving\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/car-driving.html",
+        "title": "Car Driving",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "clash-royale",
+      "title": "Clash Royale",
+      "category": "Strategy",
+      "players": "1-2 Players",
+      "difficulty": "Competitive",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Deploy troops, cast spells, and destroy rival towers in fast-paced real-time card battle arena matches right in your browser.",
+      "tip": "Click cards along your hand at the bottom to select them, then click your side of the bridge to deploy troops when your elixir refills.",
+      "note": "Runs cleanly inside the HTML5 canvas stage; click the start prompt once the splash screen appears.",
+      "controls": [
+        {
+          "key": "Mouse Click",
+          "action": "Select Card & Deploy Troops"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuiw1mxvAWc5rd9evTy5PoL9B3yLtuC0vLvoP-2Okb0BAhdxn1lYQ17k8&s=10",
+      "iframeHtml": "<iframe src=\"./games/clash-royale.html\" title=\"Clash Royale\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/clash-royale.html",
+        "title": "Clash Royale",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "cluster-rush",
+      "title": "Cluster Rush",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Challenging",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "First-person parkour stunt runner where you leap, mantle, and sprint across convoys of speeding semi-trucks hurtling through chaotic hazard courses.",
+      "tip": "Click inside the highway stage to lock mouse look. Move with W A S D or Arrows, jump with Space, and hold Space against a truck side to climb up.",
+      "note": "Initial Unity WebGL asset download takes a few seconds. Use Fullscreen for dedicated pointer lock.",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move & Steer Mid-Air"
+        },
+        {
+          "key": "Space",
+          "action": "Jump & Climb Truck Sides"
+        },
+        {
+          "key": "Mouse",
+          "action": "Look around"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtKkEjdKeYjUU4lctW3iZ3svvRJK9040Lmsf0AOzyS0uxIHr5DxryHRYt6&s=10",
+      "iframeHtml": "<iframe src=\"./games/cluster-rush.html\" title=\"Cluster Rush\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/cluster-rush.html",
+        "title": "Cluster Rush",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "cs",
+      "title": "CS",
+      "category": "Action",
+      "players": "Multiplayer",
+      "difficulty": "Competitive",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Classic browser Counter-Strike 1.6 tactical FPS powered by WebAssembly. Join bomb-defusal and hostage arenas across iconic maps.",
+      "tip": "Click inside the stage to capture mouse look. Use WASD to move, Ctrl to crouch, R to reload, and 1–5 or Q to switch weapons.",
+      "note": "Initial map and engine download can take a few moments on first boot. Use Fullscreen for dedicated pointer lock.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse / Left Click",
+          "action": "Aim & Fire"
+        },
+        {
+          "key": "R / 1–5",
+          "action": "Reload & Swap Weapons"
+        },
+        {
+          "key": "Space / Ctrl",
+          "action": "Jump & Crouch"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZ7tejX0jNdtv2dcqO_eRvN3eUOaBvsZwxN8EvLhHQ7A&s=10",
+      "iframeHtml": "<iframe src=\"./games/cs.html\" title=\"CS\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/cs.html",
+        "title": "CS",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "delivery-mystery",
+      "title": "Delivery Mystery",
+      "category": "Horror",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Atmospheric first-person horror mystery where a late-night package delivery turns eerie. Explore dark rooms by flashlight and survive the night shift.",
+      "tip": "Click inside the stage to lock mouse look. Move with W A S D, sprint with Shift, jump with Space, and interact with doors or packages using E / Left Click.",
+      "note": "Downloads segmented Unity WebGL files directly inside the launcher. Wait a few seconds during initial load.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse",
+          "action": "Look around"
+        },
+        {
+          "key": "E / Left Click",
+          "action": "Interact & Pick Up"
+        },
+        {
+          "key": "Shift",
+          "action": "Sprint"
+        },
+        {
+          "key": "Space",
+          "action": "Jump"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCVEqQQnwEwmnX-JpYstq0UtoC6Vp0gLuWLVT5Ft4BLfHAOpY2LluGrQ0i&s=10",
+      "iframeHtml": "<iframe src=\"./games/delivery-mystery.html\" title=\"Delivery Mystery\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/delivery-mystery.html",
+        "title": "Delivery Mystery",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "drift-boss",
+      "title": "Drift Boss",
+      "category": "Racing",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Endless one-button sky-track drifting! Hold to slide right through tight 90-degree corners, release to straighten out, and unlock tougher cars with collected coins.",
+      "tip": "Hold Left Click or Spacebar to drift right around sharp corners and release cleanly to keep from sliding off the edge.",
+      "note": "Lightweight HTML5 canvas game that loads quickly inside the browser stage and saves your coins locally.",
+      "controls": [
+        {
+          "key": "Space / Left Click",
+          "action": "Hold to Drift Right"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMW_L-ZhbnvWj1lwNrWeAGDaK0rG0lCw52zSIsTfTmWNZ9oOVhXvQ_oJRA&s=10",
+      "iframeHtml": "<iframe src=\"./games/drift-boss.html\" title=\"Drift Boss\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/drift-boss.html",
+        "title": "Drift Boss",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "eaglercraft-1-5-2",
+      "title": "Eaglercraft 1.5.2",
+      "category": "Arcade",
+      "players": "Multiplayer",
+      "difficulty": "Open World",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Play classic Minecraft 1.5.2 right inside your browser. Build creative structures, survive the night in singleplayer worlds, or join multiplayer servers.",
+      "tip": "Click inside the world to lock mouse look. Walk with WASD, jump with Space, open inventory with E, Left Click to mine, and Right Click to place blocks.",
+      "note": "Singleplayer worlds save inside your browser storage. Use Fullscreen or Open in New Tab for clean pointer lock.",
+      "externalUrl": "https://eaglercraftgame.github.io/go/minecraft-1.5.2/",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Left / Right Click",
+          "action": "Mine & Place Blocks"
+        },
+        {
+          "key": "Space / Shift",
+          "action": "Jump & Sneak"
+        },
+        {
+          "key": "E / 1 - 9",
+          "action": "Inventory & Hotbar"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyjcEDWRVYzTouM2pUMaZoNrp9Xr1hCiDZqV_BdDkrksqUN8HAg6moL5wN&s=10",
+      "iframeHtml": "<iframe src=\"./games/eaglercraft-1-5-2.html\" title=\"Eaglercraft 1.5.2\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/eaglercraft-1-5-2.html",
+        "title": "Eaglercraft 1.5.2",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "eggy-car",
+      "title": "Eggy Car",
+      "category": "Racing",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Physics hill-climb balancing challenge! Drive up steep bumps, collect coins and freeze power-ups, and keep the fragile egg safe inside your car.",
+      "tip": "Tap or hold D / Right Arrow to accelerate and A / Left Arrow to brake smoothly so the egg stays balanced on your roof.",
+      "note": "If the primary source is blocked or slow, switch to Play Here (Alt) inside the launcher for the standalone Construct 2 mirror.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbxO2Ld-ToSSwEMhOfbfBMjTwsLGHqWx8XKS3FCKl0F8GmzH4h3EFYhDGI-RXVdY5uhe/exec",
+      "controls": [
+        {
+          "key": "D / Right Arrow",
+          "action": "Gas / Accelerate"
+        },
+        {
+          "key": "A / Left Arrow",
+          "action": "Brake / Reverse"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRce1eU9qzkF33VlQJkMUTRp4HClGA_OzdbU8CC7geAHg&s",
+      "iframeHtml": "<iframe src=\"./games/eggy-car.html\" title=\"Eggy Car\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/eggy-car.html",
+        "title": "Eggy Car",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "elastic-man",
+      "title": "Elastic Man",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Classic",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Oddly satisfying 3D interactive rubber-face physics toy. Pinch, stretch, tug, and snap the elastic face in real time and watch it wobble back.",
+      "tip": "Click and drag anywhere across the face with your mouse or finger to stretch it, and switch between Medium and High quality in the corner.",
+      "note": "Runs cleanly inside the browser stage via WebGL with crisp interactive physics.",
+      "externalUrl": "./games/elastic-man-embed.html",
+      "controls": [
+        {
+          "key": "Mouse Drag / Touch",
+          "action": "Pinch & Stretch Face"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZO1J6p6r6YPxM3bNiUH-_D5_bgKm5g-f9zFJhkqU10A&s=10",
+      "iframeHtml": "<iframe src=\"./games/elastic-man.html\" title=\"Elastic Man\" allow=\"fullscreen; autoplay; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/elastic-man.html",
+        "title": "Elastic Man",
+        "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "five-nights-at-freddys",
+      "title": "Five Nights at Freddy's",
+      "category": "Horror",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Survive the night shift at Freddy Fazbear's Pizza by monitoring security cameras, checking hall lights, and sealing doors before power runs out.",
+      "tip": "Click the side door and light switches, or hover over the bottom bar to cycle security cameras.",
+      "note": "If the primary mirror is slow or blocked, switch to Play Here (Alt) for the Ruffle backup mirror.",
+      "controls": [
+        {
+          "key": "Mouse Click",
+          "action": "Doors, lights & camera monitor"
+        },
+        {
+          "key": "Bottom Hover",
+          "action": "Open / close cameras"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVMQ46LAH2ttIiF16HyAO2u69MlUbNdq5YzwvRwhNqYa71jP86uC14LjI&s=10",
+      "iframeHtml": "<iframe src=\"./games/fnaf.html\" title=\"Five Nights at Freddy's\" allow=\"fullscreen; autoplay; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/fnaf.html",
+        "title": "Five Nights at Freddy's",
+        "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "five-nights-at-freddys-2",
+      "title": "Five Nights at Freddy's 2",
+      "category": "Horror",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Return to the reopened pizzeria with no security doors—rely on your flashlight, Freddy mask, and the Prize Corner music box to survive.",
+      "tip": "Hold Ctrl for the hallway flashlight, hold Left Click on CAM 11 to wind the Music Box, and hover Bottom-Left for the Freddy Mask or Bottom-Right for the Monitor.",
+      "note": "Click inside the stage once loaded to focus mouse and keyboard controls, or use Open in New Tab inside the launcher.",
+      "externalUrl": "https://storage.googleapis.com/freezenova/all/2024/more2/five-nights-at-freddys-2/index-gg.html",
+      "controls": [
+        {
+          "key": "Ctrl",
+          "action": "Hallway & Cam Flashlight"
+        },
+        {
+          "key": "Left Click (Hold)",
+          "action": "Wind CAM 11 Music Box"
+        },
+        {
+          "key": "Bottom-Left Hover",
+          "action": "Equip Freddy Mask"
+        },
+        {
+          "key": "Bottom-Right Hover",
+          "action": "Toggle Camera Monitor"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNCpAiVY_KtkMyyP-dA2Ovbgr8gtxss6eUhs_3s83f9Q&s=10",
+      "iframeHtml": "<iframe src=\"./games/fnaf-2.html\" title=\"Five Nights at Freddy's 2\" allow=\"autoplay; fullscreen; gamepad; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/fnaf-2.html",
+        "title": "Five Nights at Freddy's 2",
+        "allow": "autoplay; fullscreen; gamepad; encrypted-media"
+      }
+    },
+    {
+      "id": "five-nights-at-freddys-3",
+      "title": "Five Nights at Freddy's 3",
+      "category": "Horror",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Manage aging cameras, audio lures, vent seals, and maintenance systems inside Fazbear's Fright as Springtrap stalks the halls.",
+      "tip": "Play audio cues on nearby cameras to lure Springtrap away and use the left maintenance panel to reboot failed systems.",
+      "note": "Initial project archive load can take a few moments. Switch to Play Here (Alt) if the primary source is blocked.",
+      "controls": [
+        {
+          "key": "Mouse Click",
+          "action": "Cameras, audio lure & vents"
+        },
+        {
+          "key": "Left Panel",
+          "action": "Reboot system errors"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXzB94K3FU4u9lqoANgAWCYz5KMhpYz_77gPr6F4np6A&s=10",
+      "iframeHtml": "<iframe src=\"./games/fnaf-3.html\" title=\"Five Nights at Freddy's 3\" allow=\"fullscreen; autoplay; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/fnaf-3.html",
+        "title": "Five Nights at Freddy's 3",
+        "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "football-bros",
+      "title": "Football Bros",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Call big plays, launch deep passes, stiff-arm defenders, and score touchdowns in fast-paced arcade football matchups.",
+      "tip": "Solo: Move with W A S D or Arrows and use Space, G, or X to snap, pass, dive, and tackle. 2P: P1 uses W A S D + G and P2 uses Arrows + L.",
+      "note": "Click inside the field once loaded so keyboard controls respond cleanly during kickoffs and snaps.",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move & Run Routes (1P)"
+        },
+        {
+          "key": "Space / G / X",
+          "action": "Snap, Pass, Dive & Tackle (1P)"
+        },
+        {
+          "key": "W A S D + G",
+          "action": "Player 1 Controls (2P)"
+        },
+        {
+          "key": "Arrows + L",
+          "action": "Player 2 Controls (2P)"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtKY1LJDKXm1POm94vtC-36d60xdIRoExXU6DraW1nVw&s",
+      "iframeHtml": "<iframe src=\"./games/football-bros.html\" title=\"Football Bros\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/football-bros.html",
+        "title": "Football Bros",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "funny-shooter",
+      "title": "Funny Shooter",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Blast through waves of comical low-poly red fighters, giants, and rocket-toting enemies across stylized open arenas with a chaotic arsenal.",
+      "tip": "Click inside the arena to lock mouse look. Move with WASD, sprint with Shift, jump with Space, fire with Left Click, and swap guns with 1–7.",
+      "note": "Initial Unity WebGL download can take a few seconds. Use Fullscreen or Open in New Tab for smooth cursor capture.",
+      "externalUrl": "https://crisisapple89.github.io/games/games/FunnyShooter/index.html",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse / Left Click",
+          "action": "Look & Fire"
+        },
+        {
+          "key": "Shift / Space",
+          "action": "Sprint & Jump"
+        },
+        {
+          "key": "1 - 7 / R",
+          "action": "Swap Weapons & Reload"
+        }
+      ],
+      "thumbnail": "https://imgs.crazygames.com/funny-shooter---destroy-all_16x9/20241118080945/funny-shooter---destroy-all_16x9-cover?metadata=none&quality=60&height=4421",
+      "iframeHtml": "<iframe src=\"./games/funny-shooter.html\" title=\"Funny Shooter\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/funny-shooter.html",
+        "title": "Funny Shooter",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "funny-shooter-2",
+      "title": "Funny Shooter 2",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Upgraded chaotic arena FPS sequel featuring wacky bosses, grenade launchers, explosive rifles, and fast wave progression.",
+      "tip": "Click inside the arena to lock mouse look. Move with WASD, fire with Left Click, aim with Right Click, toss grenades with G, and swap guns with 1–7.",
+      "note": "Initial Unity WebGL download (~34 MB) takes a moment. Switch to Play Here (Alt) if the primary SVG mirror is slow or blocked.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Left / Right Click",
+          "action": "Fire & Aim"
+        },
+        {
+          "key": "Shift / Space",
+          "action": "Sprint & Jump"
+        },
+        {
+          "key": "1 - 7 / R / G",
+          "action": "Weapons, Reload & Grenade"
+        }
+      ],
+      "thumbnail": "https://imgs.crazygames.com/funny-shooter-2_16x9/20241113090815/funny-shooter-2_16x9-cover?metadata=none&quality=100&width=1200&height=630&fit=crop",
+      "iframeHtml": "<iframe src=\"./games/funny-shooter-2.html\" title=\"Funny Shooter 2\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/funny-shooter-2.html",
+        "title": "Funny Shooter 2",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "gta-3",
+      "title": "Grand Theft Auto III",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Open World",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Explore Liberty City's bustling islands in the classic open-world 3D sandbox. Commandeer cars, evade police stars, and tackle street missions in-browser.",
+      "tip": "Click inside the game once loaded to lock the mouse. Use WASD to move or drive, Space for jump/handbrake, Left Click to fire, and F or Enter for vehicles.",
+      "note": "Initial browser engine streaming can take a moment. If your host blocks embedded frames, click Open in New Tab inside the launcher.",
+      "warning": "This game is intended for mature audiences and contains crude or violent themes. Play at your own discretion.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbwbH1nYESge6q2_BSofY3PRawPm_wCOIt3RhHcSSaofn794LuJasmD-FFEv5DFBk39X9w/exec",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move & Drive"
+        },
+        {
+          "key": "Mouse / Left Click",
+          "action": "Camera & Fire"
+        },
+        {
+          "key": "Space",
+          "action": "Jump / Handbrake"
+        },
+        {
+          "key": "F / Enter",
+          "action": "Enter / Exit Vehicle"
+        }
+      ],
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Grand_Theft_Auto_III_logo.svg/1280px-Grand_Theft_Auto_III_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+      "iframeHtml": "<iframe src=\"./games/gta-3.html\" title=\"Grand Theft Auto III\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gta-3.html",
+        "title": "Grand Theft Auto III",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "grand-theft-auto-advance",
+      "title": "Grand Theft Auto: Advance",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Classic",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Classic top-down Liberty City action built for the Game Boy Advance. Roam three city islands, complete crime syndicate jobs, and evade police chases in your browser.",
+      "tip": "Use Arrow Keys to move or steer, Z (A Button) to fire or accelerate, X (B Button) to sprint or brake, A / S to cycle weapons, and Enter to enter/exit cars or pause.",
+      "note": "Click inside the game once loaded to capture keyboard controls. If your network blocks Apps Script frames, click Open in New Tab inside the launcher.",
+      "warning": "This game is intended for mature audiences and contains crude or violent themes. Play at your own discretion.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbyWKrsytpSCc0NsQl7rZQ1_xPQ-EAsQz50DalIlThoqQJNLsqs-NEpMb1V04hs-CAAN/exec",
+      "controls": [
+        {
+          "key": "Arrow Keys",
+          "action": "Move & Steer"
+        },
+        {
+          "key": "Z / X",
+          "action": "Fire / Accelerate & Sprint / Brake"
+        },
+        {
+          "key": "A / S",
+          "action": "Switch Weapons"
+        },
+        {
+          "key": "Enter",
+          "action": "Enter / Exit Vehicle & Pause"
+        }
+      ],
+      "thumbnail": "https://m.media-amazon.com/images/M/MV5BYWQ2ZmJjMGYtOThkNi00OTcxLTg1ODItZjVlYzkyMTZhNTQ0XkEyXkFqcGc@._V1_.jpg",
+      "iframeHtml": "<iframe src=\"./games/grand-theft-auto-advance.html\" title=\"Grand Theft Auto: Advance\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/grand-theft-auto-advance.html",
+        "title": "Grand Theft Auto: Advance",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "grand-theft-auto-vice-city",
+      "title": "Grand Theft Auto: Vice City",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Open World",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Neon-soaked 1980s open-world action adventure. Roam Vice City, drive vehicles along coastal avenues, and take on missions right in your browser.",
+      "tip": "Click inside the game once it loads to capture the mouse. Move or drive with WASD, use F or Enter for vehicles, and use Open in New Tab for full pointer lock.",
+      "note": "First load can take a few moments on lower-end devices. Wait briefly after starting before refreshing.",
+      "warning": "This game is intended for mature audiences and contains crude or violent themes. Play at your own discretion.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbz7Z6-Bu4ADNC8gMENXmNmehk_2xtaJWzez-9nW8k5usSXZp1ucTUO8GxNc-ZLPyWWL/exec",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move & Steer"
+        },
+        {
+          "key": "Mouse",
+          "action": "Camera & Aim (Pointer Lock)"
+        },
+        {
+          "key": "Space",
+          "action": "Jump / Handbrake"
+        },
+        {
+          "key": "F / Enter",
+          "action": "Enter / Exit Vehicle"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcJ6pA1JH-GIlLB9Qzbyqb7fllqqsatgLibCO2n3pQWlrsk9efdrN-PzNo&s=10",
+      "iframeHtml": "<iframe src=\"./games/gta-vice-city.html\" title=\"Grand Theft Auto: Vice City\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gta-vice-city.html",
+        "title": "Grand Theft Auto: Vice City",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock"
+      }
+    },
+    {
+      "id": "granny-2",
+      "title": "Granny 2",
+      "category": "Horror",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Survive five terrifying days inside a fortified house guarded by both Granny and Grandpa. Unlock the door, boat, or helicopter to escape.",
+      "tip": "Use WASD to sneak, C to crouch quietly, and E to interact with locks and items. Watch out for Grandpa's security cameras and shotgun.",
+      "note": "Initial WebGL download can take a few moments on first boot. Click inside the stage to capture mouse look.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "E / Space",
+          "action": "Interact & Drop Item"
+        },
+        {
+          "key": "C",
+          "action": "Crouch"
+        },
+        {
+          "key": "Mouse",
+          "action": "Look around"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/X_9WQbosx62FK2V2BK1Tuh2f3FuwyhrznBBodZ6nxGphIC0PwU0YxTVDRpOhbVKquz4UzgZ4SbjwQhVYOvEGnA",
+      "iframeHtml": "<iframe src=\"./games/granny-2.html\" title=\"Granny 2\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/granny-2.html",
+        "title": "Granny 2",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "granny-3",
+      "title": "Granny 3",
+      "category": "Horror",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Explore a massive locked mansion watched over by Granny, Grandpa, and Slendrina. Gather items to escape via the drawbridge or train.",
+      "tip": "Move with WASD, crouch with C, interact with E, and turn away immediately whenever Slendrina appears.",
+      "note": "Large multi-part Unity WebGL download; wait 10–20 seconds during initial boot.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "E / Space",
+          "action": "Interact & Drop Item"
+        },
+        {
+          "key": "C",
+          "action": "Crouch"
+        },
+        {
+          "key": "Mouse",
+          "action": "Look around"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/FTsaARkE4CofFloYKDvfVuM11RRnOWITPFHVfGl2Ted1Xa-1VjrW2oWknGqXwc0LVlh0zXDDO6-zNSpBqES-",
+      "iframeHtml": "<iframe src=\"./games/granny-3.html\" title=\"Granny 3\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/granny-3.html",
+        "title": "Granny 3",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "gun-mayhem-1",
+      "title": "Gun Mayhem 1",
+      "category": "Action",
+      "players": "1-4 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Classic chaotic 2D platform arena shooter. Grab weapon crates, unleash heavy recoil, and knock rival fighters off floating stages.",
+      "tip": "Player 1 moves with Arrow Keys and fires with Z / throws dynamite with X. Grab falling crates for upgraded guns and perks.",
+      "note": "Runs via Ruffle Flash emulation. Switch to Play Here (Alt) inside the launcher if the primary source is blocked.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbwQuFoQjbzIC7BuI9rhdla4vamr-rbsS1uZjz6ydWkMp2rTaTWRTKe11s8RmlGzxvNzqg/exec",
+      "controls": [
+        {
+          "key": "Arrow Keys",
+          "action": "Player 1 Move & Jump"
+        },
+        {
+          "key": "Z / X",
+          "action": "Primary Fire & Dynamite"
+        },
+        {
+          "key": "W A S D + T / Y",
+          "action": "Player 2 Controls"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRW7CHAGnHvJ9JTo8498iMqNN4Fm4G9c_hixl6Jj1quqPtKoD-LZmxNt_s&s=10",
+      "iframeHtml": "<iframe src=\"./games/gun-mayhem-1.html\" title=\"Gun Mayhem 1\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gun-mayhem-1.html",
+        "title": "Gun Mayhem 1",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "gun-mayhem-2",
+      "title": "Gun Mayhem 2",
+      "category": "Action",
+      "players": "1-4 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Bigger weapons, campaign missions, and wild multi-player platform arenas in Gun Mayhem 2: More Mayhem.",
+      "tip": "Use Arrow Keys to jump and dodge, Z to shoot, and X for explosives. Check Settings to customize multi-player keybinds.",
+      "note": "Runs via Ruffle Flash emulation directly inside the stage; click inside to focus controls.",
+      "externalUrl": "./games/gun-mayhem-2-embed.html",
+      "controls": [
+        {
+          "key": "Arrow Keys",
+          "action": "Player 1 Move & Jump"
+        },
+        {
+          "key": "Z / X",
+          "action": "Primary Fire & Explosives"
+        },
+        {
+          "key": "W A S D + T / Y",
+          "action": "Player 2 Controls"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQuk4nvmaOtvVc5_aknDe4Vnx20UBfFO3ezPpGcgfM4xi2_Nz7HjlWjI0NN&s=10",
+      "iframeHtml": "<iframe src=\"./games/gun-mayhem-2.html\" title=\"Gun Mayhem 2\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gun-mayhem-2.html",
+        "title": "Gun Mayhem 2",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "gun-mayhem-redux",
+      "title": "Gun Mayhem Redux",
+      "category": "Action",
+      "players": "1-4 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Reimagined edition of the arena platform shooter featuring redesigned weapons, dynamic arenas, and fast-paced local multiplayer brawls.",
+      "tip": "Move with Arrow Keys, double-jump over ledges, fire with Z, and blast opponents away with X explosives.",
+      "note": "Runs via standalone Ruffle Flash emulation; click inside the stage once loaded to capture keyboard controls.",
+      "controls": [
+        {
+          "key": "Arrow Keys",
+          "action": "Move & Double Jump"
+        },
+        {
+          "key": "Z / X",
+          "action": "Primary Fire & Explosives"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsHjRwgLBMhDqcYbc2FYaxjp8KcnqBabOmh4yfbRYk_AlkqZoRDxPgSpY6&s=10",
+      "iframeHtml": "<iframe src=\"./games/gun-mayhem-redux.html\" title=\"Gun Mayhem Redux\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gun-mayhem-redux.html",
+        "title": "Gun Mayhem Redux",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "gunspin",
+      "title": "GunSpin",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Classic",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Physics gun-flipping launcher! Time every shot so recoil blasts your spinning firearm farther across the desert to collect ammo crates and upgrade weapons.",
+      "tip": "Click, tap, or press Space right when the barrel aims behind and below you to boost forward momentum and snag ammo crates.",
+      "note": "Earned coins, weapon upgrades, and distance records save locally in your browser between runs.",
+      "externalUrl": "https://23azostore.github.io/s/gunspin/",
+      "controls": [
+        {
+          "key": "Left Click / Space",
+          "action": "Fire Recoil Burst"
+        }
+      ],
+      "thumbnail": "https://web-games.io/cache/data/image/game/GunSpin-f314x314-png.webp",
+      "iframeHtml": "<iframe src=\"./games/gunspin.html\" title=\"GunSpin\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gunspin.html",
+        "title": "GunSpin",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "idle-guy",
+      "title": "Idle Guy",
+      "category": "Strategy",
+      "players": "1 Player",
+      "difficulty": "Casual",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Start from humble beginnings and climb the life ladder in this 9:16 portrait simulator. Work jobs, balance health and happiness, invest in stocks or crypto, and build an empire.",
+      "tip": "Left Click to earn cash, pick jobs, and buy upgrades. Scroll down or drag inside the 9:16 frame to reach menus and lower panels.",
+      "note": "Centered in a 9:16 portrait viewport without horizontal stretching, with vertical scrolling enabled inside the stage.",
+      "controls": [
+        {
+          "key": "Mouse Wheel / Scroll",
+          "action": "Scroll Menus & Viewport"
+        },
+        {
+          "key": "Left Click",
+          "action": "Work, Buy Upgrades & Invest"
+        },
+        {
+          "key": "Click & Drag",
+          "action": "Swipe Lists & Panels"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdhU0binv7gdX1pUpyp9OFo1lA0UZnd806jo0R3C9Obw&s=10",
+      "iframeHtml": "<iframe src=\"./games/idle-guy.html\" title=\"Idle Guy\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/idle-guy.html",
+        "title": "Idle Guy",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "infinite-craft",
+      "title": "Infinite Craft",
+      "category": "Strategy",
+      "players": "1 Player",
+      "difficulty": "Casual",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Combine Water, Fire, Wind, and Earth to unlock hundreds of elements, inventions, myths, and endless procedural First Discoveries saved automatically in your browser.",
+      "tip": "Drag elements onto the canvas and drop them together to combine—or click two sidebar items in sequence to craft fast. Double-click any item to duplicate, or right-click to remove.",
+      "note": "Runs locally with zero third-party network blocks and automatically saves all discovered elements in your browser storage.",
+      "externalUrl": "./games/infinite-craft-embed.html",
+      "controls": [
+        {
+          "key": "Mouse Drag & Drop",
+          "action": "Combine Elements on Canvas"
+        },
+        {
+          "key": "Click Pair",
+          "action": "Quick-Craft from Sidebar"
+        },
+        {
+          "key": "Double Click / Right Click",
+          "action": "Duplicate or Remove Item"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdGQ0ao5ut5fswk1BG_nuwSdavSjMBzprR10KbGTaiwQ&s=10",
+      "iframeHtml": "<iframe src=\"./games/infinite-craft.html\" title=\"Infinite Craft\" allow=\"fullscreen; autoplay; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/infinite-craft.html",
+        "title": "Infinite Craft",
+        "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "make-sure-its-closed",
+      "title": "Make Sure It's Closed",
+      "displayTitle": "M̷̆á̴k̷̾e̵͛ ̵͝S̸̀u̷͒r̵̿ẻ̸ ̸̔Ĩ̷t̸͆'̴̒s̵͌ ̷̄C̷̈l̸̏ȏ̴s̴̀e̷͒d̸͑",
+      "titleStyle": "glitch-red",
+      "category": "Horror",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Atmospheric short psychological horror game where checking locks, listening closely in the dark, and keeping the garage door shut is the only way through the night.",
+      "tip": "Look around with your Mouse and Left Click switches or panels to keep the door shut tight. No walking keys needed.",
+      "note": "Initial Unity WebGL download can take a few moments. Use Fullscreen or Open in New Tab for clean pointer lock.",
+      "externalUrl": "./games/make-sure-its-closed-embed.html",
+      "controls": [
+        {
+          "key": "Mouse Move",
+          "action": "Look around"
+        },
+        {
+          "key": "Left Click",
+          "action": "Close / Press Door Switch"
+        }
+      ],
+      "thumbnail": "https://horrorgames.io/data/image/game/make-sure-its-closed-horror1.png",
+      "iframeHtml": "<iframe src=\"./games/make-sure-its-closed.html\" title=\"Make Sure It's Closed\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/make-sure-its-closed.html",
+        "title": "Make Sure It's Closed",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "nitro-car",
+      "title": "Nitro Car",
+      "category": "Racing",
+      "players": "Multiplayer",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Rocket-powered multiplayer car soccer! Boost up neon arena walls, execute aerial flips, and score high-velocity goals online.",
+      "tip": "Click inside the pitch to focus controls. Drive with WASD, boost with Left Click / K, jump & flip with Right Click / Space, drift or air-roll with Shift (or Q / E), and toggle Ball Cam with C.",
+      "note": "If the primary source is slow on your network, switch to Play Here (Alt) to load the backup mirror.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Drive & Steer"
+        },
+        {
+          "key": "Left Click / K",
+          "action": "Boost"
+        },
+        {
+          "key": "Right Click / Space",
+          "action": "Jump, Flip & Dodge"
+        },
+        {
+          "key": "Shift",
+          "action": "Powerslide & Air Roll"
+        },
+        {
+          "key": "Q / E",
+          "action": "Air Roll Left / Right"
+        },
+        {
+          "key": "C",
+          "action": "Toggle Ball Cam"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR03nJ8LOaHAjdlvfbVllMW9A9zWkQ-fgMXXy7zWGs5lA&s=10",
+      "iframeHtml": "<iframe src=\"./games/nitro-car.html\" title=\"Nitro Car\" allow=\"autoplay; fullscreen; gamepad; clipboard-write; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/nitro-car.html",
+        "title": "Nitro Car",
+        "allow": "autoplay; fullscreen; gamepad; clipboard-write; encrypted-media"
+      }
+    },
+    {
+      "id": "paper-minecraft",
+      "title": "Paper Minecraft",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Classic",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Beloved 2D side-scrolling Scratch edition of Minecraft. Gather wood, craft tools, smelt ores, farm crops, and battle creepers in survival or creative mode.",
+      "tip": "Move with A / D, jump with W / Space (double-tap to fly), crouch with S, click to mine/place blocks, use 1–9 for the hotbar, E for inventory/chests, and F / Q to eat or drop items.",
+      "note": "Play Here uses the fast TurboWarp mirror for Chromebook compatibility. Switch to Play Here (Scratch) or Open in New Tab anytime.",
+      "externalUrl": "https://turbowarp.org/54605156/embed",
+      "controls": [
+        {
+          "key": "A / D",
+          "action": "Walk Left / Right"
+        },
+        {
+          "key": "W / Space",
+          "action": "Jump (Double-Tap to Fly)"
+        },
+        {
+          "key": "S",
+          "action": "Crouch"
+        },
+        {
+          "key": "Left Click",
+          "action": "Mine & Place Blocks"
+        },
+        {
+          "key": "E",
+          "action": "Inventory / Chests"
+        },
+        {
+          "key": "F / Q",
+          "action": "Eat Food / Drop Item"
+        },
+        {
+          "key": "1 - 9",
+          "action": "Select Hotbar Slot"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLE-pJ1U6BSYf_8FdZUMVKLAba4Ey7gWpW6OUFFLx4Z50Bq9hAOPoc-xE&s=10",
+      "iframeHtml": "<iframe src=\"./games/paper-minecraft.html\" title=\"Paper Minecraft\" allow=\"fullscreen; autoplay; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/paper-minecraft.html",
+        "title": "Paper Minecraft",
+        "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "pixel-gun",
+      "title": "Pixel Gun",
+      "category": "Action",
+      "players": "Multiplayer",
+      "difficulty": "Competitive",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Blocky first-person arena shooter packed with pixel weapons, fast movement, and action-packed survival combat.",
+      "tip": "Click inside the stage to capture mouse controls. Move with WASD, jump with Space, aim with the mouse, and press 1-5 to swap weapons.",
+      "note": "Downloads segmented Unity WebGL files directly inside the launcher; wait briefly during the first boot.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse / Left Click",
+          "action": "Aim & Fire"
+        },
+        {
+          "key": "Space",
+          "action": "Jump"
+        },
+        {
+          "key": "1 - 5",
+          "action": "Switch weapons"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6T-iVzYQrvJk-pO2X165xNUxxphj6Y5FOxMiwOT6qAZAv7ZexamVpwC8&s=10",
+      "iframeHtml": "<iframe src=\"./games/pixel-gun.html\" title=\"Pixel Gun\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/pixel-gun.html",
+        "title": "Pixel Gun",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "pixel-shooter",
+      "title": "Pixel Shooter",
+      "category": "Action",
+      "players": "Multiplayer",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Fast-paced 2D physics pixel shooting duels where knockback, weapon recoil, and timing decide who stays on the platform.",
+      "tip": "Jump with W / Up Arrow, hold Space (or the Shoot button) to aim your barrel, and release to fire. Mouse/touch on-screen buttons are also supported.",
+      "note": "Runs cleanly inside the stage; click inside the canvas after loading to focus keyboard input.",
+      "externalUrl": "./games/pixel-shooter-embed.html",
+      "controls": [
+        {
+          "key": "W / Up Arrow",
+          "action": "Jump"
+        },
+        {
+          "key": "Space / Shoot (Hold)",
+          "action": "Hold to Aim & Release to Fire"
+        },
+        {
+          "key": "Mouse / Touch",
+          "action": "On-screen Jump & Shoot Buttons"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/IZIU9qADrWbrR9rPRK0_lbPrVqycdL5GENVbt2bKjpQOaZ_H5jCQ42ryAAwTPzR5wehyepCGaILFVVtE2VXuPQ=w240-h480-rw",
+      "iframeHtml": "<iframe src=\"./games/pixel-shooter.html\" title=\"Pixel Shooter\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/pixel-shooter.html",
+        "title": "Pixel Shooter",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "plants-vs-zombies",
+      "title": "Plants vs. Zombies",
+      "category": "Strategy",
+      "players": "1 Player",
+      "difficulty": "Classic",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Classic backyard tower defense (PvZ). Collect sunlight, plant Peashooters, Wall-nuts, and Cherry Bombs, and stop waves of quirky zombies from reaching your door.",
+      "tip": "Use your mouse to gather falling sun and place defensive plants along the five lawn lanes before zombies break through.",
+      "note": "Runs via standalone Ruffle Flash emulation directly inside the stage.",
+      "controls": [
+        {
+          "key": "Mouse Click",
+          "action": "Collect Sun & Place Plants"
+        },
+        {
+          "key": "Shovel",
+          "action": "Dig Up Plants"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBCG9CzjQOq8632ZP6JwHpsOR3wML0a663lGVBsryfpQ&s=10",
+      "iframeHtml": "<iframe src=\"./games/pvz.html\" title=\"Plants vs. Zombies\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/pvz.html",
+        "title": "Plants vs. Zombies",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "race-survival",
+      "title": "Race Survival",
+      "category": "Racing",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Chaotic hexagonal arena car survival! Drift over collapsing neon tiles, leap wide gaps, and ram rival drivers off the shrinking track to be the last car standing.",
+      "tip": "Cars auto-accelerate forward! Steer over collapsing tiles with A / D or Left / Right Arrows, and press Space, W, or Up Arrow to jump gaps and knock rivals off the platform.",
+      "note": "Initial Unity WebGL asset merge can take a few moments. Local browser storage saves your unlocked cars.",
+      "externalUrl": "./games/race-survival-embed.html",
+      "controls": [
+        {
+          "key": "A / D or Arrows",
+          "action": "Steer (Auto-Accelerates)"
+        },
+        {
+          "key": "Space / W / Up",
+          "action": "Jump Gaps"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSCOdwfVU2Mfjn9AGuFA0UsXuzsV6yAO_z3mxbQhHu2AQ&s=10",
+      "iframeHtml": "<iframe src=\"./games/race-survival.html\" title=\"Race Survival\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/race-survival.html",
+        "title": "Race Survival",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "rage",
+      "title": "Rage",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "portrait",
+      "description": "Fast-paced side-scrolling combat and arena action. Chain melee combos, wield weapons, and battle through waves of enemies right in your browser.",
+      "tip": "Click inside the stage once loaded to focus keyboard controls. Switch to Play Here (Alt) if the primary source is blocked by your network.",
+      "note": "Runs via primary embed or Ruffle Flash fallback. Use Fullscreen for crisp arcade framing.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycby7rrXQzt_keOnLLpfZ7MmLw_8rkdPd9QOEjzbbVZOcX7IK4T4vE2-UvBk2ho1buZmq/exec",
+      "controls": [
+        {
+          "key": "Arrow Keys",
+          "action": "Move & Jump"
+        },
+        {
+          "key": "A / S / D",
+          "action": "Attack, Shoot & Combo"
+        }
+      ],
+      "thumbnail": "https://upload.wikimedia.org/wikipedia/en/b/bd/Rage_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+      "iframeHtml": "<iframe src=\"./games/rage.html\" title=\"Rage\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/rage.html",
+        "title": "Rage",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "retro-bowl",
+      "title": "Retro Bowl",
+      "category": "Sports",
+      "players": "1 Player",
+      "difficulty": "Classic",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Draft star players, manage your franchise roster, and call the shots on the field in the beloved 8-bit American football classic.",
+      "tip": "Click and drag backwards with your mouse to aim and throw passes. Use W / S or Up / Down Arrow to juke and A / D or Left / Right to dive.",
+      "note": "Your franchise season saves locally in browser storage. Use Open in New Tab inside the launcher if your network blocks embedded pages.",
+      "externalUrl": "https://iliill1.github.io/retro/",
+      "controls": [
+        {
+          "key": "Mouse Click & Drag",
+          "action": "Snap, Aim & Throw Passes"
+        },
+        {
+          "key": "W / S or Up / Down",
+          "action": "Juke Defenders"
+        },
+        {
+          "key": "A / D or Left / Right",
+          "action": "Dive Forward"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvejbURvdMZJl6ohKB_FThA0jIVpxsbIhNUM7OnEJplw&s=10",
+      "iframeHtml": "<iframe src=\"./games/retro-bowl.html\" title=\"Retro Bowl\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/retro-bowl.html",
+        "title": "Retro Bowl",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "shotgun-vs-zombies",
+      "title": "Shotgun vs Zombies",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Blast relentless waves of falling undead and gun-toting zombies, collect coins, and upgrade your shotgun to maximum firepower.",
+      "tip": "Move with W A S D or Arrow Keys, jump with Spacebar, and fire your shotgun with X or L. Press P to pause, M to mute, and Q to toggle quality.",
+      "note": "Runs via Ruffle Flash emulation inside your browser. Click inside the stage once loaded to focus keyboard input.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbyavYB2y3KweGe6JcV_EuHH4fU_MDigfEkIFrrWoZcS8rgqb2VJEY6kcB9T1IwCLJ3z/exec",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move Hero"
+        },
+        {
+          "key": "X / L",
+          "action": "Fire Shotgun"
+        },
+        {
+          "key": "Space",
+          "action": "Jump"
+        },
+        {
+          "key": "P / M / Q",
+          "action": "Pause, Mute & Quality"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMMy5NaNWf_H6A7uFYvgNJWozsI8IrVy3gGOdc1tuRsYuyVS3ePGFcM2w&s=10",
+      "iframeHtml": "<iframe src=\"./games/shotgun-vs-zombies.html\" title=\"Shotgun vs Zombies\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/shotgun-vs-zombies.html",
+        "title": "Shotgun vs Zombies",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "slope",
+      "title": "Slope",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Challenging",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Endless high-speed neon 3D ball runner. Steer across steep suspended platforms, weave around red hazard blocks, and survive as gravity accelerates.",
+      "tip": "Steer the neon ball with A / D, Left / Right Arrows, or Q / E while avoiding red blocks, steep drops, and tunnel edges.",
+      "note": "Runs clean and ad-free via standalone Unity WebGL. Click inside the stage once loaded to focus keyboard steering.",
+      "externalUrl": "./games/slope-embed.html",
+      "controls": [
+        {
+          "key": "A / D or Left / Right",
+          "action": "Steer Ball"
+        },
+        {
+          "key": "Q / E",
+          "action": "Alternate Steer"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/Ev5gkPTONr-1k1r7erT0iiW-pUZoGUH_6FVQdD91e9ghSAqZRMTaFVGQW5Z6PLOfFgxZnJhdEBE2z-TgfZ1bsg",
+      "iframeHtml": "<iframe src=\"./games/slope.html\" title=\"Slope\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/slope.html",
+        "title": "Slope",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "slope-2",
+      "title": "Slope 2",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Challenging",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Faster neon downhill sequel with speed pads, tighter tunnels, and unpredictable multi-lane obstacle patterns as your score climbs.",
+      "tip": "Steer left and right with A / D, Left / Right Arrows, or Q / E while threading narrow ramps and dodging red obstacles.",
+      "note": "Loads the full game canvas directly with side banner ads removed. Click inside once loaded to focus steering keys.",
+      "externalUrl": "https://bestofgooglesites.com/games/slope-2/index.html",
+      "controls": [
+        {
+          "key": "A / D or Left / Right",
+          "action": "Steer Ball"
+        },
+        {
+          "key": "Q / E",
+          "action": "Alternate Steer"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJ2mRrIFMuNzGYiwEXZ_50MEuPS8BcvJhNCHWGSJ4gFg&s",
+      "iframeHtml": "<iframe src=\"./games/slope-2.html\" title=\"Slope 2\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/slope-2.html",
+        "title": "Slope 2",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "snow-rider-3d",
+      "title": "Snow Rider 3D",
+      "category": "Racing",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Endless first-person downhill sledding! Carve past pine trees, jump wide mountain chasms, dodge giant snowballs, and collect presents to unlock new sleds.",
+      "tip": "Click inside the slope once loaded, then steer with A / D or Left / Right Arrows and press W, Up Arrow, or Space to jump over obstacles.",
+      "note": "Initial Unity WebGL download can take a few moments on first boot. Use Fullscreen or Open in New Tab for maximum visibility.",
+      "externalUrl": "./games/snow-rider-3d-embed.html",
+      "controls": [
+        {
+          "key": "A / D or Left / Right",
+          "action": "Steer Sled"
+        },
+        {
+          "key": "W / Up / Space",
+          "action": "Jump Obstacles"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmjAFOUhNbrgvp88XTuh75OhE3-VxbbiI5lxcMO2y9WPsPqCNOTzV2ooB1&s=10",
+      "iframeHtml": "<iframe src=\"./games/snow-rider-3d.html\" title=\"Snow Rider 3D\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/snow-rider-3d.html",
+        "title": "Snow Rider 3D",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "soccer-bros",
+      "title": "Soccer Bros",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Fast 1v1 arcade soccer with outrageous special kicks, slide tackles, and unlockable players across tournament and local 2-player modes.",
+      "tip": "Solo: Move with W A S D or Arrows and kick/tackle with Space, G, X, or L. 2P: P1 uses W A S D + G and P2 uses Arrows + L.",
+      "note": "Click inside the pitch once loaded so keyboard controls respond immediately during kickoff.",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move & Aim Kick (1P)"
+        },
+        {
+          "key": "Space / G / X / L",
+          "action": "Shoot & Slide Tackle (1P)"
+        },
+        {
+          "key": "W A S D + G",
+          "action": "Player 1 Controls (2P)"
+        },
+        {
+          "key": "Arrows + L",
+          "action": "Player 2 Controls (2P)"
+        }
+      ],
+      "thumbnail": "https://imgs.crazygames.com/soccer-bros_16x9/20240109055124/soccer-bros_16x9-cover?metadata=none&quality=60&width=216&height=120&fit=crop",
+      "iframeHtml": "<iframe src=\"./games/soccer-bros.html\" title=\"Soccer Bros\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/soccer-bros.html",
+        "title": "Soccer Bros",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "soccer-bros-2",
+      "title": "Soccer Bros 2",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Updated arcade soccer showdown featuring smart controls, refined power shots, new bros, and local 2-player or tournament rivalries.",
+      "tip": "Solo: Move with W A S D or Arrows and kick/tackle with Space, G, X, or Ctrl. 2P: P1 uses W A S D + G and P2 uses Arrows + L.",
+      "note": "Click inside the pitch once loaded to focus keyboard input. Switch to Play Here (Alt) inside the launcher if the primary source is blocked.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbzJruTGh_Oshcl2QNEwssELhR8475WPK2sVnlDKDNh_mF-NK5s12T4KVgacpMrKGMym/exec",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move & Aim Kick (1P)"
+        },
+        {
+          "key": "Space / G / X / Ctrl",
+          "action": "Shoot & Slide Tackle (1P)"
+        },
+        {
+          "key": "W A S D + G",
+          "action": "Player 1 Controls (2P)"
+        },
+        {
+          "key": "Arrows + L",
+          "action": "Player 2 Controls (2P)"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7VOE5yUZbNAHNC7J9FRGy4RQxWwqOLG8g0AvG_qetqw&s",
+      "iframeHtml": "<iframe src=\"./games/soccer-bros-2.html\" title=\"Soccer Bros 2\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/soccer-bros-2.html",
+        "title": "Soccer Bros 2",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "soccer-legends",
+      "title": "Soccer Legends",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "High-energy 1v1 and 2v2 arcade tournament soccer featuring legendary stars, sliding tackles, and explosive supershots.",
+      "tip": "In 1P mode, move with W A S D or Arrows, kick with X / L, and trigger Supershot with Z / K. In 2P mode, P1 uses W A S D + B / V and P2 uses Arrows + L / K.",
+      "note": "If the primary source is blocked or slow, switch to Play Here (Alt) inside the launcher for the standalone HTML5 mirror.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbxbVxOE-C5PZqXlTXI9Ydg5iR67Rq0MbbKCb_QqmmvVc3xoKWN54tFBGzD8ew-nnMqH/exec",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move, Jump & Slide (1P)"
+        },
+        {
+          "key": "X / L",
+          "action": "Kick / Shoot (1P)"
+        },
+        {
+          "key": "Z / K",
+          "action": "Supershot (1P)"
+        },
+        {
+          "key": "W A S D + B / V",
+          "action": "Player 1 Controls (2P)"
+        },
+        {
+          "key": "Arrows + L / K",
+          "action": "Player 2 Controls (2P)"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnQlspPI1DC6ss5ltcGMeC858FwWDZTbjnzgaH4u_ZfA9AN4vJbQPf8oE&s=10",
+      "iframeHtml": "<iframe src=\"./games/soccer-legends.html\" title=\"Soccer Legends\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/soccer-legends.html",
+        "title": "Soccer Legends",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "soccer-random",
+      "title": "Soccer Random",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Chaotic one-button ragdoll physics soccer across shifting fields, weather, and ball types. Score five goals first solo or with a friend.",
+      "tip": "Click inside the game once it opens to focus keyboard controls. Player 1 uses W and Player 2 uses Up Arrow.",
+      "note": "If the primary source is slow on your network, switch to Play Here (Alt) for the backup mirror.",
+      "controls": [
+        {
+          "key": "W",
+          "action": "Player 1 jump & kick"
+        },
+        {
+          "key": "Up Arrow",
+          "action": "Player 2 jump & kick"
+        },
+        {
+          "key": "Click / Tap",
+          "action": "Single-button action"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/vKbiFxhSu9_S17z5cK1BaVTiEFGV1X4sSzNphcE3JG3OIn-7_MxxRt6ijnlnMqJZ41vIlywX4HyHFUOzPlgchA=w526-h296-rw",
+      "iframeHtml": "<iframe src=\"./games/soccer-random.html\" title=\"Soccer Random\" allow=\"fullscreen; autoplay; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/soccer-random.html",
+        "title": "Soccer Random",
+        "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "speed-per-click",
+      "title": "Speed Per Click",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Click and tap to gain massive running speed every second! Dash across sprawling obby obstacle courses, hatch multipliers, and blast through milestone gates.",
+      "tip": "Click inside the obby stage to lock cursor movement. Walk with WASD, jump with Space, and tap Left Click to stack speed.",
+      "note": "Initial Unity WebGL download can take a few moments on first boot. Use Fullscreen for smooth cursor capture.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Left Click",
+          "action": "Gain Speed"
+        },
+        {
+          "key": "Space",
+          "action": "Jump"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQhtl10NLd_f9btPZ3PoPi8gpK1sXdlr9KBKwYugOF4w&s",
+      "iframeHtml": "<iframe src=\"./games/speed-per-click.html\" title=\"Speed Per Click\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/speed-per-click.html",
+        "title": "Speed Per Click",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "steal-a-brainrot",
+      "title": "Steal a Brainrot",
+      "category": "Action",
+      "players": "Multiplayer",
+      "difficulty": "Competitive",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Collect bizarre Brainrot characters to generate income, lock down your vault against thieves, and sprint into rival bases to swipe rare loot.",
+      "tip": "Click inside the arena to lock camera controls. Look with Mouse, move with WASD, jump with Space, Left Click to swing/defend, and press E to buy, lock bases, or steal Brainrots.",
+      "note": "Initial Unity WebGL download (~7.7 MB) takes a few moments; wait briefly while the progress bar completes.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse",
+          "action": "Look around"
+        },
+        {
+          "key": "Left Click",
+          "action": "Swing / Defend"
+        },
+        {
+          "key": "E",
+          "action": "Steal / Buy / Lock Base"
+        },
+        {
+          "key": "Space",
+          "action": "Jump"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThF8KGKSvisrXFZzt9doexyzcSqL0YNCB8ylJt-nRFPA&s",
+      "iframeHtml": "<iframe src=\"./games/steal-a-brainrot.html\" title=\"Steal a Brainrot\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/steal-a-brainrot.html",
+        "title": "Steal a Brainrot",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "super-mario-63",
+      "title": "Super Mario 63",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Classic",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Classic 2D fan-made homage blending Super Mario 64 castle courses with Sunshine's F.L.U.D.D. jetpack. Collect Shine Sprites and Star Coins across dozens of levels.",
+      "tip": "Move and jump with Arrow Keys, spin attack or talk with Z, spray F.L.U.D.D. with X, cycle nozzles with C, ground-pound in mid-air with Shift or Down, and pause with P.",
+      "note": "Runs via Ruffle Flash emulation. Click inside the stage once loaded to capture keyboard input, or switch to Play Here (Alt) if blocked.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbykIFcYFA8WxdBm-mCJduEUO5wxLr7NgRx7nsPX8xPd9Rkoz-sfS3n9vu4HFOpB8lf3HA/exec",
+      "controls": [
+        {
+          "key": "Arrow Keys",
+          "action": "Move, Jump & Crouch"
+        },
+        {
+          "key": "Z",
+          "action": "Spin Attack / Read Signs"
+        },
+        {
+          "key": "X / C",
+          "action": "Use F.L.U.D.D. / Switch Nozzle"
+        },
+        {
+          "key": "Shift / Down (Air)",
+          "action": "Ground Pound"
+        },
+        {
+          "key": "P",
+          "action": "Pause"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTT-Pfrnq1cORGgvmxSPC-kP2FdRBNgbNwROBr6vQy6BA&s=10",
+      "iframeHtml": "<iframe src=\"./games/super-mario-63.html\" title=\"Super Mario 63\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/super-mario-63.html",
+        "title": "Super Mario 63",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "super-mario-64",
+      "title": "Super Mario 64",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Classic",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Full browser port of the iconic 3D platformer. Explore Princess Peach's Castle, leap through magical paintings, master triple jumps, and recover 120 Power Stars.",
+      "tip": "Move Mario with Arrow Keys, jump with X / L, punch or dive with C / Comma, crouch or ground-pound with Space / K, center camera with Shift, and pause with Enter.",
+      "note": "Initial WebAssembly boot takes a few moments. Use Open in New Tab if your network restricts Apps Script frames.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycbyB8Cg09IyL5iA01VRMcp6GXWBsHJDyytzuovDyiHdgIUmtHuNM7x27VlBnJjYt26F-/exec",
+      "controls": [
+        {
+          "key": "Arrow Keys",
+          "action": "Move Mario"
+        },
+        {
+          "key": "X / L",
+          "action": "Jump (A Button)"
+        },
+        {
+          "key": "C / ,",
+          "action": "Punch & Dive (B Button)"
+        },
+        {
+          "key": "Space / K",
+          "action": "Crouch & Ground Pound (Z)"
+        },
+        {
+          "key": "Shift",
+          "action": "Center Camera (R Button)"
+        },
+        {
+          "key": "Enter",
+          "action": "Start / Pause"
+        }
+      ],
+      "thumbnail": "https://upload.wikimedia.org/wikipedia/en/e/e9/Super_Mario_64.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+      "iframeHtml": "<iframe src=\"./games/super-mario-64.html\" title=\"Super Mario 64\" allow=\"fullscreen; autoplay; encrypted-media; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/super-mario-64.html",
+        "title": "Super Mario 64",
+        "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "the-man-from-the-window",
+      "title": "The Man From The Window",
+      "category": "Horror",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Return home on a stormy night with Mama Rabbit and Junior, solve quick household clues, lock every entry, and find a safe hiding spot before The Man From The Window gets inside.",
+      "tip": "Move with WASD, hold Shift to run, press Left Click or E to interact and hide, and move the Mouse (or hold Click + Drag) to look around.",
+      "note": "Downloads the standalone Unity WebGL horror build directly inside the launcher. Wait a moment during the initial load.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse / Hold Click + Drag",
+          "action": "Look around"
+        },
+        {
+          "key": "Left Click / E",
+          "action": "Interact, Pick Up & Hide"
+        },
+        {
+          "key": "Shift",
+          "action": "Run"
+        },
+        {
+          "key": "Esc",
+          "action": "Pause / Release Cursor"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcbRHdDALf4xWVfiOuse5v5UBnKSG_M7dgXSvc9Zoxmg&s=10",
+      "iframeHtml": "<iframe src=\"./games/the-man-from-the-window.html\" title=\"The Man From The Window\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/the-man-from-the-window.html",
+        "title": "The Man From The Window",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "time-shooter-2",
+      "title": "Time Shooter 2",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Stylish slow-motion tactical first-person shooter where time advances only when you move. Plan every shot, snatch flying weapons, and shatter enemy squads.",
+      "tip": "Time freezes while you stand still! Move with WASD, Left Click to shoot or grab weapons, and Right Click to throw guns or break shields.",
+      "note": "Downloads the standalone Unity WebGL bundle directly inside the stage; click inside to capture mouse look.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move (Advances Time)"
+        },
+        {
+          "key": "Left Click",
+          "action": "Shoot / Pick Up Weapon"
+        },
+        {
+          "key": "Right Click / R",
+          "action": "Throw Weapon"
+        },
+        {
+          "key": "Space",
+          "action": "Jump"
+        }
+      ],
+      "thumbnail": "https://imgs.crazygames.com/time-shooter-2_16x9/20241113040556/time-shooter-2_16x9-cover?metadata=none&quality=100&width=1200&height=630&fit=crop",
+      "iframeHtml": "<iframe src=\"./games/time-shooter-2.html\" title=\"Time Shooter 2\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/time-shooter-2.html",
+        "title": "Time Shooter 2",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "time-shooter-3",
+      "title": "Time Shooter 3",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Competitive",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "SWAT slow-motion sequel featuring hostage rescues, battering rams, riot shields, and laser-timed tactical breaches across destructible rooms.",
+      "tip": "Move with WASD to advance time, Left Click to fire or pick up weapons, Right Click to throw gear, and F to break riot shields or breach doors.",
+      "note": "Downloads the standalone Unity WebGL SWAT bundle directly inside the launcher. Click inside to lock mouse look.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move (Advances Time)"
+        },
+        {
+          "key": "Left Click",
+          "action": "Shoot / Pick Up Weapon"
+        },
+        {
+          "key": "Right Click",
+          "action": "Throw Weapon / Shield"
+        },
+        {
+          "key": "F",
+          "action": "Break Shield / Kick"
+        }
+      ],
+      "thumbnail": "https://imgs.crazygames.com/time-shooter-3-swat_16x9/20241113103402/time-shooter-3-swat_16x9-cover?metadata=none&quality=100&width=1200&height=630&fit=crop",
+      "iframeHtml": "<iframe src=\"./games/time-shooter-3.html\" title=\"Time Shooter 3\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/time-shooter-3.html",
+        "title": "Time Shooter 3",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "volley-random",
+      "title": "Volley Random",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Ragdoll physics volleyball with shifting courts, weather conditions, and surprise ball types. Time your jumps and spikes to reach five points first.",
+      "tip": "Click inside the court once it opens to focus keyboard controls. Player 1 uses W and Player 2 uses Up Arrow.",
+      "note": "If the primary source is slow on your network, switch to Play Here (Alt) for the backup mirror.",
+      "controls": [
+        {
+          "key": "W",
+          "action": "Player 1 jump & spike"
+        },
+        {
+          "key": "Up Arrow",
+          "action": "Player 2 jump & spike"
+        },
+        {
+          "key": "Click / Tap",
+          "action": "Single-button action"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT10H-EkYFZYMoHkCcmBPLBaT692DCqM5fpssq9-xWNRj3DKf9_m9o8WMI&s=10",
+      "iframeHtml": "<iframe src=\"./games/volley-random.html\" title=\"Volley Random\" allow=\"fullscreen; autoplay; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/volley-random.html",
+        "title": "Volley Random",
+        "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "wbwwb",
+      "title": "WBWWB",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Classic",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "We Become What We Behold—a sharp five-minute interactive story about news cycles, viral headlines, and how what we photograph shapes the crowd.",
+      "tip": "Move the camera viewfinder with your mouse and Left Click to snap photos of moments happening around the plaza.",
+      "note": "Runs cleanly inside the browser frame. Use Open in New Tab inside the launcher if your network blocks Apps Script frames.",
+      "externalUrl": "https://script.google.com/macros/s/AKfycby24ki9QL-NjtYSUGJ0LDFgOMLRD1aGOJmHkNa6zo1Yes4Z5pvdoaM4C6XAIoAwv8GUBQ/exec",
+      "controls": [
+        {
+          "key": "Mouse Move",
+          "action": "Aim camera viewfinder"
+        },
+        {
+          "key": "Left Click",
+          "action": "Capture headline photo"
+        }
+      ],
+      "thumbnail": "https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=314,height=314,fit=cover,f=auto/a0929e5428c5af2666c9eeb3a0441d4c/we-become-what-we-behold-logo.png",
+      "iframeHtml": "<iframe src=\"./games/wbwwb.html\" title=\"WBWWB\" allow=\"fullscreen; autoplay; encrypted-media\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/wbwwb.html",
+        "title": "WBWWB",
+        "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "zombie-road",
+      "title": "Zombie Road",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Arcade",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "High-speed road chase shooter where you defend your getaway truck from relentless zombie swarms and armored wasteland vehicles.",
+      "tip": "Aim with the mouse and hold Left Click to fire bursts at pursuing zombies and explosive highway barrels.",
+      "note": "Initial Unity WebGL download can take a few moments on first boot. Click inside the stage once loaded to capture aiming.",
+      "externalUrl": "./games/zombie-road-embed.html",
+      "controls": [
+        {
+          "key": "Mouse Move",
+          "action": "Aim weapon"
+        },
+        {
+          "key": "Left Click (Hold)",
+          "action": "Fire"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYpguHAj0WgZjZqNFVQdEI468KldQNxLEi-bq7gUNd7zCSq3G0OFTPhIc&s=10",
+      "iframeHtml": "<iframe src=\"./games/zombie-road.html\" title=\"Zombie Road\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/zombie-road.html",
+        "title": "Zombie Road",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "zomblox",
+      "title": "Zomblox",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Battle relentless waves of blocky undead across stylized 3D survival arenas. Unlock heavier firepower, kite hordes around cover, and stay alive.",
+      "tip": "Click inside the arena to lock mouse look. Move with WASD, sprint with Shift, jump with Space, fire with Left Click, and reload with R.",
+      "note": "Downloads segmented Unity WebGL assets directly inside the launcher. Wait a few seconds during initial load.",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse / Left Click",
+          "action": "Look & Fire"
+        },
+        {
+          "key": "R",
+          "action": "Reload"
+        },
+        {
+          "key": "Shift / Space",
+          "action": "Sprint & Jump"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6Rdzi_BZZtDw1KiZhRD9hD1h3Aa8X8y42m7lZYN9Zy52n0vSaVQEKknZo&s=10",
+      "iframeHtml": "<iframe src=\"./games/zomblox.html\" title=\"Zomblox\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/zomblox.html",
+        "title": "Zomblox",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    }
+  ]
+}

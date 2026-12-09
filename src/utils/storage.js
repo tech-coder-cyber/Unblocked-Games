@@ -88,7 +88,7 @@ export const DEFAULT_PREFS = {
   stageResolution: 'auto',
   spotlightGlow: true,
   showDescriptions: true,
-  showTopStrip: false,
+  showTopStrip: true,
   reducedMotion: false,
   panicEnabled: false,
   panicUrl: 'https://classroom.google.com',

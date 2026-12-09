@@ -21,7 +21,7 @@ export default function Header({
   activeGameId,
   activeView,
   searchQuery,
-  showTopStrip = false,
+  showTopStrip = true,
   totalGames = 0,
   totalDownloads = 0,
   totalCategories = 0,

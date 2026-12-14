@@ -1,4 +1,4 @@
-{
+const gamesCatalog = {
   "version": "1.0",
   "games": [
     {
@@ -2434,4 +2434,6 @@
       }
     }
   ]
-}
+};
+
+export default gamesCatalog;

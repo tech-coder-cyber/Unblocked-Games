@@ -141,9 +141,13 @@ const games = files
 
 const payload = JSON.stringify({ version: existingVersion, games }, null, 2) + '\n';
 fs.writeFileSync(outFile, payload, 'utf8');
-const srcDataDir = path.resolve('src/data');
-if (!fs.existsSync(srcDataDir)) {
-  fs.mkdirSync(srcDataDir, { recursive: true });
+const srcCatalogDir = path.resolve('src/catalog');
+if (!fs.existsSync(srcCatalogDir)) {
+  fs.mkdirSync(srcCatalogDir, { recursive: true });
 }
-fs.writeFileSync(path.join(srcDataDir, 'games.json'), payload, 'utf8');
+fs.writeFileSync(
+  path.join(srcCatalogDir, 'gamesCatalog.js'),
+  `const gamesCatalog = ${payload.trim()};\n\nexport default gamesCatalog;\n`,
+  'utf8'
+);
 console.log(`Synced ${games.length} games cleanly.`);

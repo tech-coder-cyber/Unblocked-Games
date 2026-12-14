@@ -27,8 +27,8 @@ import {
   importAllSiteData,
 } from './utils/storage.js';
 import { matchesGameSearch } from './utils/search.js';
-import gamesCatalog from './data/games.json';
-import downloadsCatalog from './data/downloads.json';
+import gamesCatalog from './catalog/gamesCatalog.js';
+import downloadsCatalog from './catalog/downloadsCatalog.js';
 
 const SPOTLIGHT_PREFERRED_IDS = ['infinite-craft', 'super-mario-64', 'gta-3', 'drift-boss'];
 const BUNDLED_GAMES = Array.isArray(gamesCatalog?.games) ? gamesCatalog.games : [];

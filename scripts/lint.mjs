@@ -45,15 +45,17 @@ async function run() {
   }
 
   const dataChecks = [
-    { rel: path.join('src', 'data', 'games.json'), key: 'games' },
-    { rel: path.join('src', 'data', 'downloads.json'), key: 'downloads' },
     { rel: path.join('public', 'data', 'games.json'), key: 'games' },
     { rel: path.join('public', 'data', 'downloads.json'), key: 'downloads' },
   ];
 
   for (const check of dataChecks) {
     const filePath = path.join(rootDir, check.rel);
-    if (!fs.existsSync(filePath)) continue;
+    if (!fs.existsSync(filePath)) {
+      hasErrors = true;
+      console.error(`Missing required data file: ${check.rel}`);
+      continue;
+    }
     try {
       const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
       if (!Array.isArray(parsed[check.key])) {

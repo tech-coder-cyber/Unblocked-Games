@@ -20,6 +20,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { isDesktopAppMode } from './utils/desktopApp.js';
 
 const UNIVERSITY_FAVICON =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 8h48v24c0 15-10 23-24 28C18 55 8 47 8 32V8z' fill='%230d3320' stroke='%23c59b38' stroke-width='4'/%3E%3Cpath d='M20 20c5 0 9 2 12 5 3-3 7-5 12-5v18c-5 0-9 2-12 5-3-3-7-5-12-5V20z' fill='%23ffffff'/%3E%3C/svg%3E";
@@ -208,7 +209,8 @@ const BRANCH_HOURS = [
 ];
 
 export default function CollegeDecoy({ children }) {
-  const [unlocked, setUnlocked] = useState(false);
+  const [desktopMode] = useState(() => isDesktopAppMode());
+  const [unlocked, setUnlocked] = useState(() => isDesktopAppMode());
   const [activeTab, setActiveTab] = useState('discover');
   const [searchScope, setSearchScope] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -221,6 +223,18 @@ export default function CollegeDecoy({ children }) {
   const SECRET_CODE = 'dec2026';
 
   useEffect(() => {
+    if (desktopMode) {
+      document.title = 'Recess Arcade';
+      let linkEl = document.querySelector("link[rel~='icon']");
+      if (!linkEl) {
+        linkEl = document.createElement('link');
+        linkEl.rel = 'icon';
+        document.head.appendChild(linkEl);
+      }
+      linkEl.href = '/pwa-192x192.png';
+      return;
+    }
+
     if (!unlocked) {
       document.title = 'Northbridge State University — University Libraries';
       let linkEl = document.querySelector("link[rel~='icon']");
@@ -231,17 +245,17 @@ export default function CollegeDecoy({ children }) {
       }
       linkEl.href = UNIVERSITY_FAVICON;
     }
-  }, [unlocked]);
+  }, [unlocked, desktopMode]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && unlocked) {
+      if (e.key === 'Escape' && unlocked && !desktopMode) {
         setUnlocked(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [unlocked]);
+  }, [unlocked, desktopMode]);
 
   const handleSearch = (e) => {
     e.preventDefault();

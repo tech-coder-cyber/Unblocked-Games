@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -9,14 +9,23 @@ import {
   Monitor,
   ExternalLink,
   Search,
+  Lock,
+  X,
+  AlertTriangle,
+  Home,
+  Columns2,
 } from 'lucide-react';
 
 const QUICK_BOOKMARKS = [
-  { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Main_Page' },
+  { label: 'now.gg', url: 'https://now.gg/' },
+  { label: 'CrazyGames', url: 'https://www.crazygames.com/' },
+  { label: 'Poki', url: 'https://poki.com/' },
+  { label: 'Y8 Games', url: 'https://www.y8.com/' },
+  { label: 'Armor Games', url: 'https://armorgames.com/' },
   { label: 'DuckDuckGo', url: 'https://html.duckduckgo.com/html/' },
-  { label: 'Internet Archive', url: 'https://archive.org/' },
-  { label: 'Scratch', url: 'https://scratch.mit.edu/' },
 ];
+
+const HOME_URL = 'https://now.gg/';
 
 function resolveAddressInput(rawInput) {
   const trimmed = rawInput.trim();
@@ -28,23 +37,427 @@ function resolveAddressInput(rawInput) {
   return `https://html.duckduckgo.com/html/?q=${encodeURIComponent(trimmed)}`;
 }
 
-export default function WebProxyView({ onBackToCatalog }) {
-  const [addressInput, setAddressInput] = useState('https://en.wikipedia.org/wiki/Main_Page');
+function getHostnameLabel(rawUrl) {
+  try {
+    return new URL(rawUrl).hostname.replace(/^www\./i, '');
+  } catch {
+    return '';
+  }
+}
+
+function SiteFavicon({ url, sizeClass = 'w-4 h-4' }) {
+  const host = getHostnameLabel(url);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [host]);
+
+  if (!host || failed) {
+    return <Globe className={`${sizeClass} accent-fg shrink-0`} aria-hidden="true" />;
+  }
+
+  return (
+    <img
+      src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=32`}
+      alt=""
+      aria-hidden="true"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className={`${sizeClass} rounded-sm shrink-0 object-contain`}
+    />
+  );
+}
+
+function resolveMaybeRelativeClient(rawUrl, baseUrl) {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  if (
+    !trimmed ||
+    trimmed.startsWith('#') ||
+    /^(?:javascript|data|blob|mailto|tel|about):/i.test(trimmed)
+  ) {
+    return null;
+  }
+  try {
+    const resolved = new URL(trimmed, baseUrl);
+    if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') {
+      return null;
+    }
+    return resolved.href;
+  } catch {
+    return null;
+  }
+}
+
+function extractReadableSummaryClient(html, finalUrl) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  doc.querySelectorAll('script, style, noscript, svg, template').forEach((el) => el.remove());
+
+  const title = (doc.querySelector('title')?.textContent || '').replace(/\s+/g, ' ').trim() || finalUrl;
+  const metaDesc =
+    doc.querySelector('meta[name="description"]')?.getAttribute('content') ||
+    doc.querySelector('meta[property="og:description"]')?.getAttribute('content') ||
+    '';
+  const description = metaDesc.replace(/\s+/g, ' ').trim();
+
+  const headings = [];
+  for (const el of doc.querySelectorAll('h1, h2, h3')) {
+    if (headings.length >= 16) break;
+    const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (text) {
+      headings.push({ level: Number(el.tagName.slice(1)) || 2, text });
+    }
+  }
+
+  const paragraphs = [];
+  for (const el of doc.querySelectorAll('p, li')) {
+    if (paragraphs.length >= 30) break;
+    const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (text.length >= 24) {
+      paragraphs.push(text);
+    }
+  }
+
+  if (paragraphs.length === 0) {
+    const fallbackText = (doc.body?.textContent || '').replace(/\s+/g, ' ').trim();
+    if (fallbackText) {
+      paragraphs.push(fallbackText.slice(0, 1200));
+    }
+  }
+
+  const links = [];
+  const seen = new Set();
+  for (const a of doc.querySelectorAll('a[href]')) {
+    if (links.length >= 42) break;
+    const resolved = resolveMaybeRelativeClient(a.getAttribute('href'), finalUrl);
+    if (!resolved || seen.has(resolved)) continue;
+    const label = (a.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!label) continue;
+    seen.add(resolved);
+    links.push({ url: resolved, label: label.slice(0, 90) });
+  }
+
+  return { title, description, headings, paragraphs, links };
+}
+
+function parseJinaReader(markdownText, targetUrl) {
+  const lines = String(markdownText || '').split(/\r?\n/);
+  let title = '';
+  let finalUrl = targetUrl;
+  const headings = [];
+  const paragraphs = [];
+  const links = [];
+  const seenLinks = new Set();
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    if (line.startsWith('Title:')) {
+      title = line.slice(6).trim();
+      continue;
+    }
+    if (line.startsWith('URL Source:')) {
+      finalUrl = line.slice(11).trim() || finalUrl;
+      continue;
+    }
+    if (line.startsWith('Markdown Content:') || line.startsWith('Published Time:')) {
+      continue;
+    }
+
+    const linkMatches = [...line.matchAll(/\[([^\]]{1,90})\]\((https?:\/\/[^\s)]+)\)/g)];
+    for (const match of linkMatches) {
+      if (links.length >= 42) break;
+      const label = match[1].trim();
+      const url = match[2].trim();
+      if (label && url && !seenLinks.has(url)) {
+        seenLinks.add(url);
+        links.push({ url, label });
+      }
+    }
+
+    const headingMatch = line.match(/^(#{1,3})\s+(.+)$/);
+    if (headingMatch && headings.length < 16) {
+      headings.push({
+        level: headingMatch[1].length,
+        text: headingMatch[2].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim(),
+      });
+      continue;
+    }
+
+    const plain = line
+      .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/[*_`>#]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (plain.length >= 24 && paragraphs.length < 30) {
+      paragraphs.push(plain);
+    }
+  }
+
+  return {
+    title: title || finalUrl,
+    finalUrl,
+    description: '',
+    headings,
+    paragraphs: paragraphs.length ? paragraphs : [String(markdownText || '').slice(0, 1400)],
+    links,
+  };
+}
+
+function isBotChallengeClient(html) {
+  return /just a moment|cf-browser-verification|attention required! \| cloudflare|enable javascript and cookies/i.test(
+    String(html || '').slice(0, 6000)
+  );
+}
+
+function buildStaticViewportSrcDoc(html, finalUrl) {
+  const cleaned = String(html || '')
+    .replace(/<meta[^>]+http-equiv=["']?(?:content-security-policy|x-frame-options)["']?[^>]*>/gi, '')
+    .replace(/\s+integrity=(["'])[^"']*\1/gi, '')
+    .replace(/\s+nonce=(["'])[^"']*\1/gi, '')
+    .replace(/\s+crossorigin(?:=(["'])[^"']*\1)?/gi, '')
+    .replace(/\b(?:window\.)?top\.location(?:\.href)?\s*=/g, 'window.self.location.href=')
+    .replace(/\b(?:window\.)?parent\.location(?:\.href)?\s*=/g, 'window.self.location.href=');
+
+  const hook = `<base href="${finalUrl.replace(/"/g, '&quot;')}" />
+<script>
+(function(){
+  if (window.__RECESS_STATIC_HOOK__) return;
+  window.__RECESS_STATIC_HOOK__ = true;
+  var BASE = ${JSON.stringify(finalUrl)};
+  var CORS_PREFIX = 'https://corsproxy.io/?url=';
+
+  function toAbs(raw) {
+    try { return new URL(raw, BASE).href; } catch(e) { return null; }
+  }
+  function isSkippable(raw) {
+    if (!raw || typeof raw !== 'string') return true;
+    var s = raw.trim();
+    return !s || s.startsWith('#') || s.startsWith(CORS_PREFIX) || /^(?:javascript|data|blob|mailto|tel|about):/i.test(s);
+  }
+  function toCors(raw) {
+    if (isSkippable(raw)) return raw;
+    var abs = toAbs(raw);
+    if (!abs || !/^https?:/i.test(abs)) return raw;
+    if (abs.indexOf('corsproxy.io') !== -1 || abs.indexOf('allorigins.win') !== -1) return abs;
+    return CORS_PREFIX + encodeURIComponent(abs);
+  }
+
+  var origFetch = window.fetch;
+  if (origFetch) {
+    window.fetch = function(input, init) {
+      try {
+        if (typeof input === 'string') input = toCors(input);
+        else if (input instanceof URL) input = toCors(input.href);
+        else if (input && typeof input.url === 'string') input = new Request(toCors(input.url), input);
+      } catch(e) {}
+      return origFetch.call(this, input, init);
+    };
+  }
+
+  try {
+    var origOpen = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function(method, url) {
+      try {
+        if (typeof url === 'string') url = toCors(url);
+        else if (url instanceof URL) url = toCors(url.href);
+      } catch(e) {}
+      return origOpen.apply(this, [method, url].concat(Array.prototype.slice.call(arguments, 2)));
+    };
+  } catch(e) {}
+
+  try {
+    var origPush = history.pushState;
+    var origReplace = history.replaceState;
+    history.pushState = function(_s, _t, url) {
+      if (url != null) {
+        var next = toAbs(String(url));
+        if (next) {
+          BASE = next;
+          window.parent.postMessage({ type: 'RECESS_PROXY_NAV_SYNC', url: next }, '*');
+        }
+      }
+      return undefined;
+    };
+    history.replaceState = function(_s, _t, url) {
+      if (url != null) {
+        var next = toAbs(String(url));
+        if (next) {
+          BASE = next;
+          window.parent.postMessage({ type: 'RECESS_PROXY_NAV_SYNC', url: next }, '*');
+        }
+      }
+      return undefined;
+    };
+  } catch(e) {}
+
+  try {
+    window.open = function(url) {
+      var resolved = toAbs(url);
+      if (resolved && /^https?:/i.test(resolved)) {
+        window.parent.postMessage({ type: 'RECESS_PROXY_NAV', url: resolved }, '*');
+      }
+      return null;
+    };
+  } catch(e) {}
+
+  document.addEventListener('click', function(e){
+    var anchor = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!anchor) return;
+    var href = anchor.getAttribute('href') || '';
+    if (!href || href.startsWith('#') || /^(?:javascript|mailto|tel|data):/i.test(href)) return;
+    var resolved = toAbs(href);
+    if (resolved && /^https?:/i.test(resolved)) {
+      e.preventDefault();
+      window.parent.postMessage({ type: 'RECESS_PROXY_NAV', url: resolved }, '*');
+    }
+  }, true);
+
+  document.addEventListener('submit', function(e){
+    var form = e.target;
+    if (!form || !form.tagName || form.tagName.toLowerCase() !== 'form') return;
+    var method = (form.getAttribute('method') || 'GET').toUpperCase();
+    if (method !== 'GET') return;
+    try {
+      var action = form.getAttribute('action') || BASE;
+      var target = new URL(action, BASE);
+      var fd = new FormData(form);
+      fd.forEach(function(val, key){
+        if (typeof val === 'string') target.searchParams.set(key, val);
+      });
+      e.preventDefault();
+      window.parent.postMessage({ type: 'RECESS_PROXY_NAV', url: target.href }, '*');
+    } catch(err) {}
+  }, true);
+})();
+</script>`;
+
+  if (/<head[^>]*>/i.test(cleaned)) {
+    return cleaned.replace(/<head([^>]*)>/i, `<head$1>${hook}`);
+  }
+  return `<!doctype html><html><head>${hook}</head><body>${cleaned}</body></html>`;
+}
+
+async function fetchJsonSafely(url, signal) {
+  const res = await fetch(url, { signal });
+  const rawText = await res.text();
+  const contentType = res.headers.get('content-type') || '';
+  let data = null;
+  let isJson = false;
+
+  if (contentType.includes('application/json') || rawText.trim().startsWith('{') || rawText.trim().startsWith('[')) {
+    try {
+      data = JSON.parse(rawText);
+      isJson = true;
+    } catch {
+      isJson = false;
+    }
+  }
+
+  return { ok: res.ok, status: res.status, data, rawText, isJson };
+}
+
+async function fetchRawHtmlViaCorsFallback(targetUrl, signal) {
+  const relays = [
+    async () => {
+      const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`, {
+        signal,
+      });
+      const text = await res.text();
+      if (res.ok && text.trim()) {
+        return { html: text, finalUrl: targetUrl, status: res.status, provider: 'AllOrigins Raw' };
+      }
+      return null;
+    },
+    async () => {
+      const ao = await fetchJsonSafely(
+        `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
+        signal
+      );
+      if (ao.ok && ao.isJson && typeof ao.data?.contents === 'string' && ao.data.contents.trim()) {
+        return {
+          html: ao.data.contents,
+          finalUrl: ao.data?.status?.url || targetUrl,
+          status: ao.data?.status?.http_code || 200,
+          provider: 'AllOrigins',
+        };
+      }
+      return null;
+    },
+    async () => {
+      const res = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, { signal });
+      const text = await res.text();
+      if (res.ok && text.trim()) {
+        return { html: text, finalUrl: targetUrl, status: res.status, provider: 'CorsProxy' };
+      }
+      return null;
+    },
+    async () => {
+      const res = await fetch(
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
+        { signal }
+      );
+      const text = await res.text();
+      if (res.ok && text.trim()) {
+        return { html: text, finalUrl: targetUrl, status: res.status, provider: 'CodeTabs' };
+      }
+      return null;
+    },
+  ];
+
+  for (const attempt of relays) {
+    try {
+      const result = await attempt();
+      if (result) return result;
+    } catch (err) {
+      if (err?.name === 'AbortError') throw err;
+    }
+  }
+
+  return null;
+}
+
+export default function WebProxyView({ onBackToCatalog, reducedMotion = false }) {
+  const [addressInput, setAddressInput] = useState(HOME_URL);
   const [navState, setNavState] = useState({ items: [], index: -1 });
+  const [iframeTargetUrl, setIframeTargetUrl] = useState(HOME_URL);
   const [viewMode, setViewMode] = useState('reader'); // 'reader' | 'viewport'
+  const [engineMode, setEngineMode] = useState('auto'); // 'auto' | 'cors' | 'jina'
+  const [wideMode, setWideMode] = useState(false);
+  const [linkFilter, setLinkFilter] = useState('');
   const [reloadNonce, setReloadNonce] = useState(0);
+
+  const [backendStatus, setBackendStatus] = useState('unknown');
+  const backendStatusRef = useRef('unknown');
 
   const [readerLoading, setReaderLoading] = useState(false);
   const [readerError, setReaderError] = useState('');
   const [readerData, setReaderData] = useState(null);
 
+  const [viewportLoading, setViewportLoading] = useState(false);
+  const [viewportError, setViewportError] = useState('');
+  const [viewportSrcDoc, setViewportSrcDoc] = useState('');
+
   const activeUrl = navState.index >= 0 ? navState.items[navState.index] : '';
+  const hostname = getHostnameLabel(readerData?.finalUrl || activeUrl);
 
-  const navigateTo = (raw) => {
-    const target = resolveAddressInput(raw);
-    if (!target) return;
+  const updateBackendStatus = useCallback((next) => {
+    backendStatusRef.current = next;
+    setBackendStatus(next);
+  }, []);
 
+  const pushNavHistory = useCallback((target, updateIframe = true) => {
     setAddressInput(target);
+    setLinkFilter('');
+    if (updateIframe) {
+      setIframeTargetUrl(target);
+    }
     setNavState((prev) => {
       const sliced = prev.items.slice(0, prev.index + 1);
       if (sliced[sliced.length - 1] === target) {
@@ -53,33 +466,150 @@ export default function WebProxyView({ onBackToCatalog }) {
       const nextItems = [...sliced, target];
       return { items: nextItems, index: nextItems.length - 1 };
     });
-  };
+  }, []);
+
+  const navigateTo = useCallback(
+    (raw) => {
+      const target = resolveAddressInput(raw);
+      if (!target) return;
+      pushNavHistory(target, true);
+    },
+    [pushNavHistory]
+  );
 
   useEffect(() => {
-    navigateTo('https://en.wikipedia.org/wiki/Main_Page');
-  }, []);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+
+    fetchJsonSafely('/api/health', controller.signal)
+      .then((res) => {
+        updateBackendStatus(res.ok && res.isJson && res.data?.ok === true ? 'server' : 'static');
+      })
+      .catch(() => {
+        updateBackendStatus('static');
+      })
+      .finally(() => clearTimeout(timer));
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [updateBackendStatus]);
+
+  useEffect(() => {
+    navigateTo(HOME_URL);
+  }, [navigateTo]);
+
+  useEffect(() => {
+    const handleMessage = (event) => {
+      if (event?.data?.type === 'RECESS_PROXY_NAV' && typeof event.data.url === 'string') {
+        navigateTo(event.data.url);
+      } else if (
+        event?.data?.type === 'RECESS_PROXY_NAV_SYNC' &&
+        typeof event.data.url === 'string'
+      ) {
+        const synced = resolveAddressInput(event.data.url);
+        if (synced) {
+          pushNavHistory(synced, false);
+        }
+      }
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [navigateTo, pushNavHistory]);
 
   useEffect(() => {
     if (!activeUrl || viewMode !== 'reader') return;
     let cancelled = false;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 18000);
 
     async function loadReaderPage() {
+      const startedAt = performance.now();
       try {
         setReaderLoading(true);
         setReaderError('');
-        const res = await fetch(`/api/proxy/inspect?url=${encodeURIComponent(activeUrl)}`);
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error || `Proxy request failed (${res.status})`);
+
+        if (engineMode !== 'cors' && backendStatusRef.current !== 'static') {
+          try {
+            const serverRes = await fetchJsonSafely(
+              `/api/proxy/inspect?url=${encodeURIComponent(activeUrl)}&engine=${encodeURIComponent(engineMode)}`,
+              controller.signal
+            );
+            if (serverRes.isJson && serverRes.data) {
+              updateBackendStatus('server');
+              if (serverRes.ok) {
+                if (!cancelled) {
+                  setReaderData({
+                    ...serverRes.data,
+                    transport: 'server',
+                    provider: serverRes.data.provider || 'Express Proxy',
+                  });
+                }
+                return;
+              }
+              if (serverRes.status === 400) {
+                throw new Error(serverRes.data.error || 'Enter a valid public http(s) URL.');
+              }
+            } else {
+              updateBackendStatus('static');
+            }
+          } catch (err) {
+            if (err?.name === 'AbortError') throw err;
+            if (/valid public http/i.test(err?.message || '')) throw err;
+            if (backendStatusRef.current === 'unknown') {
+              updateBackendStatus('static');
+            }
+          }
         }
-        if (!cancelled) {
-          setReaderData(data);
+
+        if (engineMode !== 'jina') {
+          const rawHtmlResult = await fetchRawHtmlViaCorsFallback(activeUrl, controller.signal);
+          if (rawHtmlResult && (!isBotChallengeClient(rawHtmlResult.html) || engineMode === 'cors')) {
+            const parsed = extractReadableSummaryClient(rawHtmlResult.html, rawHtmlResult.finalUrl);
+            if (!cancelled) {
+              setReaderData({
+                status: rawHtmlResult.status,
+                finalUrl: rawHtmlResult.finalUrl,
+                timingMs: Math.round(performance.now() - startedAt),
+                kind: 'html',
+                transport: 'cors-fallback',
+                provider: rawHtmlResult.provider,
+                ...parsed,
+              });
+            }
+            return;
+          }
         }
+
+        const jinaRes = await fetch(`https://r.jina.ai/${activeUrl}`, { signal: controller.signal });
+        const jinaText = await jinaRes.text();
+        if (jinaRes.ok && jinaText.trim()) {
+          const parsed = parseJinaReader(jinaText, activeUrl);
+          if (!cancelled) {
+            setReaderData({
+              status: jinaRes.status,
+              timingMs: Math.round(performance.now() - startedAt),
+              kind: 'text',
+              transport: 'cors-fallback',
+              provider: 'Jina Bypass',
+              ...parsed,
+            });
+          }
+          return;
+        }
+
+        throw new Error('This site blocked remote proxy retrieval. Try another address or open the source site.');
       } catch (err) {
         if (!cancelled) {
-          setReaderError(err?.message || 'Unable to fetch page through custom proxy.');
+          setReaderError(
+            err?.name === 'AbortError'
+              ? 'Request timed out while reaching the target site.'
+              : err?.message || 'Unable to fetch page through proxy.'
+          );
         }
       } finally {
+        clearTimeout(timeoutId);
         if (!cancelled) {
           setReaderLoading(false);
         }
@@ -89,8 +619,57 @@ export default function WebProxyView({ onBackToCatalog }) {
     loadReaderPage();
     return () => {
       cancelled = true;
+      clearTimeout(timeoutId);
+      controller.abort();
     };
-  }, [activeUrl, viewMode, reloadNonce]);
+  }, [activeUrl, viewMode, engineMode, reloadNonce, updateBackendStatus]);
+
+  useEffect(() => {
+    if (!activeUrl || viewMode !== 'viewport') return;
+    if (backendStatus === 'server' || backendStatus === 'unknown') {
+      setViewportError('');
+      setViewportSrcDoc('');
+      return;
+    }
+
+    let cancelled = false;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 16000);
+
+    async function loadStaticViewport() {
+      try {
+        setViewportLoading(true);
+        setViewportError('');
+        const rawHtmlResult = await fetchRawHtmlViaCorsFallback(activeUrl, controller.signal);
+        if (!rawHtmlResult) {
+          throw new Error('This page could not be rendered inside Live Viewport on static hosting.');
+        }
+        if (!cancelled) {
+          setViewportSrcDoc(buildStaticViewportSrcDoc(rawHtmlResult.html, rawHtmlResult.finalUrl));
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setViewportError(
+            err?.name === 'AbortError'
+              ? 'Live Viewport timed out loading the page.'
+              : err?.message || 'Unable to load Live Viewport.'
+          );
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        if (!cancelled) {
+          setViewportLoading(false);
+        }
+      }
+    }
+
+    loadStaticViewport();
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [activeUrl, viewMode, reloadNonce, backendStatus]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -99,40 +678,67 @@ export default function WebProxyView({ onBackToCatalog }) {
 
   const canGoBack = navState.index > 0;
   const canGoForward = navState.index >= 0 && navState.index < navState.items.length - 1;
+  const isBusy = viewMode === 'reader' ? readerLoading : viewportLoading;
 
   const handleBack = () => {
     if (!canGoBack) return;
     const nextIndex = navState.index - 1;
+    const nextUrl = navState.items[nextIndex];
     setNavState((prev) => ({ ...prev, index: nextIndex }));
-    setAddressInput(navState.items[nextIndex]);
+    setAddressInput(nextUrl);
+    setIframeTargetUrl(nextUrl);
   };
 
   const handleForward = () => {
     if (!canGoForward) return;
     const nextIndex = navState.index + 1;
+    const nextUrl = navState.items[nextIndex];
     setNavState((prev) => ({ ...prev, index: nextIndex }));
-    setAddressInput(navState.items[nextIndex]);
+    setAddressInput(nextUrl);
+    setIframeTargetUrl(nextUrl);
   };
 
   const handleReload = () => {
+    setIframeTargetUrl(activeUrl);
     setReloadNonce((n) => n + 1);
   };
 
+  const externalHref =
+    backendStatus === 'server' && activeUrl
+      ? `/api/proxy?url=${encodeURIComponent(activeUrl)}`
+      : activeUrl;
+
+  const filteredLinks = useMemo(() => {
+    const all = readerData?.links || [];
+    const q = linkFilter.trim().toLowerCase();
+    if (!q) return all;
+    return all.filter(
+      (link) => link.label.toLowerCase().includes(q) || link.url.toLowerCase().includes(q)
+    );
+  }, [readerData?.links, linkFilter]);
+
+  const hasSidebar =
+    Boolean(readerData) &&
+    ((readerData.headings?.length || 0) > 0 || (readerData.links?.length || 0) > 0);
+
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      {/* Header row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+    <section
+      className={`${wideMode ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 transition-[max-width] duration-300 ease-out`}
+    >
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
             Custom Web Proxy
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Browse public sites through this server&apos;s own HTTP proxy in Direct Reader or Live Viewport mode.
+            Open web portals in Direct Reader or Live Viewport with automatic Express and public CORS routing.
           </p>
         </div>
 
         <motion.button
           type="button"
+          whileHover={reducedMotion ? undefined : { x: -2 }}
           whileTap={{ scale: 0.96 }}
           onClick={onBackToCatalog}
           className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold text-slate-800 dark:text-slate-100 transition-colors self-start cursor-pointer"
@@ -142,260 +748,497 @@ export default function WebProxyView({ onBackToCatalog }) {
         </motion.button>
       </div>
 
-      {/* Browser Toolbar */}
-      <div className="mt-5 p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-cyan-500/20 shadow-sm space-y-3">
-        <form onSubmit={handleSubmit} className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
-          <div className="flex items-center gap-1.5 shrink-0">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              onClick={handleBack}
-              disabled={!canGoBack}
-              aria-label="Proxy back"
-              className="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            </motion.button>
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              onClick={handleForward}
-              disabled={!canGoForward}
-              aria-label="Proxy forward"
-              className="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            >
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </motion.button>
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              onClick={handleReload}
-              aria-label="Reload proxied page"
-              className="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-            >
-              <RotateCw className={`w-4 h-4 ${readerLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            </motion.button>
+      {/* Unified Console Browser Window */}
+      <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900/95 card-cinema">
+        {/* Browser Tab Header Bar */}
+        <div className="px-4 py-2.5 bg-slate-100/90 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800/90 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <SiteFavicon url={readerData?.finalUrl || activeUrl} />
+            <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+              {readerLoading
+                ? `Loading ${hostname || 'page'}...`
+                : readerData?.title || hostname || 'Recess Browser'}
+            </span>
+            {hostname && (
+              <span className="hidden sm:inline text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                · {hostname}
+              </span>
+            )}
           </div>
 
-          <div className="relative flex-1">
-            <Search
-              className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              type="text"
-              value={addressInput}
-              onChange={(e) => setAddressInput(e.target.value)}
-              placeholder="Enter URL (https://...) or search term"
-              aria-label="Proxy URL or search"
-              className="w-full pl-10 pr-4 py-2 min-h-[40px] text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-            />
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <motion.button
-              type="submit"
-              whileTap={{ scale: 0.96 }}
-              className="px-5 py-2 min-h-[40px] rounded-xl accent-solid-btn text-sm font-bold cursor-pointer"
-            >
-              Go
-            </motion.button>
-
-            <div
-              className="inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl"
-              role="group"
-              aria-label="Proxy render mode"
-            >
-              <button
-                type="button"
-                onClick={() => setViewMode('reader')}
-                aria-pressed={viewMode === 'reader'}
-                className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer ${
-                  viewMode === 'reader'
-                    ? 'text-slate-900 dark:text-slate-50'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                }`}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <label className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+              <span className="text-slate-400">Relay:</span>
+              <select
+                value={engineMode}
+                onChange={(e) => setEngineMode(e.target.value)}
+                aria-label="Proxy relay engine"
+                className="bg-transparent focus:outline-none cursor-pointer"
               >
-                {viewMode === 'reader' && (
-                  <motion.span
-                    layoutId="proxy-mode-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 rounded-lg bg-white dark:bg-slate-800 shadow-xs"
-                  />
-                )}
-                <BookOpen className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
-                <span className="relative z-10">Direct Reader</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('viewport')}
-                aria-pressed={viewMode === 'viewport'}
-                className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer ${
-                  viewMode === 'viewport'
-                    ? 'text-slate-900 dark:text-slate-50'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                }`}
-              >
-                {viewMode === 'viewport' && (
-                  <motion.span
-                    layoutId="proxy-mode-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 rounded-lg bg-white dark:bg-slate-800 shadow-xs"
-                  />
-                )}
-                <Monitor className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
-                <span className="relative z-10">Live Viewport</span>
-              </button>
-            </div>
-          </div>
-        </form>
+                <option value="auto" className="bg-white dark:bg-slate-900">
+                  Auto ({backendStatus === 'server' ? 'Express' : 'CORS'})
+                </option>
+                <option value="cors" className="bg-white dark:bg-slate-900">
+                  Public CORS
+                </option>
+                <option value="jina" className="bg-white dark:bg-slate-900">
+                  Jina Bypass
+                </option>
+              </select>
+            </label>
 
-        {/* Quick Bookmarks */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Quick links:</span>
-            {QUICK_BOOKMARKS.map((bm) => (
-              <button
-                key={bm.url}
-                type="button"
-                onClick={() => navigateTo(bm.url)}
-                className="px-2.5 py-1 min-h-[28px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
-              >
-                {bm.label}
-              </button>
-            ))}
-          </div>
-
-          {activeUrl && (
-            <a
-              href={`/api/proxy?url=${encodeURIComponent(activeUrl)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium accent-fg hover:underline"
+            <button
+              type="button"
+              onClick={() => setWideMode((w) => !w)}
+              aria-pressed={wideMode}
+              title={wideMode ? 'Standard width' : 'Wide browser view'}
+              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Open Proxied Tab</span>
-            </a>
-          )}
+              <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{wideMode ? 'Standard' : 'Wide'}</span>
+            </button>
+
+            {externalHref && (
+              <a
+                href={externalHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold accent-fg hover:underline"
+              >
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{backendStatus === 'server' ? 'Open Proxied Tab' : 'Open Source'}</span>
+              </a>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Render Area */}
-      <AnimatePresence mode="wait" initial={false}>
-        {viewMode === 'reader' ? (
-          <motion.div
-            key="proxy-reader"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 min-h-[480px]"
-          >
-            {readerLoading ? (
-              <div className="py-20 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
-                Fetching through custom proxy...
-              </div>
-            ) : readerError ? (
-              <div className="py-12 text-center max-w-md mx-auto">
-                <p className="text-base font-semibold text-rose-600 dark:text-rose-400">
-                  Could not fetch URL
-                </p>
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{readerError}</p>
-              </div>
-            ) : readerData ? (
-              <div className="space-y-6">
-                <div className="pb-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 break-words">
-                      {readerData.title}
-                    </h2>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate">
-                      {readerData.finalUrl}
-                    </p>
-                  </div>
-                  <div className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
-                    HTTP {readerData.status} · {readerData.timingMs} ms
-                  </div>
-                </div>
+        {/* Navigation + Omnibox + Mode Switch */}
+        <div className="relative px-4 py-3 border-b border-slate-200 dark:border-slate-800/90 space-y-2.5 bg-white dark:bg-slate-900/90">
+          <AnimatePresence>
+            {isBusy && (
+              <motion.div
+                key="proxy-load-bar"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-x-0 bottom-0 h-[2.5px] bg-slate-200/50 dark:bg-slate-800/80 overflow-hidden"
+              >
+                <motion.div
+                  initial={{ x: '-65%' }}
+                  animate={{ x: '165%' }}
+                  transition={{ repeat: Infinity, duration: 1.1, ease: 'easeInOut' }}
+                  className="h-full w-1/2 accent-nav-bar"
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-                {readerData.description && (
-                  <p className="text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-                    {readerData.description}
-                  </p>
+          <form onSubmit={handleSubmit} className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={handleBack}
+                disabled={!canGoBack}
+                aria-label="Proxy back"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              </motion.button>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={handleForward}
+                disabled={!canGoForward}
+                aria-label="Proxy forward"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              >
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </motion.button>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={handleReload}
+                aria-label="Reload proxied page"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              >
+                <RotateCw className={`w-4 h-4 ${isBusy ? 'animate-spin' : ''}`} aria-hidden="true" />
+              </motion.button>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={() => navigateTo(HOME_URL)}
+                aria-label="Proxy home"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              >
+                <Home className="w-4 h-4" aria-hidden="true" />
+              </motion.button>
+            </div>
+
+            <div className="relative flex-1 flex items-center">
+              <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 dark:text-slate-500">
+                {/^https:\/\//i.test(addressInput) ? (
+                  <Lock className="w-3.5 h-3.5 accent-fg" aria-hidden="true" />
+                ) : (
+                  <Search className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
+              </div>
+              <input
+                type="text"
+                value={addressInput}
+                onChange={(e) => setAddressInput(e.target.value)}
+                placeholder="Enter URL (https://...) or search term"
+                aria-label="Proxy URL or search"
+                className="w-full pl-9 pr-9 py-2 min-h-[40px] text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-shadow"
+              />
+              {addressInput && (
+                <button
+                  type="button"
+                  onClick={() => setAddressInput('')}
+                  aria-label="Clear address bar"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
 
-                {readerData.headings?.length > 0 && (
-                  <div>
-                    <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-                      Page Sections
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {readerData.headings.map((h, idx) => (
-                        <span
-                          key={`${h.text}-${idx}`}
-                          className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-300"
-                        >
-                          {h.text}
-                        </span>
-                      ))}
+            <div className="flex items-center gap-2 shrink-0">
+              <motion.button
+                type="submit"
+                whileHover={reducedMotion ? undefined : { scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
+                className="px-5 py-2 min-h-[40px] rounded-xl accent-solid-btn text-sm font-bold cursor-pointer"
+              >
+                Go
+              </motion.button>
+
+              <div
+                className="inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl"
+                role="group"
+                aria-label="Proxy render mode"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewMode('reader')}
+                  aria-pressed={viewMode === 'reader'}
+                  className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer ${
+                    viewMode === 'reader'
+                      ? 'text-slate-900 dark:text-slate-50'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                  }`}
+                >
+                  {viewMode === 'reader' && (
+                    <motion.span
+                      layoutId="proxy-mode-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-lg bg-white dark:bg-slate-800 shadow-xs"
+                    />
+                  )}
+                  <BookOpen className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="relative z-10">Direct Reader</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('viewport')}
+                  aria-pressed={viewMode === 'viewport'}
+                  className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer ${
+                    viewMode === 'viewport'
+                      ? 'text-slate-900 dark:text-slate-50'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                  }`}
+                >
+                  {viewMode === 'viewport' && (
+                    <motion.span
+                      layoutId="proxy-mode-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-lg bg-white dark:bg-slate-800 shadow-xs"
+                    />
+                  )}
+                  <Monitor className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="relative z-10">Live Viewport</span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          {/* Quick Bookmarks Bar */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1">
+              Quick Sites:
+            </span>
+            {QUICK_BOOKMARKS.map((bm) => {
+              const isCurrent = activeUrl === bm.url;
+              return (
+                <motion.button
+                  key={bm.url}
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => navigateTo(bm.url)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                    isCurrent
+                      ? 'accent-soft-box border'
+                      : 'bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  <SiteFavicon url={bm.url} sizeClass="w-3.5 h-3.5" />
+                  <span>{bm.label}</span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Viewport / Reader Canvas */}
+        <AnimatePresence mode="wait" initial={false}>
+          {viewMode === 'reader' ? (
+            <motion.div
+              key="proxy-reader"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="p-6 sm:p-8 min-h-[520px] bg-white dark:bg-slate-900/75"
+            >
+              {readerLoading ? (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8" aria-busy="true" aria-label="Loading proxied content">
+                  <div className="lg:col-span-8 space-y-5">
+                    <div className="space-y-2.5 pb-4 border-b border-slate-200 dark:border-slate-800">
+                      <div className="h-7 w-3/4 rounded-lg bg-slate-200 dark:bg-slate-800 skeleton-shimmer" />
+                      <div className="h-3.5 w-1/2 rounded-md bg-slate-200/80 dark:bg-slate-800/70 skeleton-shimmer" />
+                    </div>
+                    <div className="h-16 w-full rounded-xl bg-slate-100 dark:bg-slate-800/70 skeleton-shimmer" />
+                    <div className="space-y-2.5">
+                      <div className="h-4 w-full rounded bg-slate-200/75 dark:bg-slate-800/70 skeleton-shimmer" />
+                      <div className="h-4 w-11/12 rounded bg-slate-200/75 dark:bg-slate-800/70 skeleton-shimmer" />
+                      <div className="h-4 w-5/6 rounded bg-slate-200/75 dark:bg-slate-800/70 skeleton-shimmer" />
                     </div>
                   </div>
-                )}
-
-                {readerData.paragraphs?.length > 0 && (
-                  <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300 leading-relaxed max-w-4xl">
-                    {readerData.paragraphs.map((p, idx) => (
-                      <p key={idx}>{p}</p>
+                  <div className="lg:col-span-4 space-y-2.5">
+                    <div className="h-5 w-1/2 rounded bg-slate-200 dark:bg-slate-800 skeleton-shimmer" />
+                    {Array.from({ length: 6 }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className="h-10 rounded-xl bg-slate-100 dark:bg-slate-800/60 skeleton-shimmer"
+                      />
                     ))}
                   </div>
-                )}
+                </div>
+              ) : readerError ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="py-14 text-center max-w-md mx-auto space-y-4"
+                >
+                  <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-500 mx-auto flex items-center justify-center">
+                    <AlertTriangle className="w-6 h-6" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-base font-semibold text-rose-600 dark:text-rose-400">
+                      Could not fetch URL
+                    </p>
+                    <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">{readerError}</p>
+                  </div>
+                  <div className="flex items-center justify-center gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleReload}
+                      className="px-4 py-2 min-h-[38px] rounded-xl accent-solid-btn text-xs font-bold cursor-pointer"
+                    >
+                      Retry Request
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('viewport')}
+                      className="px-4 py-2 min-h-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                    >
+                      Try Live Viewport
+                    </button>
+                  </div>
+                </motion.div>
+              ) : readerData ? (
+                <motion.div
+                  key={readerData.finalUrl}
+                  initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+                >
+                  {/* Primary Reading Column */}
+                  <div className={`${hasSidebar ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-5`}>
+                    <div className="pb-4 border-b border-slate-200 dark:border-slate-800 space-y-2">
+                      <div className="flex items-center gap-2.5">
+                        <SiteFavicon url={readerData.finalUrl} sizeClass="w-5 h-5" />
+                        <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 break-words">
+                          {readerData.title}
+                        </h2>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                        <span className="truncate max-w-md">{readerData.finalUrl}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">HTTP {readerData.status}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">{readerData.timingMs} ms</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{readerData.provider || 'Proxy'}</span>
+                      </div>
+                    </div>
 
-                {readerData.links?.length > 0 && (
-                  <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-                      Extracted Links ({readerData.links.length})
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                      {readerData.links.map((link) => (
-                        <button
-                          key={link.url}
-                          type="button"
-                          onClick={() => navigateTo(link.url)}
-                          className="card-interactive flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 dark:hover:border-cyan-400 text-left cursor-pointer"
-                        >
-                          <Globe className="w-3.5 h-3.5 accent-fg shrink-0" aria-hidden="true" />
-                          <span className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
-                            {link.label}
-                          </span>
-                        </button>
-                      ))}
+                    {readerData.description && (
+                      <p className="text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-950/90 p-4 rounded-xl border border-slate-200 dark:border-slate-800 leading-relaxed">
+                        {readerData.description}
+                      </p>
+                    )}
+
+                    {readerData.headings?.length > 0 && (
+                      <div className="space-y-2">
+                        <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          Page Highlights
+                        </h3>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {readerData.headings.slice(0, 8).map((h, idx) => (
+                            <li
+                              key={`${h.text}-${idx}`}
+                              className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950/75 border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 truncate"
+                            >
+                              {h.text}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {readerData.paragraphs?.length > 0 && (
+                      <div className="space-y-3.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed max-w-[70ch]">
+                        {readerData.paragraphs.map((p, idx) => (
+                          <p key={idx}>{p}</p>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Interactive Links Sidebar */}
+                  {hasSidebar && (
+                    <aside className="lg:col-span-4 rounded-xl bg-slate-50/90 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Site Links
+                        </h3>
+                        <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                          {filteredLinks.length}
+                        </span>
+                      </div>
+
+                      {(readerData.links?.length || 0) > 6 && (
+                        <div className="relative">
+                          <Search
+                            className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                            aria-hidden="true"
+                          />
+                          <input
+                            type="search"
+                            value={linkFilter}
+                            onChange={(e) => setLinkFilter(e.target.value)}
+                            placeholder="Filter page links..."
+                            aria-label="Filter extracted links"
+                            className="w-full pl-8 pr-3 py-1.5 min-h-[34px] text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                          />
+                        </div>
+                      )}
+
+                      <div className="space-y-1.5 max-h-[430px] overflow-y-auto pr-1">
+                        {filteredLinks.length === 0 ? (
+                          <p className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                            No links match &ldquo;{linkFilter}&rdquo;.
+                          </p>
+                        ) : (
+                          filteredLinks.map((link, idx) => (
+                            <motion.button
+                              key={link.url}
+                              type="button"
+                              initial={reducedMotion ? false : { opacity: 0, x: 4 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{
+                                duration: 0.16,
+                                delay: reducedMotion ? 0 : Math.min(idx, 10) * 0.012,
+                              }}
+                              onClick={() => navigateTo(link.url)}
+                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-cyan-500 dark:hover:border-cyan-400 text-left transition-colors cursor-pointer"
+                            >
+                              <SiteFavicon url={link.url} sizeClass="w-3.5 h-3.5" />
+                              <span className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+                                {link.label}
+                              </span>
+                            </motion.button>
+                          ))
+                        )}
+                      </div>
+                    </aside>
+                  )}
+                </motion.div>
+              ) : null}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="proxy-viewport"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="bg-white dark:bg-slate-950 h-[660px] flex flex-col"
+            >
+              {backendStatus === 'static' ? (
+                viewportLoading ? (
+                  <div className="flex-1 p-6 space-y-4 bg-white dark:bg-slate-900">
+                    <div className="h-8 w-1/3 rounded-lg bg-slate-200 dark:bg-slate-800 skeleton-shimmer" />
+                    <div className="h-full min-h-[480px] rounded-xl bg-slate-100 dark:bg-slate-800/60 skeleton-shimmer" />
+                  </div>
+                ) : viewportError ? (
+                  <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto space-y-3">
+                    <AlertTriangle className="w-8 h-8 text-rose-500" aria-hidden="true" />
+                    <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                      Live Viewport unavailable for this page
+                    </p>
+                    <p className="text-sm text-slate-600 dark:text-slate-400">{viewportError}</p>
+                    <div className="flex items-center gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setViewMode('reader')}
+                        className="px-4 py-2 min-h-[38px] rounded-xl accent-solid-btn text-xs font-bold cursor-pointer"
+                      >
+                        Switch to Direct Reader
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleReload}
+                        className="px-4 py-2 min-h-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                      >
+                        Retry
+                      </button>
                     </div>
                   </div>
-                )}
-              </div>
-            ) : null}
-          </motion.div>
-        ) : (
-          <motion.div
-            key="proxy-viewport"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-5 rounded-2xl overflow-hidden border border-slate-200 dark:border-cyan-500/25 bg-white dark:bg-slate-950 shadow-xl h-[640px]"
-          >
-            {activeUrl ? (
-              <iframe
-                key={`${activeUrl}-${reloadNonce}`}
-                src={`/api/proxy?url=${encodeURIComponent(activeUrl)}`}
-                title="Custom Proxied Viewport"
-                sandbox="allow-forms allow-scripts allow-same-origin allow-popups"
-                className="w-full h-full border-0 block bg-white"
-              />
-            ) : null}
-          </motion.div>
-        )}
-      </AnimatePresence>
+                ) : viewportSrcDoc ? (
+                  <iframe
+                    key={`srcdoc-${iframeTargetUrl}-${reloadNonce}`}
+                    srcDoc={viewportSrcDoc}
+                    title="Proxied Static Viewport"
+                    sandbox="allow-forms allow-scripts allow-popups"
+                    className="w-full h-full border-0 block bg-white"
+                  />
+                ) : null
+              ) : iframeTargetUrl ? (
+                <iframe
+                  key={`server-${iframeTargetUrl}-${reloadNonce}`}
+                  src={`/api/proxy?url=${encodeURIComponent(iframeTargetUrl)}`}
+                  title="Custom Proxied Viewport"
+                  sandbox="allow-forms allow-scripts allow-same-origin allow-popups"
+                  className="w-full h-full border-0 block bg-white"
+                />
+              ) : null}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </section>
   );
 }

@@ -1,0 +1,220 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Recess Arcade player account profile and synced storefront preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth user UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "description": "Player gamertag displayed inside Recess Arcade.",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\- ]+$"
+        },
+        "avatarId": {
+          "type": "string",
+          "description": "Selected console avatar badge preset.",
+          "enum": ["arcade", "cyber", "emerald", "violet", "amber", "crimson"]
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address (PII, owner-only).",
+          "maxLength": 254
+        },
+        "theme": {
+          "type": "string",
+          "description": "Preferred color mode.",
+          "enum": ["dark", "light"]
+        },
+        "accent": {
+          "type": "string",
+          "description": "Preferred accent palette preset.",
+          "enum": ["cyan", "emerald", "violet", "amber"]
+        },
+        "favorites": {
+          "type": "array",
+          "description": "Bounded list of favorited game IDs (max 100)."
+        },
+        "recentGameIds": {
+          "type": "array",
+          "description": "Bounded list of recently played game IDs (max 12)."
+        },
+        "termsVersion": {
+          "type": "string",
+          "description": "Accepted Terms & Conditions / Privacy Policy version tag.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest account update."
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "avatarId",
+        "theme",
+        "accent",
+        "favorites",
+        "recentGameIds",
+        "termsVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameStats": {
+      "title": "GameStats",
+      "description": "Public global like, dislike, and comment totals for a game.",
+      "type": "object",
+      "properties": {
+        "gameId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "likesCount": {
+          "type": "integer",
+          "description": "Total public likes for the game."
+        },
+        "dislikesCount": {
+          "type": "integer",
+          "description": "Total public dislikes for the game."
+        },
+        "commentsCount": {
+          "type": "integer",
+          "description": "Total public comments for the game."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["gameId", "likesCount", "dislikesCount", "commentsCount", "updatedAt"]
+    },
+    "GameVote": {
+      "title": "GameVote",
+      "description": "Per-user like or dislike vote document for a game.",
+      "type": "object",
+      "properties": {
+        "gameId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vote": {
+          "type": "string",
+          "enum": ["like", "dislike"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["gameId", "userId", "vote", "updatedAt"]
+    },
+    "GameComment": {
+      "title": "GameComment",
+      "description": "Public player comment on a game (non-PII display profile + text).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "gameId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24
+        },
+        "authorAvatar": {
+          "type": "string",
+          "enum": ["arcade", "cyber", "emerald", "violet", "amber", "crimson"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "gameId", "authorUid", "authorName", "authorAvatar", "text", "createdAt", "updatedAt"]
+    },
+    "ConnectionCheck": {
+      "title": "ConnectionCheck",
+      "description": "Read-only connectivity probe document.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private owner-only Recess Arcade player account profiles and cloud save sync."
+    },
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/GameStats" },
+      "description": "Public shared like, dislike, and comment counters per game."
+    },
+    "/games/{gameId}/votes/{userId}": {
+      "schema": { "$ref": "#/entities/GameVote" },
+      "description": "Per-user vote state (1 vote per verified account per game)."
+    },
+    "/games/{gameId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/GameComment" },
+      "description": "Public shared player comments for each game."
+    },
+    "/test/connection": {
+      "schema": { "$ref": "#/entities/ConnectionCheck" },
+      "description": "Read-only Firestore connectivity verification document."
+    }
+  }
+}

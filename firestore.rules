@@ -1,0 +1,334 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isEmailVerified() && request.auth.uid == userId;
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'username',
+        'avatarId',
+        'theme',
+        'accent',
+        'favorites',
+        'recentGameIds',
+        'termsVersion',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'username',
+        'avatarId',
+        'email',
+        'theme',
+        'accent',
+        'favorites',
+        'recentGameIds',
+        'termsVersion',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.uid is string
+      && data.uid == request.auth.uid
+      && data.uid == userId
+      && data.username is string
+      && data.username.size() >= 3
+      && data.username.size() <= 24
+      && data.username.matches('^[a-zA-Z0-9_\\- ]+$')
+      && data.avatarId is string
+      && data.avatarId in ['arcade', 'cyber', 'emerald', 'violet', 'amber', 'crimson']
+      && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+      && data.theme is string
+      && data.theme in ['dark', 'light']
+      && data.accent is string
+      && data.accent in ['cyan', 'emerald', 'violet', 'amber']
+      && data.favorites is list
+      && data.favorites.size() <= 100
+      && (data.favorites.size() == 0 || (data.favorites[0] is string && data.favorites[0].size() <= 64))
+      && data.recentGameIds is list
+      && data.recentGameIds.size() <= 12
+      && (data.recentGameIds.size() == 0 || (data.recentGameIds[0] is string && data.recentGameIds[0].size() <= 64))
+      && data.termsVersion is string
+      && data.termsVersion.size() >= 1
+      && data.termsVersion.size() <= 32
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGameStats(data, gameId) {
+      return data.keys().hasAll([
+        'gameId',
+        'likesCount',
+        'dislikesCount',
+        'commentsCount',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'gameId',
+        'likesCount',
+        'dislikesCount',
+        'commentsCount',
+        'updatedAt'
+      ])
+      && data.gameId is string
+      && data.gameId == gameId
+      && data.gameId.size() >= 1
+      && data.gameId.size() <= 64
+      && data.likesCount is int
+      && data.likesCount >= 0
+      && data.dislikesCount is int
+      && data.dislikesCount >= 0
+      && data.commentsCount is int
+      && data.commentsCount >= 0
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGameVote(data, gameId, userId) {
+      return data.keys().hasAll([
+        'gameId',
+        'userId',
+        'vote',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'gameId',
+        'userId',
+        'vote',
+        'updatedAt'
+      ])
+      && data.gameId is string
+      && data.gameId == gameId
+      && data.gameId.size() >= 1
+      && data.gameId.size() <= 64
+      && data.userId is string
+      && data.userId == request.auth.uid
+      && data.userId == userId
+      && data.vote is string
+      && data.vote in ['like', 'dislike']
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGameComment(data, gameId, commentId) {
+      return data.keys().hasAll([
+        'id',
+        'gameId',
+        'authorUid',
+        'authorName',
+        'authorAvatar',
+        'text',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'gameId',
+        'authorUid',
+        'authorName',
+        'authorAvatar',
+        'text',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.id is string
+      && data.id == commentId
+      && data.id.size() >= 1
+      && data.id.size() <= 128
+      && data.gameId is string
+      && data.gameId == gameId
+      && data.gameId.size() >= 1
+      && data.gameId.size() <= 64
+      && data.authorUid is string
+      && data.authorUid == request.auth.uid
+      && data.authorName is string
+      && data.authorName.size() >= 3
+      && data.authorName.size() <= 24
+      && data.authorAvatar is string
+      && data.authorAvatar in ['arcade', 'cyber', 'emerald', 'violet', 'amber', 'crimson']
+      && data.text is string
+      && data.text.size() >= 1
+      && data.text.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Read-only startup connectivity check document
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Private owner-only Recess Arcade user account profile & cloud sync
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username',
+          'avatarId',
+          'email',
+          'theme',
+          'accent',
+          'favorites',
+          'recentGameIds',
+          'termsVersion',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // Public global game likes, dislikes, and comment counters
+    match /games/{gameId} {
+      allow get: if isValidId(gameId);
+      allow list: if resource.data.gameId is string;
+
+      allow create: if isEmailVerified()
+        && isValidId(gameId)
+        && isValidGameStats(incoming(), gameId)
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().likesCount + incoming().dislikesCount == 1
+            && incoming().commentsCount == 0
+            && existsAfter(/databases/$(database)/documents/games/$(gameId)/votes/$(request.auth.uid)))
+          ||
+          (incoming().commentsCount == 1
+            && incoming().likesCount == 0
+            && incoming().dislikesCount == 0)
+        );
+
+      allow update: if isEmailVerified()
+        && isValidId(gameId)
+        && isValidGameStats(incoming(), gameId)
+        && incoming().gameId == existing().gameId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'likesCount',
+          'dislikesCount',
+          'commentsCount',
+          'updatedAt'
+        ])
+        && (incoming().likesCount - existing().likesCount) >= -1
+        && (incoming().likesCount - existing().likesCount) <= 1
+        && (incoming().dislikesCount - existing().dislikesCount) >= -1
+        && (incoming().dislikesCount - existing().dislikesCount) <= 1
+        && (incoming().commentsCount - existing().commentsCount) >= -1
+        && (incoming().commentsCount - existing().commentsCount) <= 1
+        && (
+          (incoming().likesCount == existing().likesCount && incoming().dislikesCount == existing().dislikesCount)
+          || exists(/databases/$(database)/documents/games/$(gameId)/votes/$(request.auth.uid))
+          || existsAfter(/databases/$(database)/documents/games/$(gameId)/votes/$(request.auth.uid))
+        );
+
+      allow delete: if false;
+
+      // Per-user vote (1 like or dislike per verified user per game)
+      match /votes/{userId} {
+        allow get: if isOwner(userId) && isValidId(gameId) && isValidId(userId);
+        allow list: if false;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(gameId)
+          && isValidId(userId)
+          && isValidGameVote(incoming(), gameId, userId)
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/games/$(gameId));
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(gameId)
+          && isValidId(userId)
+          && isValidGameVote(incoming(), gameId, userId)
+          && incoming().gameId == existing().gameId
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['vote', 'updatedAt'])
+          && existsAfter(/databases/$(database)/documents/games/$(gameId));
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(gameId)
+          && isValidId(userId)
+          && existsAfter(/databases/$(database)/documents/games/$(gameId));
+      }
+
+      // Public shared comments visible to everyone
+      match /comments/{commentId} {
+        allow get: if isValidId(gameId) && isValidId(commentId);
+        allow list: if isValidId(gameId) && resource.data.gameId == gameId;
+
+        allow create: if isEmailVerified()
+          && isValidId(gameId)
+          && isValidId(commentId)
+          && isValidGameComment(incoming(), gameId, commentId)
+          && incoming().authorUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/games/$(gameId));
+
+        allow update: if isVerifiedOwner(existing().authorUid)
+          && isValidId(gameId)
+          && isValidId(commentId)
+          && isValidGameComment(incoming(), gameId, commentId)
+          && incoming().id == existing().id
+          && incoming().gameId == existing().gameId
+          && incoming().authorUid == existing().authorUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'text',
+            'authorName',
+            'authorAvatar',
+            'updatedAt'
+          ]);
+
+        allow delete: if isOwner(existing().authorUid)
+          && isValidId(gameId)
+          && isValidId(commentId)
+          && existsAfter(/databases/$(database)/documents/games/$(gameId));
+      }
+    }
+  }
+}

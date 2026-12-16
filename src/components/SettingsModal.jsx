@@ -15,7 +15,9 @@ import {
   Upload,
   AlertCircle,
   Play,
+  RotateCcw,
 } from 'lucide-react';
+import recessLogo from '../assets/images/recess_arcade_logo_1797455966411.jpg';
 import {
   ACCENT_PRESETS,
   PANIC_URL_PRESETS,
@@ -79,17 +81,25 @@ function LiveVisualPreview({ theme, prefs }) {
     STAGE_RESOLUTION_PRESETS.find((r) => r.id === prefs.stageResolution)?.label || 'Native Fit';
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-4">
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950 p-4 sm:p-5">
       {prefs.spotlightGlow && prefs.visualQuality !== 'low' && (
         <div className="spotlight-cone absolute inset-0 pointer-events-none" aria-hidden="true" />
       )}
       <div className="relative flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <div className="text-[11px] font-semibold accent-fg">Live Console Preview</div>
-          <div className="font-display text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-            {theme === 'dark' ? 'Dark Cinema' : 'Light Studio'} · {qualityLabel} · {stageLabel}
+        <div className="flex items-center gap-3.5 min-w-0">
+          <img
+            src={recessLogo}
+            alt="Recess Arcade"
+            referrerPolicy="no-referrer"
+            className="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-white/15 shadow-sm shrink-0"
+          />
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold accent-fg">Live Console Preview</div>
+            <div className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5 truncate">
+              {theme === 'dark' ? 'Dark Cinema' : 'Light Studio'} · {qualityLabel} · {stageLabel}
+            </div>
+            <div className="mt-1.5 h-1 w-28 rounded-full accent-nav-bar" aria-hidden="true" />
           </div>
-          <div className="mt-1 h-1 w-24 rounded-full accent-nav-bar" aria-hidden="true" />
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -115,11 +125,15 @@ export default function SettingsModal({
   onUpdatePrefs,
   onChangeCloak,
   onImportSiteData,
+  onResetSettings,
   onClearSiteData,
+  onOpenLegal,
+  onOpenDesktopApp,
   onClose,
 }) {
   const [activeTab, setActiveTab] = useState('appearance');
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [statusBanner, setStatusBanner] = useState(null);
   const [summary, setSummary] = useState(() => getSiteDataSummary());
   const [customPanicUrl, setCustomPanicUrl] = useState(prefs.panicUrl);
@@ -132,6 +146,7 @@ export default function SettingsModal({
   useEffect(() => {
     if (!isOpen) {
       setConfirmClear(false);
+      setConfirmReset(false);
       setStatusBanner(null);
       return;
     }
@@ -145,6 +160,15 @@ export default function SettingsModal({
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [isOpen, onClose]);
+
+  const handleConfirmResetSettings = () => {
+    onResetSettings?.();
+    setConfirmReset(false);
+    setStatusBanner({
+      type: 'success',
+      text: 'Settings restored to defaults. Your favorites and play history were kept.',
+    });
+  };
 
   const handleConfirmClear = () => {
     onClearSiteData();
@@ -244,27 +268,36 @@ export default function SettingsModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 accent-border-panel shadow-2xl overflow-hidden"
+            className="w-full max-w-4xl max-h-[88vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/12 accent-border-panel shadow-2xl overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
-              <div>
-                <h2
-                  id="settings-modal-title"
-                  className="font-display text-lg font-bold text-slate-900 dark:text-slate-50"
-                >
-                  Console Settings
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Customize cinema appearance, stage resolution, storefront layout, and backups.
-                </p>
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-950/60 shrink-0">
+              <div className="flex items-center gap-3">
+                <img
+                  src={recessLogo}
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-white/15 shrink-0"
+                />
+                <div>
+                  <h2
+                    id="settings-modal-title"
+                    className="font-display text-lg font-bold text-slate-900 dark:text-slate-50"
+                  >
+                    Console Settings
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Customize cinema appearance, stage resolution, storefront layout, and backups.
+                  </p>
+                </div>
               </div>
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.92 }}
                 onClick={onClose}
                 aria-label="Close settings"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </motion.button>
@@ -764,6 +797,44 @@ export default function SettingsModal({
                           </div>
                         </div>
                       </div>
+
+                      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                        <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                          Legal Policies &amp; Desktop App
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onOpenLegal?.('privacy');
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          >
+                            Privacy Policy
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onOpenLegal?.('terms');
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          >
+                            Terms &amp; Conditions
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onOpenDesktopApp?.();
+                            }}
+                            className="px-3 py-1.5 rounded-lg accent-soft-box border text-xs font-semibold cursor-pointer"
+                          >
+                            Get Desktop App
+                          </button>
+                        </div>
+                      </div>
                     </motion.div>
                   )}
 
@@ -892,6 +963,53 @@ export default function SettingsModal({
                   )}
                 </AnimatePresence>
               </div>
+            </div>
+
+            {/* Footer Action Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 border-t border-slate-200 dark:border-slate-800/90 bg-slate-50/80 dark:bg-slate-950/75 shrink-0">
+              <div className="flex items-center gap-2">
+                {!confirmReset ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatusBanner(null);
+                      setConfirmReset(true);
+                    }}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[38px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Reset Settings to Default</span>
+                  </button>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                      Reset theme, cloak &amp; preferences?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleConfirmResetSettings}
+                      className="px-3 py-1.5 min-h-[34px] rounded-lg accent-solid-btn text-xs font-bold cursor-pointer"
+                    >
+                      Confirm Reset
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(false)}
+                      className="px-3 py-1.5 min-h-[34px] rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 min-h-[38px] rounded-xl accent-solid-btn text-xs font-bold cursor-pointer"
+              >
+                Done
+              </button>
             </div>
           </motion.div>
         </motion.div>

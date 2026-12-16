@@ -1,12 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring } from 'motion/react';
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { Play, Gamepad2, ChevronLeft, ChevronRight, HardDriveDownload } from 'lucide-react';
+
+const slideInfoVariants = {
+  enter: (dir) => ({ opacity: 0, x: dir >= 0 ? 18 : -18 }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir) => ({ opacity: 0, x: dir >= 0 ? -14 : 14 }),
+};
+
+const slideMediaVariants = {
+  enter: (dir) => ({ opacity: 0, x: dir >= 0 ? 28 : -28, scale: 0.98 }),
+  center: { opacity: 1, x: 0, scale: 1 },
+  exit: (dir) => ({ opacity: 0, x: dir >= 0 ? -24 : 24, scale: 0.985 }),
+};
 
 export default function HeroSpotlight({
   featuredGame,
   spotlightGames = [],
   visualQuality = 'balanced',
   spotlightGlow = true,
+  reducedMotion = false,
   downloadsCount = 0,
   onPlayGame,
   onBrowseAll,
@@ -20,28 +33,34 @@ export default function HeroSpotlight({
         : [];
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [imgError, setImgError] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const cardRef = useRef(null);
 
   const mouseX = useMotionValue(50);
   const mouseY = useMotionValue(50);
-  const smoothX = useSpring(mouseX, { stiffness: 220, damping: 28 });
-  const smoothY = useSpring(mouseY, { stiffness: 220, damping: 28 });
-  const sheenBg = useMotionTemplate`radial-gradient(520px circle at ${smoothX}% ${smoothY}%, rgba(255, 255, 255, 0.18), transparent 58%)`;
+  const smoothX = useSpring(mouseX, { stiffness: 220, damping: 26 });
+  const smoothY = useSpring(mouseY, { stiffness: 220, damping: 26 });
+  const sheenBg = useMotionTemplate`radial-gradient(560px circle at ${smoothX}% ${smoothY}%, rgba(255, 255, 255, 0.2), transparent 58%)`;
+
+  const interactiveSpotlight = visualQuality !== 'low' && spotlightGlow;
+  const enable3D = interactiveSpotlight && !reducedMotion;
+  const maxTilt = visualQuality === 'ultra' ? 4.2 : 3;
+  const rotateX = useTransform(smoothY, [0, 100], [maxTilt, -maxTilt]);
+  const rotateY = useTransform(smoothX, [0, 100], [-maxTilt, maxTilt]);
 
   const safeIndex = pool.length > 0 ? activeIndex % pool.length : 0;
   const activeGame = pool[safeIndex] || featuredGame;
-  const interactiveSpotlight = visualQuality !== 'low' && spotlightGlow;
 
   useEffect(() => {
     setImgError(false);
   }, [activeGame?.thumbnail]);
 
-  // Subtle auto-rotation across featured spotlight slides
   useEffect(() => {
     if (pool.length <= 1 || isPaused) return undefined;
     const timer = window.setInterval(() => {
+      setDirection(1);
       setActiveIndex((idx) => (idx + 1) % pool.length);
     }, 8000);
     return () => window.clearInterval(timer);
@@ -49,11 +68,19 @@ export default function HeroSpotlight({
 
   if (!activeGame) return null;
 
+  const handleSelectSlide = (nextIdx) => {
+    if (nextIdx === safeIndex) return;
+    setDirection(nextIdx > safeIndex ? 1 : -1);
+    setActiveIndex(nextIdx);
+  };
+
   const handlePrev = () => {
+    setDirection(-1);
     setActiveIndex((idx) => (idx - 1 + pool.length) % pool.length);
   };
 
   const handleNext = () => {
+    setDirection(1);
     setActiveIndex((idx) => (idx + 1) % pool.length);
   };
 
@@ -61,8 +88,8 @@ export default function HeroSpotlight({
     if (!interactiveSpotlight || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    mouseX.set(((e.clientX - rect.left) / rect.width) * 100);
-    mouseY.set(((e.clientY - rect.top) / rect.height) * 100);
+    mouseX.set(Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)));
+    mouseY.set(Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100)));
   };
 
   const handlePointerLeave = () => {
@@ -81,10 +108,10 @@ export default function HeroSpotlight({
         {!imgError && activeGame.thumbnail && (
           <motion.div
             key={`bg-${activeGame.id}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            initial={{ opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="absolute inset-0 pointer-events-none"
             aria-hidden="true"
           >
@@ -92,7 +119,7 @@ export default function HeroSpotlight({
               src={activeGame.thumbnail}
               alt=""
               referrerPolicy="no-referrer"
-              className="cinema-blur-backdrop w-full h-full object-cover opacity-14 dark:opacity-26 scale-115"
+              className="cinema-blur-backdrop w-full h-full object-cover opacity-15 dark:opacity-28 scale-115"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-slate-50/82 via-slate-50/90 to-slate-50 dark:from-slate-950/60 dark:via-slate-950/80 dark:to-slate-950" />
           </motion.div>
@@ -111,13 +138,15 @@ export default function HeroSpotlight({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left spotlight editorial column */}
           <div className="lg:col-span-5 flex flex-col justify-center">
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence mode="wait" initial={false} custom={direction}>
               <motion.div
                 key={`info-${activeGame.id}`}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                custom={direction}
+                variants={slideInfoVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               >
                 <p className="text-xs font-semibold accent-fg tracking-wide mb-2">
                   Featured Spotlight · {activeGame.category}
@@ -140,6 +169,7 @@ export default function HeroSpotlight({
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <motion.button
                 type="button"
+                whileHover={reducedMotion ? undefined : { y: -1 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onPlayGame(activeGame)}
                 className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold shadow-lg shadow-emerald-500/20 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
@@ -169,16 +199,19 @@ export default function HeroSpotlight({
             </div>
           </div>
 
-          {/* Right 16:9 unobstructed cinema showcase frame */}
-          <div className="lg:col-span-7">
-            <AnimatePresence mode="wait" initial={false}>
+          {/* Right 16:9 unobstructed 3D cinema showcase frame */}
+          <div className="lg:col-span-7 card-3d-wrap">
+            <AnimatePresence mode="wait" initial={false} custom={direction}>
               <motion.div
                 ref={cardRef}
                 key={`media-${activeGame.id}`}
-                initial={{ opacity: 0, scale: 0.985 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.985 }}
-                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                custom={direction}
+                variants={slideMediaVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                style={enable3D ? { rotateX, rotateY, transformStyle: 'preserve-3d' } : undefined}
                 onPointerMove={handlePointerMove}
                 onPointerLeave={handlePointerLeave}
                 onClick={() => onPlayGame(activeGame)}
@@ -191,7 +224,7 @@ export default function HeroSpotlight({
                   }
                 }}
                 aria-label={`Play ${activeGame.title}`}
-                className="card-media-box card-cinema relative aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-white/12 bg-slate-900 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+                className="card-media-box card-cinema relative aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-white/14 bg-slate-900 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
               >
                 {!imgError && activeGame.thumbnail ? (
                   activeGame.imageFit === 'contain' || activeGame.imageFit === 'portrait' ? (
@@ -222,7 +255,7 @@ export default function HeroSpotlight({
                       alt={activeGame.title}
                       referrerPolicy="no-referrer"
                       onError={() => setImgError(true)}
-                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
                   )
                 ) : (
@@ -243,7 +276,7 @@ export default function HeroSpotlight({
 
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/75 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-20 pointer-events-none flex items-end justify-end p-5"
+                  className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-20 pointer-events-none flex items-end justify-end p-5"
                 >
                   <span className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-sm font-bold shadow-lg translate-y-1.5 group-hover:translate-y-0 transition-transform duration-200">
                     <Play className="w-3.5 h-3.5 fill-current" />
@@ -266,14 +299,15 @@ export default function HeroSpotlight({
               {pool.map((item, idx) => {
                 const isCurrent = idx === safeIndex;
                 return (
-                  <button
+                  <motion.button
                     key={item.id}
                     type="button"
                     role="tab"
+                    whileTap={{ scale: 0.97 }}
                     aria-selected={isCurrent}
                     aria-label={`Spotlight ${idx + 1}: ${item.title}`}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`relative group flex items-center gap-2.5 pr-3 pl-1.5 py-1.5 min-h-[48px] rounded-xl border transition-all duration-150 cursor-pointer shrink-0 max-w-[210px] ${
+                    onClick={() => handleSelectSlide(idx)}
+                    className={`relative overflow-hidden group flex items-center gap-2.5 pr-3 pl-1.5 py-1.5 min-h-[48px] rounded-xl border transition-all duration-150 cursor-pointer shrink-0 max-w-[210px] ${
                       isCurrent
                         ? 'bg-white dark:bg-slate-900 accent-border-panel shadow-md'
                         : 'bg-white/65 dark:bg-slate-900/55 border-slate-200/80 dark:border-white/10 opacity-75 hover:opacity-100'
@@ -303,10 +337,10 @@ export default function HeroSpotlight({
                       <motion.span
                         layoutId="hero-filmstrip-active"
                         transition={{ type: 'spring', stiffness: 440, damping: 32 }}
-                        className="absolute inset-x-3 bottom-0 h-0.5 rounded-full accent-nav-bar"
+                        className="absolute inset-x-0 bottom-0 h-0.5 accent-nav-bar"
                       />
                     )}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>

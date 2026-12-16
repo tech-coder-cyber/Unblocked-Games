@@ -233,6 +233,10 @@ html.dark[data-accent="amber"] {
   transform: translateY(-4px);
 }
 
+.card-3d-wrap {
+  perspective: 1100px;
+}
+
 .card-cinema {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, var(--rim-alpha)),
@@ -241,9 +245,35 @@ html.dark[data-accent="amber"] {
 
 .card-cinema:hover {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, calc(var(--rim-alpha) * 1.5)),
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--rim-alpha) * 1.6)),
     var(--cinema-shadow),
-    0 0 30px -10px var(--accent-glow);
+    0 0 34px -10px var(--accent-glow);
+}
+
+.theater-stage-glow {
+  box-shadow:
+    0 28px 80px -12px rgba(0, 0, 0, 0.88),
+    0 0 60px -14px var(--accent-glow);
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.1) 25%,
+    rgba(148, 163, 184, 0.22) 50%,
+    rgba(148, 163, 184, 0.1) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
 }
 
 .card-media-box {

@@ -197,16 +197,12 @@ export function applyTabCloak(presetId) {
   document.title = preset.title;
 
   let linkEl = document.querySelector("link[rel~='icon']");
-  if (preset.icon) {
-    if (!linkEl) {
-      linkEl = document.createElement('link');
-      linkEl.rel = 'icon';
-      document.head.appendChild(linkEl);
-    }
-    linkEl.href = preset.icon;
-  } else if (linkEl) {
-    linkEl.remove();
+  if (!linkEl) {
+    linkEl = document.createElement('link');
+    linkEl.rel = 'icon';
+    document.head.appendChild(linkEl);
   }
+  linkEl.href = preset.icon || '/pwa-192x192.png';
 
   try {
     localStorage.setItem(CLOAK_KEY, preset.id);
@@ -344,6 +340,18 @@ export function importAllSiteData(rawInput) {
     prefs: nextPrefs,
     favorites: nextFavorites,
     recent: nextRecent,
+  };
+}
+
+export function resetSettingsToDefault() {
+  const defaultTheme = 'dark';
+  applyTheme(defaultTheme);
+  applyTabCloak('default');
+  const savedPrefs = saveUserPrefs({ ...DEFAULT_PREFS });
+  return {
+    theme: defaultTheme,
+    tabCloak: 'default',
+    prefs: savedPrefs,
   };
 }
 

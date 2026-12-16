@@ -8,13 +8,19 @@ import {
   Globe,
   HardDriveDownload,
   Layers,
+  MonitorDown,
+  Music2,
+  Newspaper,
   Search,
   Settings2,
   SlidersHorizontal,
   Star,
+  UserCircle2,
   History,
   X,
 } from 'lucide-react';
+import recessLogo from '../assets/images/recess_arcade_logo_1797455966411.jpg';
+import { AVATAR_PRESETS } from '../utils/firebase.js';
 
 export default function Header({
   currentScreen,
@@ -22,6 +28,9 @@ export default function Header({
   activeView,
   searchQuery,
   showTopStrip = true,
+  isDesktopMode = false,
+  userProfile = null,
+  authUser = null,
   totalGames = 0,
   totalDownloads = 0,
   totalCategories = 0,
@@ -33,10 +42,13 @@ export default function Header({
   onSelectView,
   onSelectProxy,
   onSelectMiscTools,
+  onOpenAccount,
+  onOpenDesktopApp,
   onOpenSettings,
 }) {
   const [miscOpen, setMiscOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const dropdownRef = useRef(null);
   const desktopInputRef = useRef(null);
@@ -217,7 +229,7 @@ export default function Header({
       </AnimatePresence>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sm:gap-6">
-        {/* Zone 1: Single-line brand wordmark returns to Home */}
+        {/* Zone 1: Single-line brand lockup with generated logo returns to Home */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.98 }}
@@ -225,9 +237,22 @@ export default function Header({
             setMiscOpen(false);
             onSelectLanding();
           }}
-          className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-500 rounded"
+          className="inline-flex items-center gap-2.5 font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-500 rounded-lg"
         >
-          Recess Arcade
+          {logoFailed ? (
+            <span className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0">
+              <Gamepad2 className="w-4 h-4 accent-fg" aria-hidden="true" />
+            </span>
+          ) : (
+            <img
+              src={recessLogo}
+              alt="Recess Arcade emblem"
+              referrerPolicy="no-referrer"
+              onError={() => setLogoFailed(true)}
+              className="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-white/15 shadow-xs shrink-0"
+            />
+          )}
+          <span>Recess Arcade</span>
         </motion.button>
 
         {/* Zone 2: Concise single-line navigation links + Misc. dropdown */}
@@ -376,7 +401,7 @@ export default function Header({
                     <div>
                       <div>Web Proxy</div>
                       <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-                        Reader & Live Viewport
+                        Reader &amp; Live Viewport
                       </div>
                     </div>
                   </button>
@@ -386,7 +411,43 @@ export default function Header({
                     role="menuitem"
                     onClick={() => {
                       setMiscOpen(false);
-                      onSelectMiscTools();
+                      onSelectMiscTools('music');
+                    }}
+                    className="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  >
+                    <Music2 className="w-4 h-4 shrink-0 text-violet-500 dark:text-violet-400" aria-hidden="true" />
+                    <div>
+                      <div>Music Player</div>
+                      <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                        Audio Files, Spotify &amp; YouTube
+                      </div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMiscOpen(false);
+                      onSelectMiscTools('news');
+                    }}
+                    className="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  >
+                    <Newspaper className="w-4 h-4 shrink-0 text-amber-500 dark:text-amber-400" aria-hidden="true" />
+                    <div>
+                      <div>News &amp; Updates</div>
+                      <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                        Latest Features &amp; Releases
+                      </div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMiscOpen(false);
+                      onSelectMiscTools('tools');
                     }}
                     className={`w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-sm transition-colors cursor-pointer ${
                       currentScreen === 'misc-tools' && !activeGameId
@@ -401,10 +462,30 @@ export default function Header({
                     <div>
                       <div>Arcade Utilities</div>
                       <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-                        Tab Cloak & Quick Launch
+                        Tab Cloak &amp; Quick Launch
                       </div>
                     </div>
                   </button>
+
+                  {!isDesktopMode && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMiscOpen(false);
+                        onOpenDesktopApp?.();
+                      }}
+                      className="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-800 mt-1"
+                    >
+                      <MonitorDown className="w-4 h-4 shrink-0 text-sky-500" aria-hidden="true" />
+                      <div>
+                        <div>Get Desktop App</div>
+                        <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                          Win, Chromebook &amp; Linux (No Decoy)
+                        </div>
+                      </div>
+                    </button>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -451,6 +532,50 @@ export default function Header({
             )}
           </div>
 
+          {!isDesktopMode && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              onClick={() => {
+                setMiscOpen(false);
+                onOpenDesktopApp?.();
+              }}
+              title="Download Recess Arcade Desktop App (No University Decoy)"
+              aria-label="Download Desktop App"
+              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            >
+              <MonitorDown className="w-3.5 h-3.5 accent-fg shrink-0" aria-hidden="true" />
+              <span>Desktop App</span>
+            </motion.button>
+          )}
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.96 }}
+            onClick={() => {
+              setMiscOpen(false);
+              onOpenAccount?.();
+            }}
+            aria-label="Recess Arcade Account"
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          >
+            {userProfile ? (
+              <span
+                className={`w-4 h-4 rounded-md bg-gradient-to-br ${
+                  (AVATAR_PRESETS.find((a) => a.id === userProfile.avatarId) || AVATAR_PRESETS[0]).bg
+                } inline-flex items-center justify-center text-white shrink-0`}
+                aria-hidden="true"
+              >
+                <Gamepad2 className="w-2.5 h-2.5" />
+              </span>
+            ) : (
+              <UserCircle2 className="w-4 h-4 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden="true" />
+            )}
+            <span className="hidden md:inline max-w-[110px] truncate">
+              {userProfile?.username || (authUser ? 'Finish Setup' : 'Account')}
+            </span>
+          </motion.button>
+
           <motion.button
             type="button"
             whileTap={{ scale: 0.96 }}
@@ -461,7 +586,7 @@ export default function Header({
             className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 min-h-[38px] text-xs sm:text-sm font-semibold rounded-lg accent-solid-btn whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
           >
             <Settings2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Settings</span>
+            <span className="hidden sm:inline">Settings</span>
           </motion.button>
         </div>
       </div>

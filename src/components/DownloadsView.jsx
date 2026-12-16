@@ -7,6 +7,7 @@ import {
   HardDriveDownload,
   AlertTriangle,
   Gamepad2,
+  MonitorDown,
 } from 'lucide-react';
 
 function BoxArtFrame({ item, priority = false }) {
@@ -87,6 +88,8 @@ export default function DownloadsView({
   onSelectDownload,
   visualQuality = 'balanced',
   spotlightGlow = true,
+  isDesktopMode = false,
+  onOpenDesktopApp,
   onBackToCatalog,
 }) {
   const [localSelectedId, setLocalSelectedId] = useState(
@@ -282,6 +285,36 @@ export default function DownloadsView({
                 </a>
               </motion.div>
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* Recess Arcade Desktop App Card */}
+      {!isDesktopMode && onOpenDesktopApp && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/60 text-white border border-cyan-500/30 card-cinema flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 flex items-center justify-center shrink-0">
+                <MonitorDown className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="font-display text-base sm:text-lg font-bold text-white">
+                  Download Recess Arcade Desktop App
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+                  Works on Windows, Chromebook, Linux &amp; macOS — opens straight into Recess Arcade with no university decoy.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenDesktopApp}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-xl accent-solid-btn text-xs sm:text-sm font-bold cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <MonitorDown className="w-4 h-4" aria-hidden="true" />
+              <span>Install / Get Launcher</span>
+            </button>
           </div>
         </section>
       )}

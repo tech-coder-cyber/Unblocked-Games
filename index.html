@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#020617" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="RecessArcade" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Northbridge State University — University Libraries</title>
     <link
       rel="icon"
@@ -29,6 +35,21 @@
     <script>
       (function () {
         try {
+          var isDesktop =
+            window.matchMedia('(display-mode: standalone)').matches ||
+            window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+            window.navigator.standalone === true ||
+            window.location.search.indexOf('app=desktop') !== -1 ||
+            sessionStorage.getItem('recess_desktop_session') === '1';
+          if (isDesktop) {
+            sessionStorage.setItem('recess_desktop_session', '1');
+            document.title = 'Recess Arcade';
+            var iconLink = document.querySelector("link[rel~='icon']");
+            if (iconLink) {
+              iconLink.setAttribute('href', '/pwa-192x192.png');
+              iconLink.setAttribute('type', 'image/png');
+            }
+          }
           var saved = localStorage.getItem('recess_theme');
           if (saved === 'light') {
             document.documentElement.classList.remove('dark');

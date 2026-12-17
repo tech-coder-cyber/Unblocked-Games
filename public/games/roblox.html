@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Roblox</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="https://cloudmoon-1305370474.cos.ap-singapore.myqcloud.com/game-icons/com.roblox.client_20261125.webp"
+          referrerpolicy="no-referrer"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Roblox cloud proxy launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="https://cloudmoon-1305370474.cos.ap-singapore.myqcloud.com/game-icons/com.roblox.client_20261125.webp"
+                referrerpolicy="no-referrer"
+                alt="Roblox cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Multiplayer · Cloud Stream · 2 Proxy Ways</div>
+              <h1>Roblox</h1>
+              <p class="desc">
+                Jump into Roblox online without downloads or raw site blocks. Pick between 2 proxied cloud streaming gateways: CloudMoon or now.gg.
+              </p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">
+              ▶ Play CloudMoon (Proxy)
+            </button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">
+              CloudMoon Fullscreen
+            </button>
+            <button id="playAltInline" class="btn btn-secondary" type="button">
+              ▶ Play now.gg (Proxy)
+            </button>
+            <button id="playAltFullscreen" class="btn btn-secondary" type="button">
+              now.gg Fullscreen
+            </button>
+            <button id="openCloudMoonProxyBtn" class="btn btn-secondary" type="button">
+              Open CloudMoon in Proxy Browser
+            </button>
+            <button id="openNowGgProxyBtn" class="btn btn-secondary" type="button">
+              Open now.gg in Proxy Browser
+            </button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary btn-full"
+              href="/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.roblox.client%2F"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Proxied Stream in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">WAY 1</span> CloudMoon Proxy</div>
+              <p>Connects through the site proxy to CloudMoon cloud servers. Great default speed and minimal queues on low-end devices.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">WAY 2</span> now.gg Proxy</div>
+              <p>Routes now.gg Roblox through our rewriting proxy (never a raw blocked embed). Switch ways anytime or open in the Proxy Browser.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Both CloudMoon and now.gg proxy gateways are ready.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      var CLOUDMOON_RAW = 'https://web.cloudmoonapp.com/game/com.roblox.client/';
+      var NOWGG_RAW = 'https://now.gg/apps/a/19900/b.html';
+      var CLOUDMOON_PROXY = '/api/proxy?url=' + encodeURIComponent(CLOUDMOON_RAW);
+      var NOWGG_PROXY = '/api/proxy?url=' + encodeURIComponent(NOWGG_RAW);
+
+      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport' },
+              '*'
+            );
+            return;
+          }
+        } catch (e) {}
+        window.open(fallbackProxyUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      document.getElementById('openCloudMoonProxyBtn')?.addEventListener('click', function () {
+        openTargetInProxyBrowser(CLOUDMOON_RAW, CLOUDMOON_PROXY);
+      });
+
+      document.getElementById('openNowGgProxyBtn')?.addEventListener('click', function () {
+        openTargetInProxyBrowser(NOWGG_RAW, NOWGG_PROXY);
+      });
+
+      window.initGameLauncher({
+        title: 'Roblox',
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: 'fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; microphone',
+        allowScroll: true,
+        googleScriptUrl: CLOUDMOON_PROXY,
+        altUrl: NOWGG_PROXY,
+        readyNote: 'Both CloudMoon and now.gg proxy gateways are ready.',
+      });
+    </script>
+  </body>
+</html>

@@ -1749,6 +1749,44 @@ const gamesCatalog = {
       }
     },
     {
+      "id": "roblox",
+      "title": "Roblox",
+      "category": "Multiplayer",
+      "players": "Online",
+      "difficulty": "Sandbox",
+      "featured": true,
+      "imageFit": "contain",
+      "description": "Explore millions of user-created 3D worlds, obbies, roleplay towns, and battle arenas online through our built-in proxy with 2 cloud gateways: CloudMoon or now.gg.",
+      "tip": "Choose Play CloudMoon (Proxy) or Play now.gg (Proxy) inside the launcher. Click inside the streamed stage to lock pointer/WASD controls.",
+      "note": "Runs strictly through Recess Arcade's rewriting proxy (both CloudMoon and now.gg options) rather than a raw blocked embed. You can also jump straight into the Proxy Browser.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.roblox.client%2F",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move Character"
+        },
+        {
+          "key": "Spacebar",
+          "action": "Jump"
+        },
+        {
+          "key": "Right Click Drag",
+          "action": "Rotate Camera"
+        },
+        {
+          "key": "I / O",
+          "action": "Zoom Camera In / Out"
+        }
+      ],
+      "thumbnail": "https://cloudmoon-1305370474.cos.ap-singapore.myqcloud.com/game-icons/com.roblox.client_20261125.webp",
+      "iframeHtml": "<iframe src=\"./games/roblox.html\" title=\"Roblox\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/roblox.html",
+        "title": "Roblox",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "shotgun-vs-zombies",
       "title": "Shotgun vs Zombies",
       "category": "Action",
@@ -2056,6 +2094,44 @@ const gamesCatalog = {
       "iframe": {
         "src": "./games/speed-per-click.html",
         "title": "Speed Per Click",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "squid-game",
+      "title": "Squid Game",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Survival",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Survive high-stakes survival trials inspired by the hit series. Dash and freeze in Red Light, Green Light, cross perilous arenas, and outlast every round.",
+      "tip": "Move with W A S D or Arrow Keys, freeze immediately during Red Light, and click inside the stage to capture mouse/camera controls.",
+      "note": "Supports both primary CDN and Alt XML bundle mirrors inside the launcher. Switch to Play Here (Alt) if the primary source is blocked.",
+      "externalUrl": "https://cdn.jsdelivr.net/gh/jurye45/controller@9dc053859b035b5987d97c84929e080d6ea17672/src/decorators/class/sg.svg",
+      "controls": [
+        {
+          "key": "W A S D / Arrows",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse / Left Click",
+          "action": "Look & Interact"
+        },
+        {
+          "key": "Space",
+          "action": "Jump"
+        },
+        {
+          "key": "Shift",
+          "action": "Sprint"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAWY6dVGkDx6klwJJViGsyXg-EurcssIiQoMDQDRZOEQ&s=10",
+      "iframeHtml": "<iframe src=\"./games/squid-game.html\" title=\"Squid Game\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/squid-game.html",
+        "title": "Squid Game",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },

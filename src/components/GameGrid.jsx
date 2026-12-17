@@ -20,7 +20,9 @@ function DownloadGridCard({
   onOpenDownloads,
 }) {
   const cardRef = useRef(null);
-  const enable3D = visualQuality !== 'low' && spotlightGlow && !reducedMotion;
+  const isLowQuality = visualQuality === 'low';
+  const isInstant = isLowQuality || reducedMotion;
+  const enable3D = !isLowQuality && spotlightGlow && !reducedMotion;
   const maxTilt = visualQuality === 'ultra' ? 5.5 : visualQuality === 'high' ? 4.5 : 3.5;
 
   const pointerX = useMotionValue(0.5);
@@ -49,22 +51,26 @@ function DownloadGridCard({
 
   return (
     <motion.div
-      initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+      initial={isInstant ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.24,
-        delay: reducedMotion ? 0 : Math.min(index, 8) * 0.03,
-        ease: [0.16, 1, 0.3, 1],
-      }}
+      transition={
+        isInstant
+          ? { duration: 0 }
+          : {
+              duration: 0.24,
+              delay: Math.min(index, 8) * 0.03,
+              ease: [0.16, 1, 0.3, 1],
+            }
+      }
       className="card-3d-wrap h-full"
     >
       <motion.article
         ref={cardRef}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
+        onPointerMove={enable3D ? handlePointerMove : undefined}
+        onPointerLeave={enable3D ? handlePointerLeave : undefined}
         style={enable3D ? { rotateX, rotateY, transformStyle: 'preserve-3d' } : undefined}
-        whileHover={reducedMotion ? undefined : { y: -4 }}
-        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        whileHover={isInstant ? undefined : { y: -4 }}
+        transition={isInstant ? { duration: 0 } : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
         className="card-cinema relative group h-full flex flex-col bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 hover:border-emerald-400/50 rounded-2xl overflow-hidden transition-colors duration-200"
       >
         {enable3D && (
@@ -93,13 +99,15 @@ function DownloadGridCard({
               />
             ) : (
               <>
-                <img
-                  src={item.thumbnail}
-                  alt=""
-                  aria-hidden="true"
-                  referrerPolicy="no-referrer"
-                  className="cinema-blur-backdrop absolute inset-0 w-full h-full object-cover opacity-50 scale-115 transition-transform duration-300 group-hover:scale-120"
-                />
+                {!isLowQuality && (
+                  <img
+                    src={item.thumbnail}
+                    alt=""
+                    aria-hidden="true"
+                    referrerPolicy="no-referrer"
+                    className="cinema-blur-backdrop absolute inset-0 w-full h-full object-cover opacity-50 scale-115 transition-transform duration-300 group-hover:scale-120"
+                  />
+                )}
                 <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
                 <div className={`${item.imageFit === 'portrait' ? 'card-portrait-frame' : 'card-square-frame'} p-2`}>
                   <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950 ring-1 ring-white/20 shadow-lg flex items-center justify-center">
@@ -116,36 +124,38 @@ function DownloadGridCard({
             ))}
         </a>
 
-        <div className={`relative z-10 flex flex-col flex-1 ${isCompact ? 'p-4 gap-2.5' : 'p-5 gap-3'}`}>
+        <div className={`relative z-10 flex flex-col flex-1 ${isCompact ? 'p-3 sm:p-4 gap-2 sm:gap-2.5' : 'p-4 sm:p-5 gap-2.5 sm:gap-3'}`}>
           <div>
-            <h3 className={`font-display ${isCompact ? 'text-base' : 'text-[17px]'} font-semibold text-slate-900 dark:text-slate-50 leading-snug tracking-tight`}>
+            <h3 className={`font-display ${isCompact ? 'text-sm sm:text-base line-clamp-1' : 'text-base sm:text-[17px]'} font-semibold text-slate-900 dark:text-slate-50 leading-snug tracking-tight`}>
               {item.title}
             </h3>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="mt-1 flex flex-wrap items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
               <span className="accent-fg font-semibold">{item.category}</span>
               <span aria-hidden="true">·</span>
-              <span>Download Only</span>
-              <span aria-hidden="true">·</span>
-              <span>{item.hostLabel || 'Drive'}</span>
+              <span>Download</span>
+              <span className={isCompact ? 'hidden sm:inline' : ''} aria-hidden="true">·</span>
+              <span className={isCompact ? 'hidden sm:inline' : ''}>{item.hostLabel || 'Drive'}</span>
             </div>
           </div>
 
           {showDescriptions && (
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2 flex-1">
+            <p className={`${isCompact ? 'hidden sm:line-clamp-2' : 'line-clamp-2'} text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1`}>
               {item.description}
             </p>
           )}
 
-          <div className={`${showDescriptions ? 'pt-3' : 'mt-auto pt-3'} flex items-center gap-2.5 border-t border-slate-100 dark:border-slate-800/80`}>
+          <div className="mt-auto pt-2.5 sm:pt-3 flex items-center gap-2 border-t border-slate-100 dark:border-slate-800/80">
             <motion.a
               whileTap={{ scale: 0.97 }}
               href={item.downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-colors whitespace-nowrap"
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 sm:gap-2 ${
+                isCompact ? 'px-2.5 sm:px-4 text-xs sm:text-sm' : 'px-4 text-sm'
+              } py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition-colors whitespace-nowrap`}
             >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Download</span>
+              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{isCompact ? 'Get' : 'Download'}</span>
             </motion.a>
 
             {onOpenDownloads && (
@@ -153,7 +163,7 @@ function DownloadGridCard({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onOpenDownloads(item.id)}
-                className="px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                className="px-3 sm:px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
               >
                 Details
               </motion.button>
@@ -194,13 +204,13 @@ export default function GameGrid({
   return (
     <section
       id="game-catalog"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9"
+      className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-9"
     >
       {/* Toolbar */}
-      <div className="flex flex-col gap-4 pb-5 border-b border-slate-200 dark:border-slate-800/90">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          {/* View switcher with sliding pill */}
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+      <div className="flex flex-col gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-slate-200 dark:border-slate-800/90">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          {/* View switcher with sliding pill (full-width 3-col on mobile) */}
+          <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
             {VIEW_TABS.map((tab) => {
               const selected = activeView === tab.id;
               const count =
@@ -214,7 +224,7 @@ export default function GameGrid({
                   key={tab.id}
                   type="button"
                   onClick={() => onSelectView(tab.id)}
-                  className={`relative px-3.5 py-1.5 min-h-[36px] text-xs font-semibold rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                  className={`relative px-2 sm:px-3.5 py-1.5 min-h-[40px] sm:min-h-[36px] text-xs font-semibold rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums text-center ${
                     selected
                       ? 'text-slate-900 dark:text-slate-50'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -236,8 +246,8 @@ export default function GameGrid({
           </div>
 
           {/* Count, Reset & Density controls */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-3">
+          <div className="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               {searchQuery.trim() && (
                 <span className="text-xs text-slate-600 dark:text-slate-300">
                   Matching &ldquo;{searchQuery.trim()}&rdquo;
@@ -259,7 +269,7 @@ export default function GameGrid({
 
             {onChangeDensity && (
               <div
-                className="hidden xl:inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl"
+                className="inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shrink-0"
                 role="group"
                 aria-label="Grid density"
               >
@@ -356,10 +366,10 @@ export default function GameGrid({
             <>
               {games.length > 0 && (
                 <div
-                  className={`mt-6 grid ${
+                  className={`mt-5 sm:mt-6 grid ${
                     isCompact
-                      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'
-                      : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+                      ? 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4'
+                      : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6'
                   }`}
                 >
                   {games.map((game, idx) => (
@@ -383,7 +393,7 @@ export default function GameGrid({
 
               {/* Downloadable Games Section */}
               {downloads.length > 0 && (
-                <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800/90">
+                <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200 dark:border-slate-800/90">
                   <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
                     <div className="flex items-center gap-2.5">
                       <HardDriveDownload className="w-5 h-5 accent-fg shrink-0" aria-hidden="true" />
@@ -412,8 +422,8 @@ export default function GameGrid({
                   <div
                     className={`grid ${
                       isCompact
-                        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'
-                        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+                        ? 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4'
+                        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6'
                     }`}
                   >
                     {downloads.map((item, idx) => (

@@ -340,8 +340,8 @@ export default function HomeLanding({
         className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_28%_35%,rgba(56,189,248,0.14),transparent_55%),radial-gradient(ellipse_at_center,transparent_25%,rgba(2,6,23,0.78)_100%)]"
       />
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
           {/* Left Console Intro + Enter + Resume */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
@@ -349,14 +349,14 @@ export default function HomeLanding({
             transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 text-center lg:text-left"
           >
-            <p className="text-xs font-medium text-sky-300/90 tabular-nums tracking-wide">
+            <p className="text-[11px] sm:text-xs font-medium text-sky-300/90 tabular-nums tracking-wide">
               {clockLabel} · {totalLibraryCount} Titles · Instant Play &amp; Desktop Releases
             </p>
 
-            <div className="mt-3 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <div className="mt-3 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
               {logoFailed ? (
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-800 border border-white/15 flex items-center justify-center shadow-lg shrink-0">
-                  <Gamepad2 className="w-7 h-7 text-sky-400" aria-hidden="true" />
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-slate-800 border border-white/15 flex items-center justify-center shadow-lg shrink-0">
+                  <Gamepad2 className="w-6 h-6 sm:w-7 sm:h-7 text-sky-400" aria-hidden="true" />
                 </div>
               ) : (
                 <img
@@ -364,24 +364,24 @@ export default function HomeLanding({
                   alt="Recess Arcade logo"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoFailed(true)}
-                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border border-white/15 shadow-lg shrink-0"
+                  className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl object-cover border border-white/15 shadow-lg shrink-0"
                 />
               )}
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight text-white leading-[1.06] text-balance">
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight text-white leading-[1.06] text-balance">
                 Recess Arcade
               </h1>
             </div>
-            <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed max-w-md mx-auto lg:mx-0">
+            <p className="mt-3 sm:mt-4 text-sm sm:text-lg text-slate-300 leading-relaxed max-w-md mx-auto lg:mx-0">
               Unblocked browser games and standalone downloadable releases ready to launch from one storefront.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
               <motion.button
                 type="button"
                 whileHover={reducedMotion ? undefined : { y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={onEnterCatalog}
-                className="btn-enter-stream normal-case inline-flex items-center justify-center gap-2.5 px-8 py-3.5 min-h-[48px] rounded-xl text-base font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 group whitespace-nowrap shrink-0"
+                className="btn-enter-stream normal-case w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 min-h-[48px] rounded-xl text-base font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 group whitespace-nowrap shrink-0"
               >
                 <span>Enter Arcade</span>
                 <ArrowRight
@@ -390,31 +390,35 @@ export default function HomeLanding({
                 />
               </motion.button>
 
-              {downloads.length > 0 && onEnterDownloads && (
-                <motion.button
-                  type="button"
-                  whileHover={reducedMotion ? undefined : { y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => onEnterDownloads()}
-                  className="inline-flex items-center gap-2 px-5 py-3.5 min-h-[48px] rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-sm font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <HardDriveDownload className="w-4 h-4 text-sky-300" aria-hidden="true" />
-                  <span>Downloadable ({downloads.length})</span>
-                </motion.button>
-              )}
+              {(downloads.length > 0 && onEnterDownloads) || (!isDesktopMode && onOpenDesktopApp) ? (
+                <div className="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3">
+                  {downloads.length > 0 && onEnterDownloads && (
+                    <motion.button
+                      type="button"
+                      whileHover={reducedMotion ? undefined : { y: -2 }}
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => onEnterDownloads()}
+                      className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 min-h-[48px] rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <HardDriveDownload className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
+                      <span>Downloads ({downloads.length})</span>
+                    </motion.button>
+                  )}
 
-              {!isDesktopMode && onOpenDesktopApp && (
-                <motion.button
-                  type="button"
-                  whileHover={reducedMotion ? undefined : { y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={onOpenDesktopApp}
-                  className="inline-flex items-center gap-2 px-5 py-3.5 min-h-[48px] rounded-xl bg-emerald-500/18 hover:bg-emerald-500/28 border border-emerald-400/35 text-sm font-semibold text-emerald-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <MonitorDown className="w-4 h-4 text-emerald-300" aria-hidden="true" />
-                  <span>Desktop App</span>
-                </motion.button>
-              )}
+                  {!isDesktopMode && onOpenDesktopApp && (
+                    <motion.button
+                      type="button"
+                      whileHover={reducedMotion ? undefined : { y: -2 }}
+                      whileTap={{ scale: 0.97 }}
+                      onClick={onOpenDesktopApp}
+                      className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 min-h-[48px] rounded-xl bg-emerald-500/18 hover:bg-emerald-500/28 border border-emerald-400/35 text-xs sm:text-sm font-semibold text-emerald-200 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <MonitorDown className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
+                      <span>Install App</span>
+                    </motion.button>
+                  )}
+                </div>
+              ) : null}
             </div>
 
             {/* Continue Playing Console Quick-Resume Card */}
@@ -469,9 +473,9 @@ export default function HomeLanding({
             className="lg:col-span-6"
           >
             <div className="rounded-2xl bg-slate-900/82 cinema-header border border-white/14 card-cinema overflow-hidden">
-              <div className="px-5 py-4 border-b border-white/10 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-display text-base font-semibold text-white tabular-nums">
+              <div className="px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-white/10 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+                  <h2 className="font-display text-sm sm:text-base font-semibold text-white tabular-nums">
                     Quick Launcher · {sortedDirectory.length} {sortedDirectory.length === 1 ? 'Title' : 'Titles'}
                   </h2>
 
@@ -492,7 +496,7 @@ export default function HomeLanding({
                           type="button"
                           onClick={() => setDirectoryScope(scope.id)}
                           aria-pressed={active}
-                          className={`relative px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`relative px-2.5 py-1.5 min-h-[30px] text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                             active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                           }`}
                         >
@@ -521,7 +525,7 @@ export default function HomeLanding({
                     onChange={(e) => setHomeSearch(e.target.value)}
                     placeholder="Search games by title, alias, or genre..."
                     aria-label="Search games on home directory"
-                    className="w-full pl-8 pr-8 py-2 min-h-[38px] text-xs rounded-lg bg-slate-950/85 border border-white/14 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 transition-colors"
+                    className="w-full pl-8 pr-8 py-2 min-h-[40px] text-xs sm:text-sm rounded-lg bg-slate-950/85 border border-white/14 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 transition-colors"
                   />
                   {homeSearch && (
                     <button
@@ -543,11 +547,11 @@ export default function HomeLanding({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.16 }}
-                  className="divide-y divide-white/8 max-h-[380px] overflow-y-auto"
+                  className="divide-y divide-white/8 max-h-[340px] sm:max-h-[380px] overflow-y-auto"
                   aria-label="Available games"
                 >
                   {sortedDirectory.length === 0 ? (
-                    <li className="px-5 py-10 text-center text-xs text-slate-400">
+                    <li className="px-4 sm:px-5 py-10 text-center text-xs text-slate-400">
                       No titles matched &ldquo;{homeSearch}&rdquo;.
                     </li>
                   ) : (
@@ -557,25 +561,25 @@ export default function HomeLanding({
                           <button
                             type="button"
                             onClick={() => onEnterDownloads(game.id)}
-                            className="w-full px-5 py-2.5 text-left flex items-center justify-between gap-3 hover:bg-white/7 transition-colors duration-150 group cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-sky-300"
+                            className="w-full px-3.5 sm:px-5 py-2.5 min-h-[58px] text-left flex items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/7 transition-colors duration-150 group cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-sky-300"
                           >
-                            <div className="flex items-center gap-3 min-w-0">
+                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                               <LauncherThumb src={game.thumbnail} title={game.title} imageFit={game.imageFit} />
                               <div className="min-w-0 transition-transform duration-150 group-hover:translate-x-0.5">
                                 <div className="font-display text-sm sm:text-[15px] font-semibold text-white group-hover:text-emerald-300 transition-colors truncate">
                                   {game.title}
                                 </div>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-400">
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs text-slate-400">
                                   <span>{game.category}</span>
                                   <span aria-hidden="true">·</span>
-                                  <span className="text-emerald-300">Desktop Download</span>
-                                  <span aria-hidden="true">·</span>
-                                  <span>{game.hostLabel || 'Google Drive'}</span>
+                                  <span className="text-emerald-300">Download</span>
+                                  <span className="hidden sm:inline" aria-hidden="true">·</span>
+                                  <span className="hidden sm:inline">{game.hostLabel || 'Google Drive'}</span>
                                 </div>
                               </div>
                             </div>
 
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-lg bg-emerald-500/18 group-hover:bg-emerald-400 group-hover:text-slate-950 text-xs font-semibold text-emerald-200 transition-colors duration-150 shrink-0">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg bg-emerald-500/18 group-hover:bg-emerald-400 group-hover:text-slate-950 text-xs font-semibold text-emerald-200 transition-colors duration-150 shrink-0">
                               <Download className="w-3 h-3" aria-hidden="true" />
                               <span>Inspect</span>
                             </span>
@@ -584,9 +588,9 @@ export default function HomeLanding({
                           <button
                             type="button"
                             onClick={() => onPlayGame(game)}
-                            className="w-full px-5 py-2.5 text-left flex items-center justify-between gap-3 hover:bg-white/7 transition-colors duration-150 group cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-sky-300"
+                            className="w-full px-3.5 sm:px-5 py-2.5 min-h-[58px] text-left flex items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/7 transition-colors duration-150 group cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-sky-300"
                           >
-                            <div className="flex items-center gap-3 min-w-0">
+                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                               <LauncherThumb src={game.thumbnail} title={game.title} imageFit={game.imageFit} />
                               <div className="min-w-0 transition-transform duration-150 group-hover:translate-x-0.5">
                                 <div className="font-display text-sm sm:text-[15px] font-semibold text-white group-hover:text-sky-300 transition-colors truncate">
@@ -598,17 +602,17 @@ export default function HomeLanding({
                                     game.title
                                   )}
                                 </div>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-400">
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs text-slate-400">
                                   <span>{game.category}</span>
                                   <span aria-hidden="true">·</span>
                                   <span>{game.players}</span>
-                                  <span aria-hidden="true">·</span>
-                                  <span>{game.difficulty}</span>
+                                  <span className="hidden sm:inline" aria-hidden="true">·</span>
+                                  <span className="hidden sm:inline">{game.difficulty}</span>
                                 </div>
                               </div>
                             </div>
 
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-lg bg-white/10 group-hover:bg-sky-400 group-hover:text-slate-950 text-xs font-semibold text-white transition-colors duration-150 shrink-0">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg bg-white/10 group-hover:bg-sky-400 group-hover:text-slate-950 text-xs font-semibold text-white transition-colors duration-150 shrink-0">
                               <Play className="w-3 h-3 fill-current" aria-hidden="true" />
                               <span>Play</span>
                             </span>

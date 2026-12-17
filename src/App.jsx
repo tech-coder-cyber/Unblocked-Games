@@ -1,6 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { ArrowUp, Music2, Pause, Play, X } from 'lucide-react';
+import {
+  ArrowUp,
+  Crown,
+  Maximize2,
+  Megaphone,
+  Minimize2,
+  Music2,
+  Pause,
+  Play,
+  RotateCcw,
+  ShieldAlert,
+  SkipBack,
+  SkipForward,
+  X,
+} from 'lucide-react';
 import Header from './components/Header.jsx';
 import HomeLanding from './components/HomeLanding.jsx';
 import HeroSpotlight from './components/HeroSpotlight.jsx';
@@ -13,6 +27,8 @@ import SettingsModal from './components/SettingsModal.jsx';
 import LegalModal from './components/LegalModal.jsx';
 import DesktopAppModal from './components/DesktopAppModal.jsx';
 import AccountModal from './components/AccountModal.jsx';
+import AdminPanelModal from './components/AdminPanelModal.jsx';
+import MobileNavBar from './components/MobileNavBar.jsx';
 import Footer from './components/Footer.jsx';
 import {
   applyTabCloak,
@@ -39,13 +55,28 @@ import {
 } from './utils/legal.js';
 import { useDesktopInstall } from './utils/desktopApp.js';
 import {
+  OWNER_DISPLAY_NAME,
+  adminAddCustomGame,
+  adminDeleteNewsPost,
+  adminPublishNewsPost,
+  adminRemoveGame,
+  adminRestoreRemovedGame,
+  adminUpdateSiteConfig,
+  changeAccountPassword,
   createUserAccount,
   deleteUserAccount,
   fetchAllGameStats,
   fetchUserAccount,
+  registerWithUsername,
+  requestPasswordReset,
   signInWithGoogle,
+  signInWithUsername,
   signOutAccount,
   subscribeToAuth,
+  subscribeToCustomGames,
+  subscribeToNewsPosts,
+  subscribeToRemovedGames,
+  subscribeToSiteConfig,
   updateUserAccount,
 } from './utils/firebase.js';
 import {
@@ -61,9 +92,23 @@ const SPOTLIGHT_PREFERRED_IDS = ['infinite-craft', 'super-mario-64', 'gta-3', 'd
 const BUNDLED_GAMES = Array.isArray(gamesCatalog?.games) ? gamesCatalog.games : [];
 const BUNDLED_DOWNLOADS = Array.isArray(downloadsCatalog?.downloads) ? downloadsCatalog.downloads : [];
 
+const DEFAULT_SITE_CONFIG = {
+  ownerUid: '',
+  maintenanceEnabled: false,
+  maintenanceTitle: 'Recess Arcade Under Maintenance',
+  maintenanceMessage: 'We are updating the arcade catalog and servers. Check back shortly.',
+  announcementActive: false,
+  announcementText: '',
+  announcementTone: 'info',
+  pinnedGameIds: [],
+};
+
 export default function App() {
-  const [games] = useState(BUNDLED_GAMES);
   const [downloads] = useState(BUNDLED_DOWNLOADS);
+  const [customGames, setCustomGames] = useState([]);
+  const [removedGames, setRemovedGames] = useState([]);
+  const [customNewsPosts, setCustomNewsPosts] = useState([]);
+  const [siteConfig, setSiteConfig] = useState(DEFAULT_SITE_CONFIG);
 
   const [theme, setTheme] = useState(() => getInitialTheme());
   const [tabCloak, setTabCloak] = useState(() => getInitialCloak());
@@ -81,11 +126,16 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [desktopModalOpen, setDesktopModalOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [legalViewerTab, setLegalViewerTab] = useState(null); // 'terms' | 'privacy' | 'cookies' | 'community' | null
   const [legalAccepted, setLegalAccepted] = useState(() => hasAcceptedLegal());
   const [legalRecord, setLegalRecord] = useState(() => getLegalAcceptance());
   const [reloadSignal, setReloadSignal] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [proxyLaunchTarget, setProxyLaunchTarget] = useState(null);
+  const [announcementDismissedText, setAnnouncementDismissedText] = useState('');
+  const [undoRemovedToast, setUndoRemovedToast] = useState(null);
+  const undoTimerRef = useRef(null);
 
   const installState = useDesktopInstall();
 
@@ -108,6 +158,7 @@ export default function App() {
   const [musicMuted, setMusicMuted] = useState(false);
   const [musicLoop, setMusicLoop] = useState(false);
   const [musicForceEmbed, setMusicForceEmbed] = useState(false);
+  const [musicDockExpanded, setMusicDockExpanded] = useState(true);
   const [musicError, setMusicError] = useState('');
 
   const activeTrack = useMemo(
@@ -196,6 +247,24 @@ export default function App() {
     return () => window.removeEventListener('keydown', handlePanicKey);
   }, [prefs.panicEnabled, prefs.panicUrl]);
 
+  // Listen for launcher frames requesting to open a URL inside the interactive Proxy Browser
+  useEffect(() => {
+    function handleLauncherProxyMessage(event) {
+      if (event?.data?.type === 'RECESS_OPEN_IN_PROXY' && typeof event.data.url === 'string') {
+        setProxyLaunchTarget({
+          url: event.data.url,
+          viewMode: event.data.viewMode || 'viewport',
+          nonce: Date.now(),
+        });
+        setActiveGameId(null);
+        setCurrentScreen('proxy');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+    window.addEventListener('message', handleLauncherProxyMessage);
+    return () => window.removeEventListener('message', handleLauncherProxyMessage);
+  }, []);
+
   // Firebase Auth listener + initial profile fetch
   useEffect(() => {
     const unsubscribe = subscribeToAuth(async (user) => {
@@ -233,6 +302,30 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
+  // Live subscriptions to Owner Site Config, Custom Games, Removed Games, and News Posts
+  useEffect(() => {
+    const unsubConfig = subscribeToSiteConfig((cfg) => {
+      if (cfg) setSiteConfig(cfg);
+    });
+    const unsubCustom = subscribeToCustomGames((list) => {
+      setCustomGames(list || []);
+    });
+    const unsubRemoved = subscribeToRemovedGames((list) => {
+      setRemovedGames(list || []);
+    });
+    const unsubNews = subscribeToNewsPosts((list) => {
+      setCustomNewsPosts(list || []);
+    });
+
+    return () => {
+      unsubConfig();
+      unsubCustom();
+      unsubRemoved();
+      unsubNews();
+      if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+    };
+  }, []);
+
   // Load global community likes/dislikes/comments counts for catalog cards
   useEffect(() => {
     let active = true;
@@ -255,6 +348,31 @@ export default function App() {
       [gameId]: nextStats,
     }));
   };
+
+  const removedGameIdsSet = useMemo(
+    () => new Set(removedGames.map((r) => r.gameId)),
+    [removedGames]
+  );
+
+  const games = useMemo(() => {
+    const merged = [];
+    const seen = new Set();
+    for (const g of [...BUNDLED_GAMES, ...customGames]) {
+      if (!g?.id || seen.has(g.id) || removedGameIdsSet.has(g.id)) continue;
+      seen.add(g.id);
+      merged.push(g);
+    }
+    return merged;
+  }, [customGames, removedGameIdsSet]);
+
+  const isSiteOwner = Boolean(
+    authUser?.uid &&
+      userProfile?.role === 'owner' &&
+      userProfile?.username === OWNER_DISPLAY_NAME &&
+      siteConfig?.ownerUid === authUser.uid
+  );
+
+  const effectiveReducedMotion = Boolean(prefs.reducedMotion || prefs.visualQuality === 'low');
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(games.map((g) => g.category).filter(Boolean))).sort((a, b) =>
@@ -286,6 +404,12 @@ export default function App() {
       }
     };
 
+    const pinnedIds = Array.isArray(siteConfig?.pinnedGameIds) ? siteConfig.pinnedGameIds : [];
+    for (const pinnedId of pinnedIds) {
+      if (picks.length >= 5) break;
+      add(games.find((g) => g.id === pinnedId));
+    }
+
     add(featuredGame);
     for (const id of SPOTLIGHT_PREFERRED_IDS) {
       if (picks.length >= 5) break;
@@ -297,7 +421,7 @@ export default function App() {
     }
 
     return picks;
-  }, [games, featuredGame]);
+  }, [games, featuredGame, siteConfig?.pinnedGameIds]);
 
   const recentIds = useMemo(() => recentList.map((r) => r.id), [recentList]);
 
@@ -410,6 +534,7 @@ export default function App() {
   };
 
   const handleSelectProxy = () => {
+    setProxyLaunchTarget(null);
     setActiveGameId(null);
     setCurrentScreen('proxy');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -538,6 +663,9 @@ export default function App() {
       setMusicError('');
       setMusicForceEmbed((v) => !v);
     },
+    onOpenDockPlayer: () => {
+      setMusicDockExpanded(true);
+    },
   };
 
   const handleHeaderSearchChange = (value) => {
@@ -599,6 +727,82 @@ export default function App() {
     }
   };
 
+  const handleSignInUsername = async ({ username, password, ownerPasscode }) => {
+    setAccountBusy(true);
+    setAccountError('');
+    try {
+      const result = await signInWithUsername({ username, password, ownerPasscode });
+      if (result?.user) setAuthUser(result.user);
+      if (result?.profile) setUserProfile(result.profile);
+      return true;
+    } catch (err) {
+      setAccountError(err?.message || 'Sign-in failed. Check your username and password.');
+      return false;
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  const handleRegisterUsername = async ({
+    username,
+    password,
+    optionalEmail,
+    avatarId,
+    ownerPasscode,
+  }) => {
+    setAccountBusy(true);
+    setAccountError('');
+    try {
+      const result = await registerWithUsername({
+        username,
+        password,
+        optionalEmail,
+        avatarId,
+        ownerPasscode,
+        theme,
+        accent: prefs.accent,
+        favorites,
+        recentGameIds: recentList.map((r) => r.id),
+        termsVersion: LEGAL_VERSION,
+      });
+      if (result?.user) setAuthUser(result.user);
+      if (result?.profile) setUserProfile(result.profile);
+      return true;
+    } catch (err) {
+      setAccountError(err?.message || 'Could not create Recess Arcade account.');
+      return false;
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  const handleForgotPassword = async (identifier) => {
+    setAccountBusy(true);
+    setAccountError('');
+    try {
+      return await requestPasswordReset(identifier);
+    } catch (err) {
+      setAccountError(err?.message || 'Could not process password recovery request.');
+      return null;
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  const handleChangePassword = async (newPassword) => {
+    setAccountBusy(true);
+    setAccountError('');
+    try {
+      await changeAccountPassword(newPassword);
+      return true;
+    } catch (err) {
+      setAccountError(err?.message || 'Could not update password.');
+      return false;
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
   const handleSignInGoogle = async () => {
     setAccountBusy(true);
     setAccountError('');
@@ -611,7 +815,7 @@ export default function App() {
     }
   };
 
-  const handleCreateAccount = async ({ username, avatarId }) => {
+  const handleCreateAccount = async ({ username, email, avatarId, ownerPasscode }) => {
     if (!authUser) return false;
     setAccountBusy(true);
     setAccountError('');
@@ -619,7 +823,8 @@ export default function App() {
       const created = await createUserAccount(authUser.uid, {
         username,
         avatarId,
-        email: authUser.email || '',
+        email: email || authUser.email || '',
+        ownerPasscode,
         theme,
         accent: prefs.accent,
         favorites,
@@ -636,12 +841,17 @@ export default function App() {
     }
   };
 
-  const handleUpdateProfile = async ({ username, avatarId }) => {
+  const handleUpdateProfile = async ({ username, email, avatarId, ownerPasscode }) => {
     if (!authUser) return false;
     setAccountBusy(true);
     setAccountError('');
     try {
-      const updated = await updateUserAccount(authUser.uid, { username, avatarId });
+      const updated = await updateUserAccount(authUser.uid, {
+        username,
+        email,
+        avatarId,
+        ownerPasscode,
+      });
       if (updated) setUserProfile(updated);
       return true;
     } catch (err) {
@@ -680,6 +890,7 @@ export default function App() {
     try {
       await signOutAccount();
       setUserProfile(null);
+      setAdminModalOpen(false);
     } catch (err) {
       setAccountError(err?.message || 'Could not sign out.');
     } finally {
@@ -695,6 +906,7 @@ export default function App() {
       await deleteUserAccount(authUser.uid);
       await signOutAccount();
       setUserProfile(null);
+      setAdminModalOpen(false);
     } catch (err) {
       setAccountError(err?.message || 'Could not delete cloud account.');
     } finally {
@@ -702,17 +914,79 @@ export default function App() {
     }
   };
 
+  // Owner Admin handlers
+  const handleUpdateSiteConfig = async (patch) => {
+    if (!isSiteOwner || !authUser?.uid) throw new Error('Owner access required.');
+    const next = await adminUpdateSiteConfig(authUser.uid, patch);
+    if (next) setSiteConfig(next);
+    return next;
+  };
+
+  const handleAddAdminGame = async (form) => {
+    if (!isSiteOwner || !authUser?.uid) throw new Error('Owner access required.');
+    return adminAddCustomGame(authUser.uid, form);
+  };
+
+  const handleRemoveAdminGame = async (game) => {
+    if (!isSiteOwner || !authUser?.uid) throw new Error('Owner access required.');
+    await adminRemoveGame(authUser.uid, game);
+    if (activeGameId === game.id) {
+      setActiveGameId(null);
+    }
+    setUndoRemovedToast({ gameId: game.id, title: game.title });
+    if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+    undoTimerRef.current = setTimeout(() => {
+      setUndoRemovedToast(null);
+    }, 12000);
+  };
+
+  const handleRestoreAdminGame = async (gameId) => {
+    if (!isSiteOwner || !authUser?.uid) throw new Error('Owner access required.');
+    await adminRestoreRemovedGame(gameId);
+    setUndoRemovedToast((prev) => (prev?.gameId === gameId ? null : prev));
+  };
+
+  const handlePublishNewsPost = async (form) => {
+    if (!isSiteOwner || !authUser?.uid) throw new Error('Owner access required.');
+    return adminPublishNewsPost(authUser.uid, form);
+  };
+
+  const handleDeleteNewsPost = async (postId) => {
+    if (!isSiteOwner || !authUser?.uid) throw new Error('Owner access required.');
+    return adminDeleteNewsPost(postId);
+  };
+
   const scrollToCatalog = () => {
     const el = document.getElementById('game-catalog');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (el) el.scrollIntoView({ behavior: effectiveReducedMotion ? 'auto' : 'smooth' });
   };
 
   const viewTransitionKey = activeGame
     ? `player-${activeGame.id}`
     : currentScreen;
 
+  const isEmbedDockActive = Boolean(
+    activeTrack && (activeTrack.type === 'embed' || (musicForceEmbed && activeTrack.embedUrl))
+  );
+
+  const showMaintenanceGate = Boolean(legalAccepted && siteConfig?.maintenanceEnabled && !isSiteOwner);
+  const showAnnouncement = Boolean(
+    siteConfig?.announcementActive &&
+      siteConfig?.announcementText?.trim() &&
+      announcementDismissedText !== siteConfig.announcementText.trim()
+  );
+
+  const announcementToneClasses =
+    siteConfig?.announcementTone === 'success'
+      ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-700 dark:text-emerald-200'
+      : siteConfig?.announcementTone === 'warning'
+        ? 'bg-amber-500/14 border-amber-500/35 text-amber-800 dark:text-amber-200'
+        : siteConfig?.announcementTone === 'alert'
+          ? 'bg-rose-500/14 border-rose-500/35 text-rose-700 dark:text-rose-200'
+          : 'bg-cyan-500/12 border-cyan-500/35 text-cyan-800 dark:text-cyan-200';
+
   return (
-    <MotionConfig reducedMotion={prefs.reducedMotion ? 'always' : 'user'}>
+    <MotionConfig reducedMotion={effectiveReducedMotion ? 'always' : 'user'}>
       <div
         id="top"
         className="app-canvas min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200"
@@ -726,6 +1000,7 @@ export default function App() {
           isDesktopMode={installState.isDesktopMode}
           userProfile={userProfile}
           authUser={authUser}
+          isSiteOwner={isSiteOwner}
           totalGames={totalGamesCount}
           totalDownloads={downloads.length}
           totalCategories={Math.max(0, categories.length - 1)}
@@ -738,122 +1013,197 @@ export default function App() {
           onSelectProxy={handleSelectProxy}
           onSelectMiscTools={handleSelectMiscTools}
           onOpenAccount={() => setAccountModalOpen(true)}
+          onOpenAdminPanel={() => setAdminModalOpen(true)}
           onOpenDesktopApp={() => setDesktopModalOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
         />
 
-        <main className="flex-1">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={viewTransitionKey}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {activeGame ? (
-                <GamePlayer
-                  game={activeGame}
-                  allGames={games}
-                  theme={theme}
-                  stageResolution={prefs.stageResolution}
-                  spotlightGlow={prefs.spotlightGlow}
-                  reducedMotion={prefs.reducedMotion}
-                  isFavorite={favorites.includes(activeGame.id)}
-                  reloadSignal={reloadSignal}
-                  authUser={authUser}
-                  userProfile={userProfile}
-                  gameStats={gameStatsMap[activeGame.id]}
-                  onBack={() => setActiveGameId(null)}
-                  onSelectGame={handlePlayGame}
-                  onToggleFavorite={handleToggleFavorite}
-                  onChangeStageResolution={(stageResolution) => handleUpdatePrefs({ stageResolution })}
-                  onOpenAccount={() => setAccountModalOpen(true)}
-                  onStatsChange={handleGameStatsChange}
-                />
-              ) : currentScreen === 'home' ? (
-                <HomeLanding
-                  games={games}
-                  downloads={downloads}
-                  recentGames={recentGames}
-                  showTopStrip={prefs.showTopStrip}
-                  isDesktopMode={installState.isDesktopMode}
-                  reducedMotion={prefs.reducedMotion}
-                  visualQuality={prefs.visualQuality}
-                  onEnterCatalog={handleSelectAllGames}
-                  onEnterDownloads={handleSelectDownloads}
-                  onOpenDesktopApp={() => setDesktopModalOpen(true)}
-                  onPlayGame={handlePlayGame}
-                />
-              ) : currentScreen === 'downloads' ? (
-                <DownloadsView
-                  downloads={downloads}
-                  selectedDownloadId={selectedDownloadId}
-                  onSelectDownload={setSelectedDownloadId}
-                  visualQuality={prefs.visualQuality}
-                  spotlightGlow={prefs.spotlightGlow}
-                  isDesktopMode={installState.isDesktopMode}
-                  onOpenDesktopApp={() => setDesktopModalOpen(true)}
-                  onBackToCatalog={handleSelectAllGames}
-                />
-              ) : currentScreen === 'proxy' ? (
-                <WebProxyView
-                  onBackToCatalog={handleSelectAllGames}
-                  reducedMotion={prefs.reducedMotion}
-                />
-              ) : currentScreen === 'misc-tools' ? (
-                <MiscToolsView
-                  games={games}
-                  tabCloak={tabCloak}
-                  activeTab={miscTab}
-                  onChangeTab={setMiscTab}
-                  onChangeCloak={setTabCloak}
-                  onPlayGame={handlePlayGame}
-                  onBackToCatalog={handleSelectAllGames}
-                  musicState={musicState}
-                />
-              ) : (
-                <div className="pb-12">
-                  {activeView === 'catalog' && activeCategory === 'All' && !searchQuery && (
-                    <HeroSpotlight
-                      featuredGame={featuredGame}
-                      spotlightGames={spotlightGames}
-                      visualQuality={prefs.visualQuality}
-                      spotlightGlow={prefs.spotlightGlow}
-                      reducedMotion={prefs.reducedMotion}
-                      downloadsCount={downloads.length}
-                      onPlayGame={handlePlayGame}
-                      onBrowseAll={scrollToCatalog}
-                      onOpenDownloads={() => handleSelectDownloads()}
-                    />
-                  )}
-                  <GameGrid
-                    games={filteredGames}
-                    downloads={filteredDownloads}
-                    categories={categories}
-                    activeCategory={activeCategory}
-                    activeView={activeView}
-                    gridDensity={prefs.gridDensity}
-                    showDescriptions={prefs.showDescriptions}
+        {/* Owner Maintenance Status Strip */}
+        {siteConfig?.maintenanceEnabled && isSiteOwner && (
+          <div className="bg-amber-500/15 border-b border-amber-500/35 px-4 py-2 text-xs text-amber-800 dark:text-amber-200">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 font-semibold">
+                <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  Maintenance Mode is ON — regular visitors see your maintenance notice while you have full Owner access.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAdminModalOpen(true)}
+                className="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-bold text-[11px] hover:bg-amber-400 transition-colors cursor-pointer"
+              >
+                Open Admin Panel
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Global Owner Announcement Banner */}
+        {showAnnouncement && !showMaintenanceGate && (
+          <div className={`border-b px-4 py-2.5 text-xs ${announcementToneClasses}`}>
+            <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 font-medium min-w-0">
+                <Megaphone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate sm:whitespace-normal">{siteConfig.announcementText}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAnnouncementDismissedText(siteConfig.announcementText.trim())}
+                aria-label="Dismiss announcement"
+                className="p-1 rounded-md opacity-75 hover:opacity-100 cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <main className={`flex-1 ${legalAccepted && !showMaintenanceGate ? 'pb-20 md:pb-0' : ''}`}>
+          {showMaintenanceGate ? (
+            <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
+              <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-xl p-6 sm:p-8 text-center">
+                <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-500">
+                  <ShieldAlert className="w-7 h-7" aria-hidden="true" />
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/25 text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-300 mb-3">
+                  Temporary Maintenance
+                </div>
+                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  {siteConfig.maintenanceTitle || 'Recess Arcade Under Maintenance'}
+                </h1>
+                <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {siteConfig.maintenanceMessage ||
+                    'We are updating the arcade catalog and servers. Check back shortly.'}
+                </p>
+                <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setAccountModalOpen(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    <Crown className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                    <span>Owner Sign In</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={viewTransitionKey}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: effectiveReducedMotion ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {activeGame ? (
+                  <GamePlayer
+                    game={activeGame}
+                    allGames={games}
+                    theme={theme}
+                    stageResolution={prefs.stageResolution}
+                    spotlightGlow={prefs.spotlightGlow}
+                    reducedMotion={effectiveReducedMotion}
+                    isFavorite={favorites.includes(activeGame.id)}
+                    reloadSignal={reloadSignal}
+                    authUser={authUser}
+                    userProfile={userProfile}
+                    isSiteOwner={isSiteOwner}
+                    gameStats={gameStatsMap[activeGame.id]}
+                    onBack={() => setActiveGameId(null)}
+                    onSelectGame={handlePlayGame}
+                    onToggleFavorite={handleToggleFavorite}
+                    onChangeStageResolution={(stageResolution) => handleUpdatePrefs({ stageResolution })}
+                    onOpenAccount={() => setAccountModalOpen(true)}
+                    onStatsChange={handleGameStatsChange}
+                  />
+                ) : currentScreen === 'home' ? (
+                  <HomeLanding
+                    games={games}
+                    downloads={downloads}
+                    recentGames={recentGames}
+                    showTopStrip={prefs.showTopStrip}
+                    isDesktopMode={installState.isDesktopMode}
+                    reducedMotion={effectiveReducedMotion}
+                    visualQuality={prefs.visualQuality}
+                    onEnterCatalog={handleSelectAllGames}
+                    onEnterDownloads={handleSelectDownloads}
+                    onOpenDesktopApp={() => setDesktopModalOpen(true)}
+                    onPlayGame={handlePlayGame}
+                  />
+                ) : currentScreen === 'downloads' ? (
+                  <DownloadsView
+                    downloads={downloads}
+                    selectedDownloadId={selectedDownloadId}
+                    onSelectDownload={setSelectedDownloadId}
                     visualQuality={prefs.visualQuality}
                     spotlightGlow={prefs.spotlightGlow}
-                    reducedMotion={prefs.reducedMotion}
-                    searchQuery={searchQuery}
-                    favorites={favorites}
-                    recentIds={recentIds}
-                    gameStatsMap={gameStatsMap}
-                    onSelectCategory={setActiveCategory}
-                    onSelectView={setActiveView}
-                    onChangeDensity={(density) => handleUpdatePrefs({ gridDensity: density })}
-                    onResetFilters={handleResetFilters}
-                    onPlayGame={handlePlayGame}
-                    onToggleFavorite={handleToggleFavorite}
-                    onOpenDownloads={handleSelectDownloads}
+                    isDesktopMode={installState.isDesktopMode}
+                    onOpenDesktopApp={() => setDesktopModalOpen(true)}
+                    onBackToCatalog={handleSelectAllGames}
                   />
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
+                ) : currentScreen === 'proxy' ? (
+                  <WebProxyView
+                    onBackToCatalog={handleSelectAllGames}
+                    reducedMotion={effectiveReducedMotion}
+                    initialTarget={proxyLaunchTarget}
+                  />
+                ) : currentScreen === 'misc-tools' ? (
+                  <MiscToolsView
+                    games={games}
+                    customNewsPosts={customNewsPosts}
+                    tabCloak={tabCloak}
+                    activeTab={miscTab}
+                    onChangeTab={setMiscTab}
+                    onChangeCloak={setTabCloak}
+                    onPlayGame={handlePlayGame}
+                    onBackToCatalog={handleSelectAllGames}
+                    musicState={musicState}
+                  />
+                ) : (
+                  <div className="pb-12">
+                    {activeView === 'catalog' && activeCategory === 'All' && !searchQuery && (
+                      <HeroSpotlight
+                        featuredGame={featuredGame}
+                        spotlightGames={spotlightGames}
+                        visualQuality={prefs.visualQuality}
+                        spotlightGlow={prefs.spotlightGlow}
+                        reducedMotion={effectiveReducedMotion}
+                        downloadsCount={downloads.length}
+                        onPlayGame={handlePlayGame}
+                        onBrowseAll={scrollToCatalog}
+                        onOpenDownloads={() => handleSelectDownloads()}
+                      />
+                    )}
+                    <GameGrid
+                      games={filteredGames}
+                      downloads={filteredDownloads}
+                      categories={categories}
+                      activeCategory={activeCategory}
+                      activeView={activeView}
+                      gridDensity={prefs.gridDensity}
+                      showDescriptions={prefs.showDescriptions}
+                      visualQuality={prefs.visualQuality}
+                      spotlightGlow={prefs.spotlightGlow}
+                      reducedMotion={effectiveReducedMotion}
+                      searchQuery={searchQuery}
+                      favorites={favorites}
+                      recentIds={recentIds}
+                      gameStatsMap={gameStatsMap}
+                      onSelectCategory={setActiveCategory}
+                      onSelectView={setActiveView}
+                      onChangeDensity={(density) => handleUpdatePrefs({ gridDensity: density })}
+                      onResetFilters={handleResetFilters}
+                      onPlayGame={handlePlayGame}
+                      onToggleFavorite={handleToggleFavorite}
+                      onOpenDownloads={handleSelectDownloads}
+                    />
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          )}
         </main>
 
         <AnimatePresence>
@@ -870,7 +1220,7 @@ export default function App() {
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               aria-label="Scroll back to top"
               title="Back to top"
-              className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-white/95 dark:bg-slate-900/95 cinema-header border border-slate-200 dark:border-slate-700/90 text-slate-700 dark:text-slate-100 shadow-lg hover:border-cyan-500/60 dark:hover:border-cyan-400/60 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+              className="fixed bottom-20 md:bottom-5 right-3.5 md:right-5 z-30 w-11 h-11 rounded-full bg-white/95 dark:bg-slate-900/95 cinema-header border border-slate-200 dark:border-slate-700/90 text-slate-700 dark:text-slate-100 shadow-lg hover:border-cyan-500/60 dark:hover:border-cyan-400/60 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
             >
               <ArrowUp className="w-4 h-4" aria-hidden="true" />
             </motion.button>
@@ -901,7 +1251,99 @@ export default function App() {
           }}
         />
 
-        {/* Compact Now Playing Mini-Bar when audio is playing outside the Music tab */}
+        {/* Persistent Embedded Music Dock (Spotify, YouTube, SoundCloud, Apple Music, Audiomack)
+            Mounted at root App level so music never stops when navigating to Games, Proxy, or another tab */}
+        {isEmbedDockActive && activeTrack?.embedUrl && (
+          <div
+            className={`fixed bottom-20 md:bottom-4 left-3 md:left-4 z-35 rounded-2xl bg-white/96 dark:bg-slate-900/96 border border-slate-200 dark:border-slate-700/90 shadow-2xl overflow-hidden transition-all ${
+              musicDockExpanded ? 'w-[calc(100vw-1.5rem)] max-w-[330px] sm:w-[356px]' : 'w-[260px] sm:w-[292px]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/80">
+              <button
+                type="button"
+                onClick={() => handleSelectMiscTools('music')}
+                className="min-w-0 flex items-center gap-2 text-left flex-1 cursor-pointer"
+                title="Open Music Deck"
+              >
+                <span className="w-6 h-6 rounded-md accent-soft-badge border flex items-center justify-center shrink-0">
+                  <Music2 className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wider accent-fg truncate">
+                    {activeTrack.provider || 'Music Deck'} · Live
+                  </div>
+                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    {activeTrack.title}
+                  </div>
+                </div>
+              </button>
+
+              <div className="flex items-center gap-1 shrink-0">
+                {musicTracks.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleStepTrack(-1)}
+                      aria-label="Previous track"
+                      className="w-6 h-6 rounded-md inline-flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
+                    >
+                      <SkipBack className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleStepTrack(1)}
+                      aria-label="Next track"
+                      className="w-6 h-6 rounded-md inline-flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
+                    >
+                      <SkipForward className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setMusicDockExpanded((v) => !v)}
+                  aria-label={musicDockExpanded ? 'Compact music dock' : 'Expand music dock'}
+                  title={musicDockExpanded ? 'Compact' : 'Expand'}
+                  className="w-6 h-6 rounded-md inline-flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
+                >
+                  {musicDockExpanded ? (
+                    <Minimize2 className="w-3 h-3" aria-hidden="true" />
+                  ) : (
+                    <Maximize2 className="w-3 h-3" aria-hidden="true" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMusicForceEmbed(false);
+                    setActiveTrackId(null);
+                  }}
+                  aria-label="Stop music player"
+                  title="Close music player"
+                  className="w-6 h-6 rounded-md inline-flex items-center justify-center text-slate-400 hover:text-rose-500 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-black">
+              <iframe
+                key={`dock-${activeTrack.id}`}
+                src={activeTrack.embedUrl}
+                title={activeTrack.title}
+                width="100%"
+                height={musicDockExpanded ? 152 : 80}
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy"
+                className="border-0 w-full block"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Compact Now Playing Mini-Bar when audio file/stream is playing */}
         <AnimatePresence>
           {activeTrack &&
             activeTrack.type === 'audio' &&
@@ -913,8 +1355,8 @@ export default function App() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 12 }}
-                transition={{ duration: 0.18 }}
-                className="fixed bottom-5 left-5 z-30 max-w-[300px] flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/95 dark:bg-slate-900/95 cinema-header border border-slate-200 dark:border-slate-700/90 shadow-xl"
+                transition={{ duration: effectiveReducedMotion ? 0 : 0.18 }}
+                className="fixed bottom-20 md:bottom-5 left-3 md:left-5 z-30 max-w-[calc(100vw-5rem)] sm:max-w-[300px] flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/95 dark:bg-slate-900/95 cinema-header border border-slate-200 dark:border-slate-700/90 shadow-xl"
               >
                 <button
                   type="button"
@@ -956,13 +1398,68 @@ export default function App() {
             )}
         </AnimatePresence>
 
-        {!activeGame && (
-          <Footer
+        {/* Owner Quick-Undo Toast for Removed Games */}
+        {undoRemovedToast && isSiteOwner && (
+          <div className="fixed bottom-20 md:bottom-5 right-3.5 md:right-5 z-40 max-w-[calc(100vw-1.75rem)] sm:max-w-sm flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 text-white border border-amber-500/45 shadow-2xl">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-bold text-amber-300">Game Removed</div>
+              <div className="text-xs text-slate-200 truncate">
+                {undoRemovedToast.title} hidden from catalog.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleRestoreAdminGame(undoRemovedToast.gameId)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer shrink-0"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Undo</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setUndoRemovedToast(null)}
+              aria-label="Dismiss toast"
+              className="p-1 rounded-md text-slate-400 hover:text-white cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {!activeGame && !showMaintenanceGate && (
+          <div className="pb-16 md:pb-0">
+            <Footer
+              isDesktopMode={installState.isDesktopMode}
+              userProfile={userProfile}
+              onOpenLegal={(tab) => setLegalViewerTab(tab || 'privacy')}
+              onOpenDesktopApp={() => setDesktopModalOpen(true)}
+              onOpenAccount={() => setAccountModalOpen(true)}
+            />
+          </div>
+        )}
+
+        {legalAccepted && !showMaintenanceGate && (
+          <MobileNavBar
+            currentScreen={currentScreen}
+            activeGameId={activeGameId}
+            activeView={activeView}
             isDesktopMode={installState.isDesktopMode}
+            isSiteOwner={isSiteOwner}
             userProfile={userProfile}
-            onOpenLegal={(tab) => setLegalViewerTab(tab || 'privacy')}
-            onOpenDesktopApp={() => setDesktopModalOpen(true)}
+            favoritesCount={favorites.length}
+            recentCount={recentList.length}
+            totalDownloads={downloads.length}
+            reducedMotion={effectiveReducedMotion}
+            onSelectLanding={handleSelectLanding}
+            onSelectAllGames={handleSelectAllGames}
+            onSelectDownloads={() => handleSelectDownloads()}
+            onSelectView={handleSelectView}
+            onSelectProxy={handleSelectProxy}
+            onSelectMiscTools={handleSelectMiscTools}
             onOpenAccount={() => setAccountModalOpen(true)}
+            onOpenAdminPanel={() => setAdminModalOpen(true)}
+            onOpenDesktopApp={() => setDesktopModalOpen(true)}
+            onOpenSettings={() => setSettingsOpen(true)}
           />
         )}
 
@@ -993,18 +1490,46 @@ export default function App() {
           authReady={authReady}
           authUser={authUser}
           userProfile={userProfile}
+          isSiteOwner={isSiteOwner}
           accountBusy={accountBusy}
           accountError={accountError}
           favoritesCount={favorites.length}
           recentCount={recentList.length}
+          onSignInUsername={handleSignInUsername}
+          onRegisterUsername={handleRegisterUsername}
+          onForgotPassword={handleForgotPassword}
+          onChangePassword={handleChangePassword}
           onSignInGoogle={handleSignInGoogle}
           onCreateAccount={handleCreateAccount}
           onUpdateProfile={handleUpdateProfile}
           onSyncNow={handleSyncCloudAccount}
           onSignOut={handleSignOutAccount}
           onDeleteAccount={handleDeleteCloudAccount}
+          onOpenAdminPanel={() => {
+            setAccountModalOpen(false);
+            setAdminModalOpen(true);
+          }}
           onClose={() => setAccountModalOpen(false)}
         />
+
+        {isSiteOwner && (
+          <AdminPanelModal
+            isOpen={adminModalOpen}
+            siteConfig={siteConfig}
+            activeGames={games}
+            removedGames={removedGames}
+            customNewsPosts={customNewsPosts}
+            gameStatsMap={gameStatsMap}
+            onUpdateSiteConfig={handleUpdateSiteConfig}
+            onAddGame={handleAddAdminGame}
+            onRemoveGame={handleRemoveAdminGame}
+            onRestoreGame={handleRestoreAdminGame}
+            onPublishNewsPost={handlePublishNewsPost}
+            onDeleteNewsPost={handleDeleteNewsPost}
+            onStatsChange={handleGameStatsChange}
+            onClose={() => setAdminModalOpen(false)}
+          />
+        )}
 
         {/* Mandatory Blocking Legal Gate (only shown until accepted) */}
         <LegalModal

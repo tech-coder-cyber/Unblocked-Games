@@ -10,13 +10,9 @@ import {
   Gamepad2,
   Monitor,
   Lightbulb,
-  AlertTriangle,
-  FastForward,
-  CheckCircle2,
 } from 'lucide-react';
 import { resolveGameIframe } from '../utils/iframeParser.js';
 import { STAGE_RESOLUTION_PRESETS } from '../utils/storage.js';
-import WaitingMiniGame from './WaitingMiniGame.jsx';
 import GameCommunitySection from './GameCommunitySection.jsx';
 
 function RelatedThumbnail({ src, title, imageFit }) {
@@ -58,6 +54,7 @@ export default function GamePlayer({
   reloadSignal,
   authUser,
   userProfile,
+  isSiteOwner = false,
   gameStats,
   onBack,
   onSelectGame,
@@ -68,11 +65,8 @@ export default function GamePlayer({
 }) {
   const stageRef = useRef(null);
   const iframeRef = useRef(null);
-  const waitGameOpenRef = useRef(false);
   const [frameKey, setFrameKey] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const [iframeLoaded, setIframeLoaded] = useState(false);
-  const [waitGameOpen, setWaitGameOpen] = useState(false);
   const [isTheater, setIsTheater] = useState(false);
   const [dimLights, setDimLights] = useState(false);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
@@ -87,14 +81,7 @@ export default function GamePlayer({
   ].slice(0, 4);
 
   useEffect(() => {
-    waitGameOpenRef.current = waitGameOpen;
-  }, [waitGameOpen]);
-
-  useEffect(() => {
     setIsLoading(true);
-    setIframeLoaded(false);
-    setWaitGameOpen(false);
-    waitGameOpenRef.current = false;
     setFrameKey((k) => k + 1);
   }, [game.id, reloadSignal]);
 
@@ -148,10 +135,8 @@ export default function GamePlayer({
     }
   }, [theme]);
 
-  const enterLoadedGame = () => {
+  const handleIframeLoad = () => {
     setIsLoading(false);
-    setWaitGameOpen(false);
-    waitGameOpenRef.current = false;
     const win = iframeRef.current?.contentWindow;
     if (win) {
       win.postMessage({ type: 'RECESS_THEME', theme }, '*');
@@ -160,22 +145,8 @@ export default function GamePlayer({
     iframeRef.current?.focus();
   };
 
-  const handleIframeLoad = () => {
-    setIframeLoaded(true);
-    if (!waitGameOpenRef.current) {
-      enterLoadedGame();
-    }
-  };
-
-  const handleSkipLoading = () => {
-    enterLoadedGame();
-  };
-
   const handleReload = () => {
     setIsLoading(true);
-    setIframeLoaded(false);
-    setWaitGameOpen(false);
-    waitGameOpenRef.current = false;
     setFrameKey((k) => k + 1);
   };
 
@@ -213,7 +184,7 @@ export default function GamePlayer({
 
   return (
     <section
-      className={`${isTheater ? 'max-w-[1440px]' : 'max-w-6xl'} mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 transition-[max-width] duration-300 ease-out`}
+      className={`${isTheater ? 'max-w-[1440px]' : 'max-w-6xl'} mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 transition-[max-width] duration-300 ease-out`}
     >
       {/* Dim Lights Focus Backdrop */}
       <AnimatePresence>
@@ -237,18 +208,18 @@ export default function GamePlayer({
           initial={reducedMotion ? false : { opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-3.5 sm:px-5 sm:py-3.5 rounded-2xl border transition-colors duration-200 ${
+          className={`flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 p-3 sm:px-5 sm:py-3.5 rounded-2xl border transition-colors duration-200 ${
             dimLights
               ? 'bg-slate-900/95 border-white/15 text-slate-100 shadow-2xl'
               : 'bg-white/90 dark:bg-slate-900/90 cinema-header border-slate-200 dark:border-slate-800'
           }`}
         >
-          <div className="flex items-center gap-3.5 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <motion.button
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={onBack}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl border text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 dimLights
                   ? 'bg-slate-800 border-slate-700 hover:bg-slate-700 text-slate-100'
                   : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100'
@@ -258,7 +229,7 @@ export default function GamePlayer({
               <span>Library</span>
             </motion.button>
             <div className="min-w-0">
-              <h1 className={`font-display text-lg sm:text-xl font-bold leading-tight truncate ${dimLights ? 'text-white' : 'text-slate-900 dark:text-slate-50'}`}>
+              <h1 className={`font-display text-base sm:text-xl font-bold leading-tight truncate ${dimLights ? 'text-white' : 'text-slate-900 dark:text-slate-50'}`}>
                 {game.titleStyle === 'glitch-red' ? (
                   <span className="glitch-title-red" aria-label={game.title}>
                     {game.displayTitle || game.title}
@@ -267,17 +238,17 @@ export default function GamePlayer({
                   game.title
                 )}
               </h1>
-              <div className={`mt-0.5 flex flex-wrap items-center gap-2 text-xs ${dimLights ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400'}`}>
+              <div className={`mt-0.5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs ${dimLights ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400'}`}>
                 <span className="accent-fg font-semibold">{game.category}</span>
                 <span aria-hidden="true">·</span>
                 <span>{game.players}</span>
-                <span aria-hidden="true">·</span>
-                <span>{game.difficulty}</span>
+                <span className="hidden sm:inline" aria-hidden="true">·</span>
+                <span className="hidden sm:inline">{game.difficulty}</span>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
             {onChangeStageResolution && (
               <label
                 className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
@@ -404,7 +375,7 @@ export default function GamePlayer({
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           className={`${
             dimLights && spotlightGlow ? 'theater-stage-glow' : 'card-cinema'
-          } mt-4 relative w-full h-[min(75vh,740px)] min-h-[420px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 accent-border-panel bg-slate-100 dark:bg-slate-950 transition-shadow duration-300`}
+          } mt-3 sm:mt-4 relative w-full h-[60vh] min-h-[320px] sm:h-[min(75vh,740px)] sm:min-h-[420px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 accent-border-panel bg-slate-100 dark:bg-slate-950 transition-shadow duration-300`}
         >
           <AnimatePresence>
             {isLoading && (
@@ -412,100 +383,36 @@ export default function GamePlayer({
                 key="stage-loader"
                 initial={{ opacity: 1 }}
                 exit={{ opacity: 0, scale: 0.985 }}
-                transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-4 sm:p-6 bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur-sm z-10 overflow-y-auto"
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-4 sm:p-6 bg-slate-100/95 dark:bg-slate-950/95 z-10"
               >
-                {waitGameOpen ? (
-                  <div className="w-full max-w-[500px] flex flex-col items-center gap-3">
-                    <div className="w-full flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        {iframeLoaded ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-500">
-                            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span className="truncate">{game.title} finished loading!</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-                            <span
-                              className="w-3.5 h-3.5 rounded-full border-2 border-slate-400/50 border-t-cyan-400 animate-spin shrink-0"
-                              aria-hidden="true"
-                            />
-                            <span className="truncate">Loading {game.title} in background...</span>
-                          </span>
-                        )}
-                      </div>
-
-                      {iframeLoaded ? (
-                        <button
-                          type="button"
-                          onClick={enterLoadedGame}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Enter Game</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={handleSkipLoading}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-semibold transition-colors cursor-pointer"
-                        >
-                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>Skip Loading (Not Recommended)</span>
-                        </button>
-                      )}
-                    </div>
-
-                    <WaitingMiniGame reducedMotion={reducedMotion} />
-
-                    <button
-                      type="button"
-                      onClick={() => setWaitGameOpen(false)}
-                      className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                    >
-                      Back to loading status
-                    </button>
+                <div className="relative w-12 h-12 flex items-center justify-center">
+                  <div
+                    className="w-12 h-12 rounded-full border-2 border-slate-300 dark:border-slate-800 border-t-cyan-500 animate-spin"
+                    aria-hidden="true"
+                  />
+                  <Gamepad2 className="w-4 h-4 accent-fg absolute" aria-hidden="true" />
+                </div>
+                <div className="text-center max-w-md w-full px-4">
+                  <p className="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100">
+                    Preparing {game.title}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    Initializing launcher frame...
+                  </p>
+                  <div
+                    role="progressbar"
+                    aria-label={`Loading ${game.title}`}
+                    className="mt-3 mx-auto w-56 max-w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden border border-slate-300/60 dark:border-slate-700/60"
+                  >
+                    <motion.div
+                      initial={{ width: '12%' }}
+                      animate={{ width: '92%' }}
+                      transition={{ duration: reducedMotion ? 0 : 1.4, ease: [0.22, 1, 0.36, 1] }}
+                      className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400"
+                    />
                   </div>
-                ) : (
-                  <>
-                    <div className="relative w-12 h-12 flex items-center justify-center">
-                      <div
-                        className="w-12 h-12 rounded-full border-2 border-slate-300 dark:border-slate-800 border-t-cyan-500 animate-spin"
-                        aria-hidden="true"
-                      />
-                      <Gamepad2 className="w-4 h-4 accent-fg absolute" aria-hidden="true" />
-                    </div>
-                    <div className="text-center max-w-md">
-                      <p className="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100">
-                        Preparing {game.title}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        Initializing interactive frame...
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                      <motion.button
-                        type="button"
-                        whileHover={reducedMotion ? undefined : { y: -1 }}
-                        whileTap={{ scale: 0.97 }}
-                        onClick={() => setWaitGameOpen(true)}
-                        className="inline-flex items-center gap-2 px-4 py-2 min-h-[38px] rounded-xl accent-solid-btn text-xs sm:text-sm font-bold cursor-pointer"
-                      >
-                        <Gamepad2 className="w-4 h-4" aria-hidden="true" />
-                        <span>Play a Game While You Wait</span>
-                      </motion.button>
-                      <motion.button
-                        type="button"
-                        whileTap={{ scale: 0.97 }}
-                        onClick={handleSkipLoading}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-                      >
-                        <FastForward className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Skip Loading (Not Recommended)</span>
-                      </motion.button>
-                    </div>
-                  </>
-                )}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -606,6 +513,7 @@ export default function GamePlayer({
         game={game}
         authUser={authUser}
         userProfile={userProfile}
+        isSiteOwner={isSiteOwner}
         initialStats={gameStats}
         reducedMotion={reducedMotion}
         onOpenAccount={onOpenAccount}

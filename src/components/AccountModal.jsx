@@ -2,20 +2,26 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
+  ArrowLeft,
   Check,
   Cloud,
+  Crown,
   Gamepad2,
+  KeyRound,
   LogIn,
   LogOut,
+  Mail,
   RefreshCw,
+  ShieldCheck,
   Trash2,
   UserPlus,
   X,
 } from 'lucide-react';
 import {
   AVATAR_PRESETS,
-  isValidUsernameInput,
+  OWNER_DISPLAY_NAME,
   sanitizeUsername,
+  validateUsernameInput,
 } from '../utils/firebase.js';
 
 export default function AccountModal({
@@ -23,36 +29,75 @@ export default function AccountModal({
   authReady,
   authUser,
   userProfile,
+  isSiteOwner = false,
   accountBusy,
   accountError,
   favoritesCount = 0,
   recentCount = 0,
+  onSignInUsername,
+  onRegisterUsername,
+  onForgotPassword,
+  onChangePassword,
   onSignInGoogle,
   onCreateAccount,
   onUpdateProfile,
   onSyncNow,
   onSignOut,
   onDeleteAccount,
+  onOpenAdminPanel,
   onClose,
 }) {
+  const [authTab, setAuthTab] = useState('login'); // 'login' | 'signup' | 'forgot'
   const [usernameInput, setUsernameInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [optionalEmailInput, setOptionalEmailInput] = useState('');
+  const [ownerPasscodeInput, setOwnerPasscodeInput] = useState('');
+  const [forgotInput, setForgotInput] = useState('');
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [newPasswordInput, setNewPasswordInput] = useState('');
+  const [confirmNewPasswordInput, setConfirmNewPasswordInput] = useState('');
   const [avatarId, setAvatarId] = useState('arcade');
+
   const [formError, setFormError] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const usernameCheck = validateUsernameInput(usernameInput);
+  const needsOwnerPasscode =
+    usernameCheck.isOwnerHandle && (!userProfile || userProfile.role !== 'owner');
 
   useEffect(() => {
     if (!isOpen) {
       setFormError('');
       setStatusMessage('');
       setConfirmDelete(false);
+      setPasswordInput('');
+      setOwnerPasscodeInput('');
+      setForgotInput('');
+      setShowChangePassword(false);
+      setNewPasswordInput('');
+      setConfirmNewPasswordInput('');
+      if (authTab === 'forgot') setAuthTab('login');
       return undefined;
     }
+
     if (userProfile) {
       setUsernameInput(userProfile.username || '');
+      setOptionalEmailInput(userProfile.email || '');
       setAvatarId(userProfile.avatarId || 'arcade');
     } else if (authUser) {
-      setUsernameInput(sanitizeUsername(authUser.displayName || authUser.email?.split('@')[0] || 'ArcadePlayer'));
+      setUsernameInput(
+        sanitizeUsername(authUser.displayName || authUser.email?.split('@')[0] || 'ArcadePlayer')
+      );
+      setOptionalEmailInput(
+        authUser.email && !authUser.email.endsWith('@users.recessarcade.app')
+          ? authUser.email
+          : ''
+      );
+      setAvatarId('arcade');
+    } else {
+      setUsernameInput('');
+      setOptionalEmailInput('');
       setAvatarId('arcade');
     }
 
@@ -66,26 +111,129 @@ export default function AccountModal({
   const activeAvatar =
     AVATAR_PRESETS.find((a) => a.id === avatarId) || AVATAR_PRESETS[0];
 
+  const handleSignedOutSubmit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    setStatusMessage('');
+
+    const check = validateUsernameInput(usernameInput);
+    if (!check.valid) {
+      setFormError(check.error);
+      return;
+    }
+    if (!passwordInput || passwordInput.length < 6) {
+      setFormError('Password must be at least 6 characters.');
+      return;
+    }
+    if (check.isOwnerHandle && !ownerPasscodeInput.trim()) {
+      setFormError('Owner Passcode is required for the Recess Arcade owner account.');
+      return;
+    }
+
+    if (authTab === 'signup') {
+      const ok = await onRegisterUsername?.({
+        username: check.canonical,
+        password: passwordInput,
+        optionalEmail: optionalEmailInput.trim(),
+        avatarId,
+        ownerPasscode: ownerPasscodeInput,
+      });
+      if (ok) {
+        setStatusMessage(`Account "${check.canonical}" created and signed in!`);
+        setPasswordInput('');
+        setOwnerPasscodeInput('');
+      }
+    } else {
+      const ok = await onSignInUsername?.({
+        username: check.canonical,
+        password: passwordInput,
+        ownerPasscode: ownerPasscodeInput,
+      });
+      if (ok) {
+        setStatusMessage(`Welcome back, ${check.canonical}!`);
+        setPasswordInput('');
+        setOwnerPasscodeInput('');
+      }
+    }
+  };
+
+  const handleForgotSubmit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    setStatusMessage('');
+    const target = forgotInput.trim();
+    if (!target) {
+      setFormError('Enter your username or email address.');
+      return;
+    }
+    const res = await onForgotPassword?.(target);
+    if (res?.message) {
+      if (res.sent) {
+        setStatusMessage(res.message);
+      } else {
+        setFormError(res.message);
+      }
+    }
+  };
+
+  const handleChangePasswordSubmit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    setStatusMessage('');
+    if (!newPasswordInput || newPasswordInput.length < 6) {
+      setFormError('New password must be at least 6 characters long.');
+      return;
+    }
+    if (newPasswordInput !== confirmNewPasswordInput) {
+      setFormError('New passwords do not match.');
+      return;
+    }
+    const ok = await onChangePassword?.(newPasswordInput);
+    if (ok) {
+      setStatusMessage('Password updated successfully!');
+      setNewPasswordInput('');
+      setConfirmNewPasswordInput('');
+      setShowChangePassword(false);
+    }
+  };
+
   const handleSubmitProfile = async (e) => {
     e.preventDefault();
     setFormError('');
     setStatusMessage('');
 
-    if (!isValidUsernameInput(usernameInput)) {
-      setFormError('Username must be 3–24 characters using letters, numbers, spaces, hyphens, or underscores.');
+    const check = validateUsernameInput(usernameInput);
+    if (!check.valid) {
+      setFormError(check.error);
       return;
     }
 
-    const cleaned = usernameInput.trim();
+    if (check.isOwnerHandle && userProfile?.role !== 'owner' && !ownerPasscodeInput.trim()) {
+      setFormError('Enter the Owner Passcode to switch to the Recess Arcade owner account.');
+      return;
+    }
+
     if (!userProfile) {
-      const ok = await onCreateAccount?.({ username: cleaned, avatarId });
+      const ok = await onCreateAccount?.({
+        username: check.canonical,
+        email: optionalEmailInput.trim(),
+        avatarId,
+        ownerPasscode: ownerPasscodeInput,
+      });
       if (ok) {
         setStatusMessage('Recess Arcade account created and synced to the cloud!');
+        setOwnerPasscodeInput('');
       }
     } else {
-      const ok = await onUpdateProfile?.({ username: cleaned, avatarId });
+      const ok = await onUpdateProfile?.({
+        username: check.canonical,
+        email: optionalEmailInput.trim(),
+        avatarId,
+        ownerPasscode: ownerPasscodeInput,
+      });
       if (ok) {
         setStatusMessage('Account profile updated.');
+        setOwnerPasscodeInput('');
       }
     }
   };
@@ -112,7 +260,7 @@ export default function AccountModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
+          transition={{ duration: 0.16 }}
           role="dialog"
           aria-modal="true"
           aria-labelledby="account-modal-title"
@@ -125,7 +273,7 @@ export default function AccountModal({
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/12 accent-border-panel shadow-2xl overflow-hidden"
           >
             {/* Header */}
@@ -134,7 +282,11 @@ export default function AccountModal({
                 <div
                   className={`w-10 h-10 rounded-xl bg-gradient-to-br ${activeAvatar.bg} text-white flex items-center justify-center shadow-sm shrink-0`}
                 >
-                  <Gamepad2 className="w-5 h-5" aria-hidden="true" />
+                  {isSiteOwner ? (
+                    <Crown className="w-5 h-5" aria-hidden="true" />
+                  ) : (
+                    <Gamepad2 className="w-5 h-5" aria-hidden="true" />
+                  )}
                 </div>
                 <div className="min-w-0">
                   <h2
@@ -148,7 +300,7 @@ export default function AccountModal({
                       ? userProfile
                         ? `Signed in as ${userProfile.username}`
                         : 'Finish creating your Recess Arcade profile'
-                      : 'Sign in or create an account for cloud save sync'}
+                      : 'Sign in with Username & Password — no email required'}
                   </p>
                 </div>
               </div>
@@ -164,9 +316,12 @@ export default function AccountModal({
 
             <div className="p-6 overflow-y-auto space-y-5">
               {(accountError || formError) && (
-                <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-200">
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-200"
+                >
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{formError || accountError}</span>
+                  <span className="break-words">{formError || accountError}</span>
                 </div>
               )}
 
@@ -183,28 +338,267 @@ export default function AccountModal({
                 </div>
               ) : !authUser ? (
                 <div className="space-y-5">
-                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold accent-fg">
-                      <Cloud className="w-4 h-4" aria-hidden="true" />
-                      <span>Why create a Recess Arcade Account?</span>
-                    </div>
-                    <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
-                      <li>Save your custom Recess Arcade gamertag and badge.</li>
-                      <li>Sync your Favorites, Play History, Theme, and Accent across devices &amp; the Desktop App.</li>
-                      <li>Private owner-only storage — zero public profiles or ad tracking.</li>
-                    </ul>
+                  {/* Sign In vs Create Account Switcher */}
+                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthTab('login');
+                        setFormError('');
+                      }}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                        authTab === 'login'
+                          ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      Sign In
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthTab('signup');
+                        setFormError('');
+                      }}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                        authTab === 'signup'
+                          ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      Create Account
+                    </button>
                   </div>
 
-                  <motion.button
+                  {authTab === 'forgot' ? (
+                    <form onSubmit={handleForgotSubmit} className="space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                          Reset Password
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAuthTab('login');
+                            setFormError('');
+                            setStatusMessage('');
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-semibold accent-fg hover:underline cursor-pointer"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Back to Sign In</span>
+                        </button>
+                      </div>
+
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Enter your account email to receive a password reset link, or enter your username to check account recovery options.
+                      </p>
+
+                      <div>
+                        <label
+                          htmlFor="auth-forgot-input"
+                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                        >
+                          Email or Username
+                        </label>
+                        <input
+                          id="auth-forgot-input"
+                          type="text"
+                          value={forgotInput}
+                          onChange={(e) => setForgotInput(e.target.value)}
+                          placeholder="you@example.com or ArcadeLegend_99"
+                          className="w-full px-3.5 py-2.5 min-h-[42px] text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={accountBusy}
+                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl accent-solid-btn text-sm font-bold cursor-pointer disabled:opacity-50"
+                      >
+                        <KeyRound className="w-4 h-4" aria-hidden="true" />
+                        <span>{accountBusy ? 'Checking...' : 'Recover Account / Send Reset'}</span>
+                      </button>
+                    </form>
+                  ) : (
+                  <form onSubmit={handleSignedOutSubmit} className="space-y-3.5">
+                    <div>
+                      <label
+                        htmlFor="auth-username-input"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                      >
+                        Username
+                      </label>
+                      <input
+                        id="auth-username-input"
+                        type="text"
+                        autoComplete="username"
+                        value={usernameInput}
+                        onChange={(e) => setUsernameInput(e.target.value)}
+                        maxLength={20}
+                        placeholder="ArcadeLegend_99"
+                        className="w-full px-3.5 py-2.5 min-h-[42px] text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                      />
+                      <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        {usernameInput && !usernameCheck.valid ? (
+                          <span className="text-rose-500 font-medium">{usernameCheck.error}</span>
+                        ) : usernameCheck.isOwnerHandle ? (
+                          <span className="text-amber-500 font-semibold">
+                            Owner account detected — requires Owner Passcode.
+                          </span>
+                        ) : (
+                          <span>
+                            3–20 characters · Letters, numbers &amp; underscore (_) only · No spaces or special characters
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <label
+                          htmlFor="auth-password-input"
+                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                          Password
+                        </label>
+                        {authTab === 'login' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAuthTab('forgot');
+                              setForgotInput(usernameInput.trim());
+                              setFormError('');
+                              setStatusMessage('');
+                            }}
+                            className="text-[11px] font-semibold accent-fg hover:underline cursor-pointer"
+                          >
+                            Forgot password?
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        id="auth-password-input"
+                        type="password"
+                        autoComplete={authTab === 'signup' ? 'new-password' : 'current-password'}
+                        value={passwordInput}
+                        onChange={(e) => setPasswordInput(e.target.value)}
+                        placeholder={authTab === 'signup' ? 'At least 6 characters' : 'Enter your password'}
+                        className="w-full px-3.5 py-2.5 min-h-[42px] text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                      />
+                    </div>
+
+                    {usernameCheck.isOwnerHandle && (
+                      <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300/70 dark:border-amber-700/60 space-y-1.5">
+                        <label
+                          htmlFor="auth-owner-passcode"
+                          className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Owner Passcode ({OWNER_DISPLAY_NAME})</span>
+                        </label>
+                        <input
+                          id="auth-owner-passcode"
+                          type="password"
+                          value={ownerPasscodeInput}
+                          onChange={(e) => setOwnerPasscodeInput(e.target.value)}
+                          placeholder="Enter owner passcode"
+                          className="w-full px-3 py-2 min-h-[38px] text-sm rounded-lg bg-white dark:bg-slate-950 border border-amber-300 dark:border-amber-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        />
+                      </div>
+                    )}
+
+                    {authTab === 'signup' && (
+                      <>
+                        <div>
+                          <label
+                            htmlFor="auth-optional-email"
+                            className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                          >
+                            <Mail className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                            <span>Email (Optional — not required)</span>
+                          </label>
+                          <input
+                            id="auth-optional-email"
+                            type="email"
+                            autoComplete="email"
+                            value={optionalEmailInput}
+                            onChange={(e) => setOptionalEmailInput(e.target.value)}
+                            placeholder="Optional recovery email"
+                            className="w-full px-3.5 py-2 min-h-[40px] text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                          />
+                        </div>
+
+                        <div>
+                          <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                            Pick Avatar Badge
+                          </div>
+                          <div className="grid grid-cols-6 gap-2">
+                            {AVATAR_PRESETS.map((preset) => {
+                              const selected = avatarId === preset.id;
+                              return (
+                                <button
+                                  key={preset.id}
+                                  type="button"
+                                  onClick={() => setAvatarId(preset.id)}
+                                  aria-label={preset.label}
+                                  aria-pressed={selected}
+                                  className={`p-2 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                                    selected
+                                      ? 'accent-soft-box ring-2 ring-cyan-500/40'
+                                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800'
+                                  }`}
+                                >
+                                  <span
+                                    className={`w-6 h-6 rounded-lg bg-gradient-to-br ${preset.bg} flex items-center justify-center text-white`}
+                                  >
+                                    <Gamepad2 className="w-3 h-3" aria-hidden="true" />
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={accountBusy}
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl accent-solid-btn text-sm font-bold cursor-pointer disabled:opacity-50"
+                    >
+                      {authTab === 'signup' ? (
+                        <>
+                          <UserPlus className="w-4 h-4" aria-hidden="true" />
+                          <span>{accountBusy ? 'Creating Account...' : 'Create Account'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <LogIn className="w-4 h-4" aria-hidden="true" />
+                          <span>{accountBusy ? 'Signing In...' : 'Sign In'}</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+                  )}
+
+                  <div className="relative flex items-center py-1">
+                    <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
+                    <span className="shrink mx-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                      Or
+                    </span>
+                    <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
+                  </div>
+
+                  <button
                     type="button"
-                    whileTap={{ scale: 0.98 }}
                     disabled={accountBusy}
                     onClick={onSignInGoogle}
-                    className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 min-h-[48px] rounded-xl accent-solid-btn text-sm font-bold cursor-pointer disabled:opacity-50 shadow-lg"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer disabled:opacity-50"
                   >
-                    <LogIn className="w-4 h-4" aria-hidden="true" />
-                    <span>{accountBusy ? 'Connecting...' : 'Create Account / Sign In with Google'}</span>
-                  </motion.button>
+                    <Cloud className="w-4 h-4 accent-fg" aria-hidden="true" />
+                    <span>Continue with Google</span>
+                  </button>
                 </div>
               ) : (
                 <div className="space-y-5">
@@ -214,14 +608,27 @@ export default function AccountModal({
                       <div
                         className={`w-12 h-12 rounded-xl bg-gradient-to-br ${activeAvatar.bg} text-white flex items-center justify-center shadow-md shrink-0`}
                       >
-                        <Gamepad2 className="w-6 h-6" aria-hidden="true" />
+                        {isSiteOwner ? (
+                          <Crown className="w-6 h-6" aria-hidden="true" />
+                        ) : (
+                          <Gamepad2 className="w-6 h-6" aria-hidden="true" />
+                        )}
                       </div>
                       <div className="min-w-0">
-                        <div className="font-display text-base font-bold text-slate-900 dark:text-white truncate">
-                          {usernameInput.trim() || 'ArcadePlayer'}
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-display text-base font-bold text-slate-900 dark:text-white truncate">
+                            {usernameInput.trim() || 'ArcadePlayer'}
+                          </span>
+                          {isSiteOwner && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                              Owner
+                            </span>
+                          )}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                          {authUser.email}
+                          {optionalEmailInput.trim()
+                            ? optionalEmailInput.trim()
+                            : 'Username & Password Account'}
                         </div>
                       </div>
                     </div>
@@ -238,6 +645,20 @@ export default function AccountModal({
                     )}
                   </div>
 
+                  {isSiteOwner && onOpenAdminPanel && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose?.();
+                        onOpenAdminPanel();
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold cursor-pointer shadow-sm"
+                    >
+                      <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                      <span>Open Owner Admin Panel</span>
+                    </button>
+                  )}
+
                   {/* Create / Edit Profile Form */}
                   <form onSubmit={handleSubmitProfile} className="space-y-4">
                     <div>
@@ -245,16 +666,58 @@ export default function AccountModal({
                         htmlFor="recess-username-input"
                         className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                       >
-                        Recess Arcade Username (3–24 characters)
+                        Recess Arcade Username (3–20 chars, no spaces/symbols)
                       </label>
                       <input
                         id="recess-username-input"
                         type="text"
                         value={usernameInput}
                         onChange={(e) => setUsernameInput(e.target.value)}
-                        maxLength={24}
+                        maxLength={20}
                         placeholder="ArcadeLegend"
                         className="w-full px-3.5 py-2.5 min-h-[42px] text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                      />
+                      {usernameInput && !usernameCheck.valid && (
+                        <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                          {usernameCheck.error}
+                        </p>
+                      )}
+                    </div>
+
+                    {needsOwnerPasscode && (
+                      <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300/70 dark:border-amber-700/60 space-y-1.5">
+                        <label
+                          htmlFor="profile-owner-passcode"
+                          className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Owner Passcode to Claim {OWNER_DISPLAY_NAME}</span>
+                        </label>
+                        <input
+                          id="profile-owner-passcode"
+                          type="password"
+                          value={ownerPasscodeInput}
+                          onChange={(e) => setOwnerPasscodeInput(e.target.value)}
+                          placeholder="Enter owner passcode"
+                          className="w-full px-3 py-2 min-h-[38px] text-sm rounded-lg bg-white dark:bg-slate-950 border border-amber-300 dark:border-amber-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        />
+                      </div>
+                    )}
+
+                    <div>
+                      <label
+                        htmlFor="recess-email-input"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                      >
+                        Recovery Email (Optional)
+                      </label>
+                      <input
+                        id="recess-email-input"
+                        type="email"
+                        value={optionalEmailInput}
+                        onChange={(e) => setOptionalEmailInput(e.target.value)}
+                        placeholder="Optional email address"
+                        className="w-full px-3.5 py-2 min-h-[40px] text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                       />
                     </div>
 
@@ -313,6 +776,71 @@ export default function AccountModal({
 
                   <hr className="border-slate-200 dark:border-slate-800" />
 
+                  {/* Signed-in Password Change option */}
+                  {userProfile && (
+                    <div className="space-y-3">
+                      {!showChangePassword ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowChangePassword(true);
+                            setFormError('');
+                            setStatusMessage('');
+                          }}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 cursor-pointer"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Change Password</span>
+                        </button>
+                      ) : (
+                        <form
+                          onSubmit={handleChangePasswordSubmit}
+                          className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                              Set New Password
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowChangePassword(false);
+                                setNewPasswordInput('');
+                                setConfirmNewPasswordInput('');
+                              }}
+                              className="text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                          <input
+                            type="password"
+                            autoComplete="new-password"
+                            value={newPasswordInput}
+                            onChange={(e) => setNewPasswordInput(e.target.value)}
+                            placeholder="New password (6+ chars)"
+                            className="w-full px-3 py-2 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                          />
+                          <input
+                            type="password"
+                            autoComplete="new-password"
+                            value={confirmNewPasswordInput}
+                            onChange={(e) => setConfirmNewPasswordInput(e.target.value)}
+                            placeholder="Confirm new password"
+                            className="w-full px-3 py-2 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                          />
+                          <button
+                            type="submit"
+                            disabled={accountBusy}
+                            className="px-3.5 py-2 rounded-lg accent-solid-btn text-xs font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            {accountBusy ? 'Updating...' : 'Update Password'}
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
                     {userProfile && (
                       <button
@@ -351,7 +879,7 @@ export default function AccountModal({
                       ) : (
                         <div className="p-3.5 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 space-y-2.5">
                           <p className="text-xs text-rose-800 dark:text-rose-200">
-                            This deletes your cloud Recess Arcade account profile and synced data from Firestore. Local browser saves remain until cleared in Settings.
+                            This deletes your cloud Recess Arcade account profile and synced data from Firestore.
                           </p>
                           <div className="flex items-center gap-2">
                             <button

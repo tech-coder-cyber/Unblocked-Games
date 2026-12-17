@@ -17,11 +17,12 @@ import {
 } from 'lucide-react';
 
 const QUICK_BOOKMARKS = [
+  { label: 'Roblox (CloudMoon)', url: 'https://web.cloudmoonapp.com/game/com.roblox.client/' },
+  { label: 'Roblox (now.gg)', url: 'https://now.gg/apps/a/19900/b.html' },
   { label: 'now.gg', url: 'https://now.gg/' },
   { label: 'CrazyGames', url: 'https://www.crazygames.com/' },
   { label: 'Poki', url: 'https://poki.com/' },
   { label: 'Y8 Games', url: 'https://www.y8.com/' },
-  { label: 'Armor Games', url: 'https://armorgames.com/' },
   { label: 'DuckDuckGo', url: 'https://html.duckduckgo.com/html/' },
 ];
 
@@ -423,11 +424,15 @@ async function fetchRawHtmlViaCorsFallback(targetUrl, signal) {
   return null;
 }
 
-export default function WebProxyView({ onBackToCatalog, reducedMotion = false }) {
-  const [addressInput, setAddressInput] = useState(HOME_URL);
+export default function WebProxyView({
+  onBackToCatalog,
+  reducedMotion = false,
+  initialTarget = null,
+}) {
+  const [addressInput, setAddressInput] = useState(initialTarget?.url || HOME_URL);
   const [navState, setNavState] = useState({ items: [], index: -1 });
-  const [iframeTargetUrl, setIframeTargetUrl] = useState(HOME_URL);
-  const [viewMode, setViewMode] = useState('reader'); // 'reader' | 'viewport'
+  const [iframeTargetUrl, setIframeTargetUrl] = useState(initialTarget?.url || HOME_URL);
+  const [viewMode, setViewMode] = useState(initialTarget?.viewMode || 'reader'); // 'reader' | 'viewport'
   const [engineMode, setEngineMode] = useState('auto'); // 'auto' | 'cors' | 'jina'
   const [wideMode, setWideMode] = useState(false);
   const [linkFilter, setLinkFilter] = useState('');
@@ -497,8 +502,15 @@ export default function WebProxyView({ onBackToCatalog, reducedMotion = false })
   }, [updateBackendStatus]);
 
   useEffect(() => {
-    navigateTo(HOME_URL);
-  }, [navigateTo]);
+    if (initialTarget?.url) {
+      if (initialTarget.viewMode) {
+        setViewMode(initialTarget.viewMode);
+      }
+      navigateTo(initialTarget.url);
+    } else {
+      navigateTo(HOME_URL);
+    }
+  }, [initialTarget, navigateTo]);
 
   useEffect(() => {
     const handleMessage = (event) => {
@@ -723,10 +735,10 @@ export default function WebProxyView({ onBackToCatalog, reducedMotion = false })
 
   return (
     <section
-      className={`${wideMode ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 transition-[max-width] duration-300 ease-out`}
+      className={`${wideMode ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 transition-[max-width] duration-300 ease-out`}
     >
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-5">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
             Custom Web Proxy
@@ -903,18 +915,18 @@ export default function WebProxyView({ onBackToCatalog, reducedMotion = false })
               )}
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
               <motion.button
                 type="submit"
                 whileHover={reducedMotion ? undefined : { scale: 1.02 }}
                 whileTap={{ scale: 0.96 }}
-                className="px-5 py-2 min-h-[40px] rounded-xl accent-solid-btn text-sm font-bold cursor-pointer"
+                className="px-4 sm:px-5 py-2 min-h-[42px] sm:min-h-[40px] rounded-xl accent-solid-btn text-sm font-bold cursor-pointer shrink-0"
               >
                 Go
               </motion.button>
 
               <div
-                className="inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl"
+                className="flex-1 sm:flex-initial grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl"
                 role="group"
                 aria-label="Proxy render mode"
               >
@@ -922,7 +934,7 @@ export default function WebProxyView({ onBackToCatalog, reducedMotion = false })
                   type="button"
                   onClick={() => setViewMode('reader')}
                   aria-pressed={viewMode === 'reader'}
-                  className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer ${
+                  className={`relative inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[34px] sm:min-h-[32px] text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                     viewMode === 'reader'
                       ? 'text-slate-900 dark:text-slate-50'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -935,14 +947,14 @@ export default function WebProxyView({ onBackToCatalog, reducedMotion = false })
                       className="absolute inset-0 rounded-lg bg-white dark:bg-slate-800 shadow-xs"
                     />
                   )}
-                  <BookOpen className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                  <BookOpen className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span className="relative z-10">Direct Reader</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode('viewport')}
                   aria-pressed={viewMode === 'viewport'}
-                  className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer ${
+                  className={`relative inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[34px] sm:min-h-[32px] text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                     viewMode === 'viewport'
                       ? 'text-slate-900 dark:text-slate-50'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -955,7 +967,7 @@ export default function WebProxyView({ onBackToCatalog, reducedMotion = false })
                       className="absolute inset-0 rounded-lg bg-white dark:bg-slate-800 shadow-xs"
                     />
                   )}
-                  <Monitor className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                  <Monitor className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span className="relative z-10">Live Viewport</span>
                 </button>
               </div>
@@ -963,8 +975,8 @@ export default function WebProxyView({ onBackToCatalog, reducedMotion = false })
           </form>
 
           {/* Quick Bookmarks Bar */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pt-0.5">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap shrink-0">
               Quick Sites:
             </span>
             {QUICK_BOOKMARKS.map((bm) => {
@@ -975,7 +987,7 @@ export default function WebProxyView({ onBackToCatalog, reducedMotion = false })
                   type="button"
                   whileTap={{ scale: 0.96 }}
                   onClick={() => navigateTo(bm.url)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     isCurrent
                       ? 'accent-soft-box border'
                       : 'bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
@@ -998,7 +1010,7 @@ export default function WebProxyView({ onBackToCatalog, reducedMotion = false })
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="p-6 sm:p-8 min-h-[520px] bg-white dark:bg-slate-900/75"
+              className="p-4 sm:p-8 min-h-[420px] sm:min-h-[520px] bg-white dark:bg-slate-900/75"
             >
               {readerLoading ? (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8" aria-busy="true" aria-label="Loading proxied content">
@@ -1185,7 +1197,7 @@ export default function WebProxyView({ onBackToCatalog, reducedMotion = false })
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-white dark:bg-slate-950 h-[660px] flex flex-col"
+              className="bg-white dark:bg-slate-950 h-[64vh] min-h-[360px] sm:h-[660px] flex flex-col"
             >
               {backendStatus === 'static' ? (
                 viewportLoading ? (

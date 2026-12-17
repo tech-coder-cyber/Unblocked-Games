@@ -92,8 +92,8 @@ export function downloadPlatformLauncher(platform) {
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://recessarcade.app';
   const desktopUrl = `${origin}/?app=desktop`;
 
-  let filename = 'Recess-Arcade-App.html';
-  let mimeType = 'text/html;charset=utf-8';
+  let filename = '';
+  let mimeType = 'text/plain;charset=utf-8';
   let content = '';
 
   if (platform === 'windows') {
@@ -140,29 +140,7 @@ Categories=Game;ArcadeGame;
 StartupNotify=true
 `;
   } else {
-    filename = 'Recess-Arcade-Launcher.html';
-    mimeType = 'text/html;charset=utf-8';
-    content = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Recess Arcade Desktop Launcher</title>
-  <meta http-equiv="refresh" content="0; url=${desktopUrl}" />
-  <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #020617; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-    .card { text-align: center; padding: 32px; border-radius: 18px; background: #0f172a; border: 1px solid rgba(56,189,248,0.28); max-width: 420px; }
-    a { display: inline-block; margin-top: 16px; padding: 12px 22px; border-radius: 10px; background: #06b6d4; color: #020617; font-weight: 700; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1 style="margin:0 0 8px;font-size:22px;">Launching Recess Arcade</h1>
-    <p style="margin:0;color:#94a3b8;font-size:14px;">Opening directly in Desktop App mode without the university cloak...</p>
-    <a href="${desktopUrl}">Open Recess Arcade</a>
-  </div>
-  <script>window.location.replace(${JSON.stringify(desktopUrl)});</script>
-</body>
-</html>`;
+    return null;
   }
 
   const blob = new Blob([content], { type: mimeType });

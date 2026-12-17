@@ -39,13 +39,59 @@ html.dark {
 html[data-quality="low"] {
   --surface-blur: 0px;
   --card-blur: 0px;
-  --spotlight-alpha: 0.03;
-  --rim-alpha: 0.04;
-  --cinema-shadow: 0 4px 14px rgba(2, 6, 23, 0.12);
+  --spotlight-alpha: 0;
+  --rim-alpha: 0;
+  --cinema-shadow: none;
 }
 
 html.dark[data-quality="low"] {
-  --cinema-shadow: 0 6px 18px rgba(2, 6, 23, 0.45);
+  --cinema-shadow: none;
+}
+
+html[data-quality="low"] .app-canvas {
+  background-image: none;
+}
+
+html[data-quality="low"] .cinema-header,
+html[data-quality="low"] [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-quality="low"] .cinema-blur-backdrop,
+html[data-quality="low"] .spotlight-cone {
+  display: none !important;
+  filter: none !important;
+}
+
+html[data-quality="low"] .card-cinema,
+html[data-quality="low"] .card-cinema:hover,
+html[data-quality="low"] .theater-stage-glow {
+  box-shadow: none !important;
+}
+
+html[data-quality="low"] .card-interactive:hover {
+  transform: none !important;
+}
+
+html[data-quality="low"] .card-cinema {
+  contain: layout style paint;
+}
+
+html[data-quality="low"] .btn-enter-stream,
+html[data-quality="low"] .glitch-title-red,
+html[data-quality="low"] .skeleton-shimmer {
+  animation: none !important;
+}
+
+html[data-quality="low"],
+html[data-quality="low"] *,
+html[data-quality="low"] *::before,
+html[data-quality="low"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 html[data-quality="balanced"] {

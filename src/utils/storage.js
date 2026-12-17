@@ -41,9 +41,9 @@ export const ACCENT_PRESETS = [
 export const VISUAL_QUALITY_PRESETS = [
   {
     id: 'low',
-    label: 'Low',
-    badge: 'Fast FPS',
-    description: 'Minimal blur & lightweight shadows for Chromebooks and battery life.',
+    label: 'Low (60 FPS Boost)',
+    badge: '2–4 GB RAM',
+    description: 'Zero blur, zero shadows, instant transitions — locked 60 FPS on Chromebooks and low-end devices.',
   },
   {
     id: 'balanced',

@@ -18,7 +18,9 @@ export default function GameCard({
   const [imgError, setImgError] = useState(false);
   const cardRef = useRef(null);
 
-  const enable3D = visualQuality !== 'low' && spotlightGlow && !reducedMotion;
+  const isLowQuality = visualQuality === 'low';
+  const isInstant = isLowQuality || reducedMotion;
+  const enable3D = !isLowQuality && spotlightGlow && !reducedMotion;
   const maxTilt = visualQuality === 'ultra' ? 5.5 : visualQuality === 'high' ? 4.5 : 3.5;
 
   const pointerX = useMotionValue(0.5);
@@ -53,22 +55,26 @@ export default function GameCard({
 
   return (
     <motion.div
-      initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+      initial={isInstant ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.24,
-        delay: reducedMotion ? 0 : Math.min(index, 11) * 0.022,
-        ease: [0.16, 1, 0.3, 1],
-      }}
+      transition={
+        isInstant
+          ? { duration: 0 }
+          : {
+              duration: 0.24,
+              delay: Math.min(index, 11) * 0.022,
+              ease: [0.16, 1, 0.3, 1],
+            }
+      }
       className="card-3d-wrap h-full"
     >
       <motion.article
         ref={cardRef}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
+        onPointerMove={enable3D ? handlePointerMove : undefined}
+        onPointerLeave={enable3D ? handlePointerLeave : undefined}
         style={enable3D ? { rotateX, rotateY, transformStyle: 'preserve-3d' } : undefined}
-        whileHover={reducedMotion ? undefined : { y: -4 }}
-        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        whileHover={isInstant ? undefined : { y: -4 }}
+        transition={isInstant ? { duration: 0 } : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
         className="card-cinema relative group h-full flex flex-col bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 hover:border-slate-300 dark:hover:border-cyan-400/35 rounded-2xl overflow-hidden transition-colors duration-200"
       >
         {/* Cursor-tracking ambient rim sheen */}
@@ -89,13 +95,15 @@ export default function GameCard({
           {!imgError && game.thumbnail ? (
             isContainOrPortrait ? (
               <>
-                <img
-                  src={game.thumbnail}
-                  alt=""
-                  aria-hidden="true"
-                  referrerPolicy="no-referrer"
-                  className="cinema-blur-backdrop absolute inset-0 w-full h-full object-cover opacity-50 scale-115 transition-transform duration-300 ease-out group-hover:scale-120"
-                />
+                {!isLowQuality && (
+                  <img
+                    src={game.thumbnail}
+                    alt=""
+                    aria-hidden="true"
+                    referrerPolicy="no-referrer"
+                    className="cinema-blur-backdrop absolute inset-0 w-full h-full object-cover opacity-50 scale-115 transition-transform duration-300 ease-out group-hover:scale-120"
+                  />
+                )}
                 <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
                 <div className={`${game.imageFit === 'portrait' ? 'card-portrait-frame' : 'card-square-frame'} p-2`}>
                   <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950/55 ring-1 ring-white/15 shadow-md flex items-center justify-center">
@@ -136,9 +144,9 @@ export default function GameCard({
           </div>
         </button>
 
-        <div className={`relative z-10 flex flex-col flex-1 ${compact ? 'p-4 gap-2.5' : 'p-5 gap-3'}`}>
+        <div className={`relative z-10 flex flex-col flex-1 ${compact ? 'p-3 sm:p-4 gap-2 sm:gap-2.5' : 'p-4 sm:p-5 gap-2.5 sm:gap-3'}`}>
           <div>
-            <h3 className={`font-display ${compact ? 'text-base' : 'text-[17px]'} font-semibold text-slate-900 dark:text-slate-50 leading-snug tracking-tight`}>
+            <h3 className={`font-display ${compact ? 'text-sm sm:text-base line-clamp-1' : 'text-base sm:text-[17px]'} font-semibold text-slate-900 dark:text-slate-50 leading-snug tracking-tight`}>
               {game.titleStyle === 'glitch-red' ? (
                 <span className="glitch-title-red" aria-label={game.title}>
                   {game.displayTitle || game.title}
@@ -147,23 +155,23 @@ export default function GameCard({
                 game.title
               )}
             </h3>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="mt-1 flex flex-wrap items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
               <span className="accent-fg font-semibold">{game.category}</span>
               <span aria-hidden="true">·</span>
               <span>{game.players}</span>
-              <span aria-hidden="true">·</span>
-              <span>{game.difficulty}</span>
+              <span className={compact ? 'hidden sm:inline' : ''} aria-hidden="true">·</span>
+              <span className={compact ? 'hidden sm:inline' : ''}>{game.difficulty}</span>
             </div>
           </div>
 
           {showDescription && (
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2 flex-1">
+            <p className={`${compact ? 'hidden sm:line-clamp-2' : 'line-clamp-2'} text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1`}>
               {game.description}
             </p>
           )}
 
           {stats && (stats.likesCount > 0 || stats.dislikesCount > 0 || stats.commentsCount > 0) && (
-            <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+            <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
               <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                 <ThumbsUp className="w-3 h-3" aria-hidden="true" />
                 <span>{stats.likesCount}</span>
@@ -180,15 +188,17 @@ export default function GameCard({
           )}
 
           {/* Action row */}
-          <div className={`${showDescription ? 'pt-3' : 'mt-auto pt-3'} flex items-center justify-between gap-2.5 border-t border-slate-100 dark:border-slate-800/80`}>
+          <div className={`${showDescription ? 'mt-auto pt-2.5 sm:pt-3' : 'mt-auto pt-2.5 sm:pt-3'} flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800/80`}>
             <motion.button
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={() => onPlay(game)}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 sm:gap-2 ${
+                compact ? 'px-2.5 sm:px-4 text-xs sm:text-sm' : 'px-4 text-sm'
+              } py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400`}
             >
-              <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-              <span>Play Here</span>
+              <Play className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
+              <span>{compact ? 'Play' : 'Play Here'}</span>
             </motion.button>
 
             <motion.button

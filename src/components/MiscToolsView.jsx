@@ -102,6 +102,7 @@ const NEWS_UPDATES = [
 
 export default function MiscToolsView({
   games,
+  customNewsPosts = [],
   tabCloak,
   activeTab = 'tools',
   onChangeTab,
@@ -141,6 +142,7 @@ export default function MiscToolsView({
     onPrevTrack,
     onNextTrack,
     onToggleForceEmbed,
+    onOpenDockPlayer,
   } = musicState || {};
 
   const handleLinkSubmit = (e) => {
@@ -287,17 +289,24 @@ export default function MiscToolsView({
                 {activeTrack ? (
                   showEmbedPlayer ? (
                     <div className="space-y-3">
-                      <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950">
-                        <iframe
-                          key={`${activeTrack.id}-${forceEmbed}`}
-                          src={activeTrack.embedUrl}
-                          title={activeTrack.title}
-                          width="100%"
-                          height={activeTrack.embedHeight || 240}
-                          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                          loading="lazy"
-                          className="w-full border-0 block"
-                        />
+                      <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <div className="text-xs font-bold accent-fg">
+                            Persistent Web Player Active
+                          </div>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                            This {activeTrack.provider} player stays running in your persistent bottom dock even when you switch to Games, Catalog, or Web Proxy.
+                          </p>
+                        </div>
+                        {onOpenDockPlayer && (
+                          <button
+                            type="button"
+                            onClick={onOpenDockPlayer}
+                            className="px-3.5 py-2 rounded-lg accent-solid-btn text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap"
+                          >
+                            Expand Floating Player
+                          </button>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -615,7 +624,7 @@ export default function MiscToolsView({
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className="space-y-4"
           >
-            {NEWS_UPDATES.map((entry, idx) => (
+            {[...customNewsPosts, ...NEWS_UPDATES].map((entry, idx) => (
               <motion.article
                 key={entry.id}
                 initial={{ opacity: 0, y: 8 }}
@@ -627,6 +636,11 @@ export default function MiscToolsView({
                   <span className="font-semibold accent-fg">{entry.date}</span>
                   <span aria-hidden="true">·</span>
                   <span>{entry.area}</span>
+                  {entry.isCloudPost && (
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase tracking-wider">
+                      Official Update
+                    </span>
+                  )}
                 </div>
                 <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50">
                   {entry.title}
@@ -634,11 +648,13 @@ export default function MiscToolsView({
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {entry.summary}
                 </p>
-                <ul className="pt-1 space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 list-disc list-inside">
-                  {entry.items.map((line, lineIdx) => (
-                    <li key={lineIdx}>{line}</li>
-                  ))}
-                </ul>
+                {Array.isArray(entry.items) && entry.items.length > 0 && (
+                  <ul className="pt-1 space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 list-disc list-inside">
+                    {entry.items.map((line, lineIdx) => (
+                      <li key={lineIdx}>{line}</li>
+                    ))}
+                  </ul>
+                )}
               </motion.article>
             ))}
           </motion.div>

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   AVATAR_PRESETS,
+  OWNER_DISPLAY_NAME,
   addGameComment,
   deleteGameComment,
   fetchUserGameVote,
@@ -47,6 +48,7 @@ export default function GameCommunitySection({
   game,
   authUser,
   userProfile,
+  isSiteOwner = false,
   initialStats,
   reducedMotion = false,
   onOpenAccount,
@@ -74,9 +76,10 @@ export default function GameCommunitySection({
   const [actionError, setActionError] = useState('');
   const [needsAuthPrompt, setNeedsAuthPrompt] = useState(false);
 
-  const activeAuthorName = sanitizeUsername(
-    userProfile?.username || authUser?.displayName || authUser?.email?.split('@')[0] || 'ArcadePlayer'
-  );
+  const rawName =
+    userProfile?.username || authUser?.displayName || authUser?.email?.split('@')[0] || 'ArcadePlayer';
+  const activeAuthorName =
+    rawName === OWNER_DISPLAY_NAME ? OWNER_DISPLAY_NAME : sanitizeUsername(rawName);
   const activeAuthorAvatar = userProfile?.avatarId || 'arcade';
   const activeAvatarPreset = getAvatarPreset(activeAuthorAvatar);
 
@@ -505,6 +508,11 @@ export default function GameCommunitySection({
                           <span className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
                             {comment.authorName || 'ArcadePlayer'}
                           </span>
+                          {comment.authorName === OWNER_DISPLAY_NAME && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                              Owner
+                            </span>
+                          )}
                           {isOwn && (
                             <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
                               You
@@ -516,23 +524,25 @@ export default function GameCommunitySection({
                           </span>
                         </div>
 
-                        {isOwn && !isEditing && (
+                        {(isOwn || isSiteOwner) && !isEditing && (
                           <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => handleStartEdit(comment)}
-                              aria-label="Edit comment"
-                              title="Edit comment"
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                            </button>
+                            {isOwn && (
+                              <button
+                                type="button"
+                                onClick={() => handleStartEdit(comment)}
+                                aria-label="Edit comment"
+                                title="Edit comment"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                            )}
                             <button
                               type="button"
                               disabled={deletingId === comment.id}
                               onClick={() => handleDeleteComment(comment.id)}
-                              aria-label="Delete comment"
-                              title="Delete comment"
+                              aria-label={isOwn ? 'Delete comment' : 'Remove comment (Owner Moderation)'}
+                              title={isOwn ? 'Delete comment' : 'Remove comment (Owner Moderation)'}
                               className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer disabled:opacity-50"
                             >
                               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />

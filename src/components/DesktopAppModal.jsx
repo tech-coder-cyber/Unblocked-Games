@@ -232,25 +232,27 @@ export default function DesktopAppModal({
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                          Chromebook (ChromeOS) Shelf App
+                          Chromebook — Install Browser as an App
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400">
-                          Pin Recess Arcade to your Chromebook Shelf &amp; Launcher with direct arcade startup.
+                          Installs straight to your Chromebook Shelf without any blocked local HTML files or university decoy.
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadLauncher('universal')}
-                        className="inline-flex items-center gap-2 px-4 py-2 min-h-[38px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer shrink-0"
-                      >
-                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Download Chromebook Launcher</span>
-                      </button>
+                      {isInstallable && (
+                        <button
+                          type="button"
+                          onClick={handleNativeInstall}
+                          className="inline-flex items-center gap-2 px-4 py-2 min-h-[38px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer shrink-0"
+                        >
+                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Install Chromebook App</span>
+                        </button>
+                      )}
                     </div>
-                    <ol className="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-decimal list-inside">
-                      <li>Click Chrome&apos;s <strong>Install</strong> button (address bar) or <strong>⋮ Menu → Cast, save, and share → Install Recess Arcade</strong>.</li>
-                      <li>Right-click its Shelf icon and choose <strong>Pin</strong> so it opens straight into Recess Arcade with no college decoy.</li>
-                      <li>Or download <code>Recess-Arcade-Launcher.html</code> to your Chromebook Files app and double-click to launch directly.</li>
+                    <ol className="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+                      <li>In Chrome, click the <strong>Install Recess Arcade</strong> icon on the right side of the address bar (or use the <strong>Install Desktop App</strong> button above).</li>
+                      <li>Or open Chrome&apos;s <strong>⋮ Menu → Cast, save, and share → Install page as app...</strong> (on older ChromeOS: <strong>⋮ Menu → More tools / Save and share → Create shortcut</strong> and check <strong>Open as window</strong>).</li>
+                      <li>Right-click the new icon on your Chromebook Shelf and select <strong>Pin</strong> — clicking it opens Recess Arcade in its own app window with zero university decoy.</li>
                     </ol>
                   </div>
                 )}
@@ -290,17 +292,19 @@ export default function DesktopAppModal({
                           macOS Dock App &amp; iOS Home Screen
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400">
-                          Add Recess Arcade to your Mac Dock or iPhone/iPad Home Screen without the decoy.
+                          Add Recess Arcade to your Mac Dock or iPhone/iPad Home Screen with no decoy.
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadLauncher('universal')}
-                        className="inline-flex items-center gap-2 px-4 py-2 min-h-[38px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer shrink-0"
-                      >
-                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Download Mac Launcher</span>
-                      </button>
+                      {isInstallable && (
+                        <button
+                          type="button"
+                          onClick={handleNativeInstall}
+                          className="inline-flex items-center gap-2 px-4 py-2 min-h-[38px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer shrink-0"
+                        >
+                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Install Mac App</span>
+                        </button>
+                      )}
                     </div>
                     <ol className="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-decimal list-inside">
                       <li>In Safari on macOS: click <strong>File → Add to Dock...</strong>. On Chrome/Edge: click the Install icon in the address bar.</li>

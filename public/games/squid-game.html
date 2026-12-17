@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Squid Game</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAWY6dVGkDx6klwJJViGsyXg-EurcssIiQoMDQDRZOEQ&s=10"
+          referrerpolicy="no-referrer"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Squid Game launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAWY6dVGkDx6klwJJViGsyXg-EurcssIiQoMDQDRZOEQ&s=10"
+                referrerpolicy="no-referrer"
+                alt="Squid Game cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Action · 1 Player · Survival</div>
+              <h1>Squid Game</h1>
+              <p class="desc">
+                Survive high-stakes survival trials inspired by the hit series. Dash and freeze in Red Light, Green Light, cross glass bridges, and outlast every round.
+              </p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">▶ Play Here</button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">Fullscreen</button>
+            <button id="playAltInline" class="btn btn-secondary" type="button">Play Here (Alt)</button>
+            <button id="playAltFullscreen" class="btn btn-secondary" type="button">Fullscreen (Alt)</button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary btn-full"
+              href="https://cdn.jsdelivr.net/gh/jurye45/controller@9dc053859b035b5987d97c84929e080d6ea17672/src/decorators/class/sg.svg"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Quick controls</div>
+              <p>Move with W A S D or Arrow Keys, stop completely the instant the doll turns in Red Light, Green Light, and click inside the stage to lock camera controls.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Dual mirrors</div>
+              <p>Includes both the primary source and XML bundle mirror. Switch to Play Here (Alt) if the primary source takes too long on your network.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Preparing game mirrors...</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      window.initGameLauncher({
+        title: 'Squid Game',
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: 'fullscreen; autoplay; encrypted-media; pointer-lock; gamepad',
+        googleScriptUrl:
+          'https://cdn.jsdelivr.net/gh/jurye45/controller@9dc053859b035b5987d97c84929e080d6ea17672/src/decorators/class/sg.svg',
+        gameXmlUrl:
+          'https://cdn.jsdelivr.net/gh/Sharon-Eva/apinode@753df3b9336790d18f92589581ebf45c4f77bf62/src/models/sg.xml',
+      });
+    </script>
+  </body>
+</html>

@@ -4,6 +4,7 @@ import {
   Calendar,
   ChevronDown,
   Clock,
+  Crown,
   Gamepad2,
   Globe,
   HardDriveDownload,
@@ -13,6 +14,7 @@ import {
   Newspaper,
   Search,
   Settings2,
+  ShieldCheck,
   SlidersHorizontal,
   Star,
   UserCircle2,
@@ -31,6 +33,7 @@ export default function Header({
   isDesktopMode = false,
   userProfile = null,
   authUser = null,
+  isSiteOwner = false,
   totalGames = 0,
   totalDownloads = 0,
   totalCategories = 0,
@@ -43,6 +46,7 @@ export default function Header({
   onSelectProxy,
   onSelectMiscTools,
   onOpenAccount,
+  onOpenAdminPanel,
   onOpenDesktopApp,
   onOpenSettings,
 }) {
@@ -164,7 +168,7 @@ export default function Header({
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden border-b border-slate-200/70 dark:border-slate-800/70 bg-slate-100/75 dark:bg-slate-900/65"
+            className="hidden sm:block overflow-hidden border-b border-slate-200/70 dark:border-slate-800/70 bg-slate-100/75 dark:bg-slate-900/65"
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-7 flex items-center justify-between gap-4 text-[11px] text-slate-600 dark:text-slate-300">
               <div className="flex items-center gap-3 sm:gap-4 min-w-0">
@@ -228,7 +232,7 @@ export default function Header({
         )}
       </AnimatePresence>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sm:gap-6">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2.5 sm:gap-6">
         {/* Zone 1: Single-line brand lockup with generated logo returns to Home */}
         <motion.button
           type="button"
@@ -237,7 +241,7 @@ export default function Header({
             setMiscOpen(false);
             onSelectLanding();
           }}
-          className="inline-flex items-center gap-2.5 font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-500 rounded-lg"
+          className="inline-flex items-center gap-2 sm:gap-2.5 font-display text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-500 rounded-lg"
         >
           {logoFailed ? (
             <span className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0">
@@ -255,8 +259,8 @@ export default function Header({
           <span>Recess Arcade</span>
         </motion.button>
 
-        {/* Zone 2: Concise single-line navigation links + Misc. dropdown */}
-        <nav aria-label="Primary navigation" className="flex items-center gap-3.5 sm:gap-5">
+        {/* Zone 2: Concise single-line navigation links + Misc. dropdown (md+; phones use MobileNavBar) */}
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-4 lg:gap-5">
           <button
             type="button"
             onClick={() => {
@@ -493,14 +497,14 @@ export default function Header({
         </nav>
 
         {/* Zone 3: Quick Search Bar + Mobile Search Toggle + Settings */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <motion.button
             type="button"
             whileTap={{ scale: 0.94 }}
             onClick={() => setMobileSearchOpen((open) => !open)}
             aria-label={mobileSearchOpen ? 'Close search bar' : 'Search games'}
             aria-expanded={mobileSearchOpen}
-            className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors"
+            className="sm:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors"
           >
             {mobileSearchOpen ? <X className="w-4 h-4" aria-hidden="true" /> : <Search className="w-4 h-4" aria-hidden="true" />}
           </motion.button>
@@ -549,6 +553,23 @@ export default function Header({
             </motion.button>
           )}
 
+          {isSiteOwner && onOpenAdminPanel && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              onClick={() => {
+                setMiscOpen(false);
+                onOpenAdminPanel();
+              }}
+              aria-label="Open Owner Admin Panel"
+              title="Open Owner Admin Panel"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs sm:text-sm font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 whitespace-nowrap shrink-0 cursor-pointer transition-colors shadow-xs"
+            >
+              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Admin</span>
+            </motion.button>
+          )}
+
           <motion.button
             type="button"
             whileTap={{ scale: 0.96 }}
@@ -566,12 +587,12 @@ export default function Header({
                 } inline-flex items-center justify-center text-white shrink-0`}
                 aria-hidden="true"
               >
-                <Gamepad2 className="w-2.5 h-2.5" />
+                {isSiteOwner ? <Crown className="w-2.5 h-2.5" /> : <Gamepad2 className="w-2.5 h-2.5" />}
               </span>
             ) : (
               <UserCircle2 className="w-4 h-4 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden="true" />
             )}
-            <span className="hidden md:inline max-w-[110px] truncate">
+            <span className="hidden md:inline max-w-[115px] truncate">
               {userProfile?.username || (authUser ? 'Finish Setup' : 'Account')}
             </span>
           </motion.button>

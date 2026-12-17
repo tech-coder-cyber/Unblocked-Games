@@ -14,10 +14,9 @@
         },
         "username": {
           "type": "string",
-          "description": "Player gamertag displayed inside Recess Arcade.",
+          "description": "Player gamertag (alphanumeric + underscore only, 3-20 chars; only owner handle 'Recess Arcade' allows a space).",
           "minLength": 3,
-          "maxLength": 24,
-          "pattern": "^[a-zA-Z0-9_\\- ]+$"
+          "maxLength": 20
         },
         "avatarId": {
           "type": "string",
@@ -26,9 +25,18 @@
         },
         "email": {
           "type": "string",
-          "format": "email",
-          "description": "Verified account email address (PII, owner-only).",
+          "description": "Optional recovery or Google account email address (PII, owner-only).",
           "maxLength": 254
+        },
+        "authType": {
+          "type": "string",
+          "description": "Account sign-in method.",
+          "enum": ["password", "google"]
+        },
+        "role": {
+          "type": "string",
+          "description": "Account role ('owner' restricted to Recess Arcade site owner).",
+          "enum": ["player", "owner"]
         },
         "theme": {
           "type": "string",
@@ -77,6 +85,265 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "UsernameHandle": {
+      "title": "UsernameHandle",
+      "description": "Public uniqueness reservation mapping normalized handle keys to UID (zero PII).",
+      "type": "object",
+      "properties": {
+        "handleKey": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["handleKey", "username", "uid", "createdAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global site configuration managed by the Recess Arcade owner.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "maintenanceEnabled": {
+          "type": "boolean"
+        },
+        "maintenanceTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "maintenanceMessage": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "announcementActive": {
+          "type": "boolean"
+        },
+        "announcementText": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "announcementTone": {
+          "type": "string",
+          "enum": ["info", "success", "warning", "alert"]
+        },
+        "pinnedGameIds": {
+          "type": "array",
+          "description": "Up to 5 pinned game IDs for Hero Spotlight."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "maintenanceEnabled",
+        "maintenanceTitle",
+        "maintenanceMessage",
+        "announcementActive",
+        "announcementText",
+        "announcementTone",
+        "pinnedGameIds",
+        "updatedAt"
+      ]
+    },
+    "CustomGame": {
+      "title": "CustomGame",
+      "description": "Persistent catalog game added by the Recess Arcade owner.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "players": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "difficulty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "thumbnail": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "gameUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "tip": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "imageFit": {
+          "type": "string",
+          "enum": ["cover", "contain", "portrait"]
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "category",
+        "players",
+        "difficulty",
+        "description",
+        "gameUrl",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RemovedGame": {
+      "title": "RemovedGame",
+      "description": "Soft-removed game record so removals persist across sessions and can be undone by the owner.",
+      "type": "object",
+      "properties": {
+        "gameId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "wasCustom": {
+          "type": "boolean"
+        },
+        "removedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "removedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["gameId", "title", "wasCustom", "removedByUid", "removedAt"]
+    },
+    "NewsPost": {
+      "title": "NewsPost",
+      "description": "Owner-published News & Updates article visible in Misc -> News & Updates.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "area": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded bullet highlights (max 8)."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "date", "area", "title", "summary", "items", "authorUid", "createdAt", "updatedAt"]
     },
     "GameStats": {
       "title": "GameStats",
@@ -162,7 +429,7 @@
         "authorName": {
           "type": "string",
           "minLength": 3,
-          "maxLength": 24
+          "maxLength": 20
         },
         "authorAvatar": {
           "type": "string",
@@ -200,13 +467,33 @@
       "schema": { "$ref": "#/entities/UserAccount" },
       "description": "Private owner-only Recess Arcade player account profiles and cloud save sync."
     },
+    "/usernames/{handleKey}": {
+      "schema": { "$ref": "#/entities/UsernameHandle" },
+      "description": "Unique username handle reservations with zero PII."
+    },
+    "/siteConfig/public": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Public site-wide maintenance, announcement, spotlight pin configuration, and verified owner UID lock."
+    },
+    "/customGames/{gameId}": {
+      "schema": { "$ref": "#/entities/CustomGame" },
+      "description": "Owner-added persistent games visible to all players."
+    },
+    "/removedGames/{gameId}": {
+      "schema": { "$ref": "#/entities/RemovedGame" },
+      "description": "Soft-removed catalog game IDs and undo restore metadata."
+    },
+    "/newsPosts/{postId}": {
+      "schema": { "$ref": "#/entities/NewsPost" },
+      "description": "Owner-published News & Updates posts."
+    },
     "/games/{gameId}": {
       "schema": { "$ref": "#/entities/GameStats" },
       "description": "Public shared like, dislike, and comment counters per game."
     },
     "/games/{gameId}/votes/{userId}": {
       "schema": { "$ref": "#/entities/GameVote" },
-      "description": "Per-user vote state (1 vote per verified account per game)."
+      "description": "Per-user vote state (1 vote per account per game)."
     },
     "/games/{gameId}/comments/{commentId}": {
       "schema": { "$ref": "#/entities/GameComment" },

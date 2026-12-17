@@ -124,7 +124,7 @@ export default function DownloadsView({
       {activeItem && (
         <section className="relative overflow-hidden border-b border-slate-200 dark:border-slate-800/80">
           {/* Atmospheric Blurred Backdrop */}
-          {activeItem.thumbnail && (
+          {visualQuality !== 'low' && activeItem.thumbnail && (
             <div
               className="absolute inset-0 pointer-events-none"
               aria-hidden="true"

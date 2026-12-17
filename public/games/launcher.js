@@ -66,6 +66,7 @@
 
     var googleScriptUrl = config.googleScriptUrl;
     var gameXmlUrl = config.gameXmlUrl;
+    var altUrl = config.altUrl;
     var primaryIsXml = !googleScriptUrl && Boolean(gameXmlUrl);
     var faviconUrl = config.faviconUrl || 'https://ssl.gstatic.com/classroom/favicon.png';
     var pageTitle = config.pageTitle || config.title || 'Game';
@@ -122,13 +123,11 @@
 
       var loader = document.createElement('div');
       loader.className = 'frame-loading';
-      var spinner = document.createElement('div');
-      spinner.className = 'frame-spinner';
-      spinner.setAttribute('aria-hidden', 'true');
-      var loadText = document.createElement('div');
-      loadText.textContent = 'Loading ' + (config.title || 'game') + '...';
-      loader.appendChild(spinner);
-      loader.appendChild(loadText);
+
+      var iframeLoaded = false;
+      var playingMiniGame = false;
+      var dismissed = false;
+      var stopMiniGame = null;
 
       var frame = document.createElement('iframe');
       frame.src = srcUrl;
@@ -144,7 +143,18 @@
       if (config.referrerPolicy) {
         frame.referrerPolicy = config.referrerPolicy;
       }
-      frame.addEventListener('load', function () {
+
+      function enterRealGame() {
+        if (dismissed) return;
+        dismissed = true;
+        if (progressTimer) {
+          window.clearInterval(progressTimer);
+          progressTimer = null;
+        }
+        if (stopMiniGame) {
+          stopMiniGame();
+          stopMiniGame = null;
+        }
         if (loader.parentNode) {
           loader.style.opacity = '0';
           window.setTimeout(function () {
@@ -166,6 +176,439 @@
             );
           } catch (e) {}
         }
+      }
+
+      // Default Loading Status View with Progress Loading Bar
+      var spinner = document.createElement('div');
+      spinner.className = 'frame-spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+
+      var loadText = document.createElement('div');
+      loadText.className = 'wait-status-title';
+      loadText.textContent = 'Loading ' + (config.title || 'game') + '...';
+
+      var progressWrap = document.createElement('div');
+      progressWrap.className = 'wait-progress-wrap';
+
+      var progressMeta = document.createElement('div');
+      progressMeta.className = 'wait-progress-meta';
+      var progressStage = document.createElement('span');
+      progressStage.textContent = 'Connecting to game host...';
+      var progressPct = document.createElement('span');
+      progressPct.className = 'wait-progress-pct';
+      progressPct.textContent = '6%';
+      progressMeta.appendChild(progressStage);
+      progressMeta.appendChild(progressPct);
+
+      var progressTrack = document.createElement('div');
+      progressTrack.className = 'wait-progress-track';
+      progressTrack.setAttribute('role', 'progressbar');
+      progressTrack.setAttribute('aria-valuemin', '0');
+      progressTrack.setAttribute('aria-valuemax', '100');
+      progressTrack.setAttribute('aria-valuenow', '6');
+
+      var progressFill = document.createElement('div');
+      progressFill.className = 'wait-progress-fill';
+      progressTrack.appendChild(progressFill);
+
+      progressWrap.appendChild(progressMeta);
+      progressWrap.appendChild(progressTrack);
+
+      var defaultActions = document.createElement('div');
+      defaultActions.className = 'wait-actions';
+
+      var playWaitBtn = document.createElement('button');
+      playWaitBtn.type = 'button';
+      playWaitBtn.className = 'wait-btn wait-btn-play';
+      playWaitBtn.textContent = 'Play a Game While You Wait';
+
+      var skipBtn = document.createElement('button');
+      skipBtn.type = 'button';
+      skipBtn.className = 'wait-btn wait-btn-skip';
+      skipBtn.textContent = 'Skip Loading (Not Recommended)';
+
+      defaultActions.appendChild(playWaitBtn);
+      defaultActions.appendChild(skipBtn);
+
+      loader.appendChild(spinner);
+      loader.appendChild(loadText);
+      loader.appendChild(progressWrap);
+      loader.appendChild(defaultActions);
+
+      // Interactive Orb Dodge Mini-Game View
+      var miniBox = document.createElement('div');
+      miniBox.className = 'wait-game-box';
+      miniBox.style.display = 'none';
+
+      var topBar = document.createElement('div');
+      topBar.className = 'wait-game-topbar';
+
+      var statusWrap = document.createElement('div');
+      statusWrap.className = 'wait-game-status';
+      var miniSpin = document.createElement('span');
+      miniSpin.className = 'wait-mini-spinner';
+      var miniStatusText = document.createElement('span');
+      miniStatusText.textContent = 'Loading ' + (config.title || 'game') + '... 6%';
+      statusWrap.appendChild(miniSpin);
+      statusWrap.appendChild(miniStatusText);
+
+      var miniActionBtn = document.createElement('button');
+      miniActionBtn.type = 'button';
+      miniActionBtn.className = 'wait-btn wait-btn-skip';
+      miniActionBtn.textContent = 'Skip Loading (Not Recommended)';
+      miniActionBtn.addEventListener('click', enterRealGame);
+
+      topBar.appendChild(statusWrap);
+      topBar.appendChild(miniActionBtn);
+
+      var miniProgressTrack = document.createElement('div');
+      miniProgressTrack.className = 'wait-mini-progress-track';
+      var miniProgressFill = document.createElement('div');
+      miniProgressFill.className = 'wait-mini-progress-fill';
+      miniProgressTrack.appendChild(miniProgressFill);
+
+      var scoreboard = document.createElement('div');
+      scoreboard.className = 'wait-scoreboard';
+      var labelSpan = document.createElement('span');
+      labelSpan.textContent = 'Orb Dodge';
+      labelSpan.style.color = '#38bdf8';
+      labelSpan.style.fontWeight = '700';
+      var scoresSpan = document.createElement('span');
+      var bestKey = 'recess-arcade-wait-best-v1';
+      var bestVal = 0;
+      try {
+        bestVal = Number(localStorage.getItem(bestKey) || 0) || 0;
+      } catch (e) {}
+      scoresSpan.textContent = 'Score: 0 · Best: ' + bestVal;
+      scoreboard.appendChild(labelSpan);
+      scoreboard.appendChild(scoresSpan);
+
+      var canvasWrap = document.createElement('div');
+      canvasWrap.className = 'wait-canvas-wrap';
+      var canvas = document.createElement('canvas');
+      canvas.className = 'wait-canvas';
+      var gameOverOverlay = document.createElement('div');
+      gameOverOverlay.className = 'wait-gameover';
+      var overText = document.createElement('div');
+      overText.style.fontWeight = '700';
+      overText.style.fontSize = '15px';
+      var retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'wait-btn wait-btn-play';
+      retryBtn.textContent = 'Play Again';
+      gameOverOverlay.appendChild(overText);
+      gameOverOverlay.appendChild(retryBtn);
+      canvasWrap.appendChild(canvas);
+      canvasWrap.appendChild(gameOverOverlay);
+
+      var hint = document.createElement('p');
+      hint.className = 'wait-hint';
+      hint.textContent = 'Move cursor / touch or use Arrow / WASD keys to grab green orbs & dodge red meteors.';
+
+      var backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'wait-btn-back';
+      backBtn.textContent = 'Back to loading screen';
+
+      miniBox.appendChild(topBar);
+      miniBox.appendChild(miniProgressTrack);
+      miniBox.appendChild(scoreboard);
+      miniBox.appendChild(canvasWrap);
+      miniBox.appendChild(hint);
+      loader.appendChild(miniBox);
+      loader.appendChild(backBtn);
+      backBtn.style.display = 'none';
+
+      var currentProgress = 6;
+      function applyProgressUi(pctValue, stageLabel) {
+        var clamped = Math.max(0, Math.min(100, Math.round(pctValue)));
+        currentProgress = clamped;
+        progressFill.style.width = clamped + '%';
+        miniProgressFill.style.width = clamped + '%';
+        progressTrack.setAttribute('aria-valuenow', String(clamped));
+        progressPct.textContent = clamped + '%';
+        if (stageLabel) {
+          progressStage.textContent = stageLabel;
+        }
+        if (!iframeLoaded) {
+          miniStatusText.textContent = 'Loading ' + (config.title || 'game') + '... ' + clamped + '%';
+        }
+      }
+
+      var progressTimer = window.setInterval(function () {
+        if (iframeLoaded || dismissed) {
+          window.clearInterval(progressTimer);
+          return;
+        }
+        var next = currentProgress;
+        if (next < 45) {
+          next += 7 + Math.random() * 6;
+        } else if (next < 78) {
+          next += 2.5 + Math.random() * 3.5;
+        } else if (next < 94) {
+          next += 0.6 + Math.random() * 1.1;
+        }
+        next = Math.min(94, next);
+        var label = 'Connecting to game host...';
+        if (next >= 72) label = 'Initializing game engine...';
+        else if (next >= 36) label = 'Downloading game assets...';
+        applyProgressUi(next, label);
+      }, 240);
+
+      function startMiniGameLoop() {
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        var W = 480;
+        var H = 230;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var rafId = 0;
+        var lastTime = performance.now();
+        var elapsed = 0;
+        var score = 0;
+        var isOver = false;
+        var hazardTimer = 0;
+        var orbTimer = 0;
+        var player = { x: W / 2, y: H - 40, tx: W / 2, ty: H - 40, r: 10, ptr: false };
+        var keys = { l: false, r: false, u: false, d: false };
+        var hazards = [];
+        var orbs = [];
+
+        function updateScoreHud() {
+          if (score > bestVal) {
+            bestVal = score;
+            try {
+              localStorage.setItem(bestKey, String(bestVal));
+            } catch (e) {}
+          }
+          scoresSpan.textContent = 'Score: ' + score + ' · Best: ' + bestVal;
+        }
+
+        function resetGame() {
+          score = 0;
+          isOver = false;
+          hazardTimer = 0;
+          orbTimer = 0;
+          hazards = [];
+          orbs = [];
+          player.x = W / 2;
+          player.y = H - 40;
+          player.tx = W / 2;
+          player.ty = H - 40;
+          gameOverOverlay.classList.remove('is-open');
+          updateScoreHud();
+          orbs.push({ x: 30 + Math.random() * (W - 60), y: -12, r: 7, vy: 95 + Math.random() * 45 });
+        }
+
+        resetGame();
+
+        function onPtr(e) {
+          var rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          player.ptr = true;
+          player.tx = ((e.clientX - rect.left) / rect.width) * W;
+          player.ty = ((e.clientY - rect.top) / rect.height) * H;
+        }
+        function onKD(e) {
+          var k = e.key.toLowerCase();
+          if (k === 'arrowleft' || k === 'a') { e.preventDefault(); keys.l = true; player.ptr = false; }
+          else if (k === 'arrowright' || k === 'd') { e.preventDefault(); keys.r = true; player.ptr = false; }
+          else if (k === 'arrowup' || k === 'w') { e.preventDefault(); keys.u = true; player.ptr = false; }
+          else if (k === 'arrowdown' || k === 's') { e.preventDefault(); keys.d = true; player.ptr = false; }
+        }
+        function onKU(e) {
+          var k = e.key.toLowerCase();
+          if (k === 'arrowleft' || k === 'a') keys.l = false;
+          else if (k === 'arrowright' || k === 'd') keys.r = false;
+          else if (k === 'arrowup' || k === 'w') keys.u = false;
+          else if (k === 'arrowdown' || k === 's') keys.d = false;
+        }
+
+        retryBtn.onclick = resetGame;
+        canvas.addEventListener('pointermove', onPtr);
+        canvas.addEventListener('pointerdown', onPtr);
+        window.addEventListener('keydown', onKD);
+        window.addEventListener('keyup', onKU);
+
+        function tick(now) {
+          var dt = Math.min(0.04, (now - lastTime) / 1000);
+          lastTime = now;
+
+          if (!isOver) {
+            elapsed += dt;
+            hazardTimer += dt;
+            orbTimer += dt;
+            var rate = Math.max(0.28, 0.72 - score * 0.0025);
+            if (hazardTimer >= rate) {
+              hazardTimer = 0;
+              hazards.push({
+                x: 18 + Math.random() * (W - 36),
+                y: -16,
+                r: 9 + Math.random() * 7,
+                vy: 120 + Math.random() * 85 + Math.min(180, score * 1.15),
+                vx: (Math.random() - 0.5) * 38,
+              });
+            }
+            if (orbTimer >= 1.25) {
+              orbTimer = 0;
+              orbs.push({ x: 24 + Math.random() * (W - 48), y: -14, r: 7, vy: 95 + Math.random() * 45 });
+            }
+
+            if (player.ptr) {
+              player.x += (player.tx - player.x) * Math.min(1, dt * 15);
+              player.y += (player.ty - player.y) * Math.min(1, dt * 15);
+            } else {
+              var spd = 285;
+              if (keys.l) player.x -= spd * dt;
+              if (keys.r) player.x += spd * dt;
+              if (keys.u) player.y -= spd * dt;
+              if (keys.d) player.y += spd * dt;
+            }
+            player.x = Math.max(player.r + 4, Math.min(W - player.r - 4, player.x));
+            player.y = Math.max(player.r + 4, Math.min(H - player.r - 4, player.y));
+
+            for (var oi = orbs.length - 1; oi >= 0; oi--) {
+              var ob = orbs[oi];
+              ob.y += ob.vy * dt;
+              var odx = ob.x - player.x;
+              var ody = ob.y - player.y;
+              if (odx * odx + ody * ody <= (ob.r + player.r + 3) * (ob.r + player.r + 3)) {
+                score += 10;
+                updateScoreHud();
+                orbs.splice(oi, 1);
+              } else if (ob.y > H + 20) {
+                orbs.splice(oi, 1);
+              }
+            }
+
+            for (var hi = hazards.length - 1; hi >= 0; hi--) {
+              var hz = hazards[hi];
+              hz.x += hz.vx * dt;
+              hz.y += hz.vy * dt;
+              if (hz.x < hz.r || hz.x > W - hz.r) hz.vx *= -1;
+              var hdx = hz.x - player.x;
+              var hdy = hz.y - player.y;
+              if (hdx * hdx + hdy * hdy <= (hz.r + player.r - 2) * (hz.r + player.r - 2)) {
+                isOver = true;
+                overText.textContent = 'Crashed · ' + score + ' pts';
+                gameOverOverlay.classList.add('is-open');
+                break;
+              } else if (hz.y > H + 24) {
+                score += 1;
+                updateScoreHud();
+                hazards.splice(hi, 1);
+              }
+            }
+          }
+
+          ctx.fillStyle = '#060c1a';
+          ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.08)';
+          ctx.lineWidth = 1;
+          var offset = (elapsed * 32) % 32;
+          for (var gx = 0; gx <= W; gx += 32) {
+            ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+          }
+          for (var gy = offset; gy <= H; gy += 32) {
+            ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+          }
+
+          for (var k = 0; k < orbs.length; k++) {
+            var o = orbs[k];
+            ctx.beginPath();
+            ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+            ctx.fillStyle = '#34d399';
+            ctx.fill();
+          }
+          for (var m = 0; m < hazards.length; m++) {
+            var h = hazards[m];
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+            ctx.fillStyle = '#f43f5e';
+            ctx.fill();
+            ctx.strokeStyle = '#fda4af';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+          if (!isOver) {
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y - player.r - 3);
+            ctx.lineTo(player.x + player.r, player.y + player.r);
+            ctx.lineTo(player.x, player.y + player.r - 4);
+            ctx.lineTo(player.x - player.r, player.y + player.r);
+            ctx.closePath();
+            ctx.fillStyle = '#22d3ee';
+            ctx.fill();
+            ctx.strokeStyle = '#ecfeff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+          rafId = requestAnimationFrame(tick);
+        }
+
+        rafId = requestAnimationFrame(tick);
+
+        return function cleanup() {
+          cancelAnimationFrame(rafId);
+          canvas.removeEventListener('pointermove', onPtr);
+          canvas.removeEventListener('pointerdown', onPtr);
+          window.removeEventListener('keydown', onKD);
+          window.removeEventListener('keyup', onKU);
+        };
+      }
+
+      playWaitBtn.addEventListener('click', function () {
+        playingMiniGame = true;
+        spinner.style.display = 'none';
+        loadText.style.display = 'none';
+        progressWrap.style.display = 'none';
+        defaultActions.style.display = 'none';
+        miniBox.style.display = 'flex';
+        backBtn.style.display = 'inline-block';
+        if (!stopMiniGame) {
+          stopMiniGame = startMiniGameLoop();
+        }
+      });
+
+      backBtn.addEventListener('click', function () {
+        if (iframeLoaded) {
+          enterRealGame();
+          return;
+        }
+        playingMiniGame = false;
+        if (stopMiniGame) {
+          stopMiniGame();
+          stopMiniGame = null;
+        }
+        miniBox.style.display = 'none';
+        backBtn.style.display = 'none';
+        spinner.style.display = '';
+        loadText.style.display = '';
+        progressWrap.style.display = 'flex';
+        defaultActions.style.display = 'flex';
+      });
+
+      skipBtn.addEventListener('click', enterRealGame);
+
+      frame.addEventListener('load', function () {
+        iframeLoaded = true;
+        if (progressTimer) {
+          window.clearInterval(progressTimer);
+          progressTimer = null;
+        }
+        applyProgressUi(100, 'Ready!');
+        if (!playingMiniGame) {
+          window.setTimeout(enterRealGame, 160);
+        } else {
+          miniSpin.style.display = 'none';
+          miniStatusText.className = 'wait-ready-badge';
+          miniStatusText.textContent = (config.title || 'Game') + ' finished loading! (100%)';
+          miniActionBtn.className = 'wait-btn wait-btn-enter';
+          miniActionBtn.textContent = 'Enter Game';
+        }
       });
 
       gameContainer.appendChild(loader);
@@ -173,6 +616,11 @@
     }
 
     function launchAltGame(fullscreen) {
+      if (altUrl && !gameXmlUrl) {
+        revokeActiveBlob();
+        mountIframe(altUrl, fullscreen);
+        return;
+      }
       if (!readyHtmlContent) {
         if (statusNote) {
           statusNote.textContent = 'Game bundle is still preparing. Please wait a moment.';
@@ -217,6 +665,14 @@
 
     async function prepareGameContent() {
       if (!gameXmlUrl) {
+        if (altUrl) {
+          if (playAltInlineBtn) playAltInlineBtn.disabled = false;
+          if (playAltFullscreenBtn) playAltFullscreenBtn.disabled = false;
+          if (statusNote) {
+            statusNote.textContent = config.readyNote || 'Both launch ways are ready through the site proxy.';
+          }
+          return;
+        }
         if (playAltInlineBtn) playAltInlineBtn.disabled = true;
         if (playAltFullscreenBtn) playAltFullscreenBtn.disabled = true;
         if (statusNote && !statusNote.textContent) {

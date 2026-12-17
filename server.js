@@ -251,28 +251,84 @@ function buildClientRuntimeHook(finalUrl) {
     return null;
   }
 
-  // Intercept History API so SPA routers keep proxy context intact
+  var INITIAL_PATH = window.location.pathname;
+
+  function isLocalAppPath(pathname) {
+    if (!pathname || pathname === '/' || pathname === '/index.html') return true;
+    return (
+      pathname.startsWith('/api/') ||
+      pathname.startsWith('/games/') ||
+      pathname.startsWith('/src/') ||
+      pathname.startsWith('/assets/') ||
+      pathname.startsWith('/data/') ||
+      pathname.startsWith('/node_modules/') ||
+      pathname.startsWith('/@') ||
+      pathname === '/manifest.webmanifest' ||
+      pathname === '/sw.js' ||
+      pathname === '/favicon.ico'
+    );
+  }
+
+  // Intercept History API so SPA routers keep proxy context intact and match upstream routes
   try {
     var origPush = history.pushState;
     var origReplace = history.replaceState;
+
+    try {
+      var __initTarget = new URL(CURRENT_URL);
+      if (INITIAL_PATH === '/api/proxy' && !isLocalAppPath(__initTarget.pathname)) {
+        var __virtualUrl =
+          (__initTarget.pathname || '/') +
+          (__initTarget.search || '') +
+          (__initTarget.hash || '');
+        origReplace.call(history, history.state, '', __virtualUrl);
+      }
+    } catch(e) {}
+
+    function resolveSpaUrl(rawUrl) {
+      var s = String(rawUrl);
+      try {
+        if (s.indexOf(window.location.origin) === 0) {
+          s = s.slice(window.location.origin.length) || '/';
+        }
+      } catch(e) {}
+      var unwrapped = unwrapProxy(s);
+      if (unwrapped) s = unwrapped;
+      return toAbs(s);
+    }
+
     history.pushState = function(state, title, url) {
       if (url != null) {
-        var resolved = toAbs(String(url));
+        var resolved = resolveSpaUrl(url);
         if (resolved) {
           CURRENT_URL = resolved;
           notifyParent(CURRENT_URL);
-          url = toProxy(resolved);
+          try {
+            var p = new URL(resolved);
+            url = (window.location.pathname !== '/api/proxy' && !isLocalAppPath(p.pathname))
+              ? (p.pathname + p.search + p.hash)
+              : toProxy(resolved);
+          } catch(e) {
+            url = toProxy(resolved);
+          }
         }
       }
       return origPush.call(this, state, title, url);
     };
     history.replaceState = function(state, title, url) {
       if (url != null) {
-        var resolved = toAbs(String(url));
+        var resolved = resolveSpaUrl(url);
         if (resolved) {
           CURRENT_URL = resolved;
           notifyParent(CURRENT_URL);
-          url = toProxy(resolved);
+          try {
+            var p = new URL(resolved);
+            url = (window.location.pathname !== '/api/proxy' && !isLocalAppPath(p.pathname))
+              ? (p.pathname + p.search + p.hash)
+              : toProxy(resolved);
+          } catch(e) {
+            url = toProxy(resolved);
+          }
         }
       }
       return origReplace.call(this, state, title, url);
@@ -325,6 +381,21 @@ function buildClientRuntimeHook(finalUrl) {
         return new OrigES(typeof url === 'string' ? toProxy(url) : url, opts);
       };
       window.EventSource.prototype = OrigES.prototype;
+    }
+  } catch(e) {}
+
+  try {
+    if (window.Worker) {
+      var OrigWorker = window.Worker;
+      window.Worker = function(scriptUrl, opts) {
+        if (typeof scriptUrl === 'string' && !isSkippable(scriptUrl)) {
+          scriptUrl = toProxy(scriptUrl);
+        } else if (scriptUrl instanceof URL) {
+          scriptUrl = toProxy(scriptUrl.href);
+        }
+        return new OrigWorker(scriptUrl, opts);
+      };
+      window.Worker.prototype = OrigWorker.prototype;
     }
   } catch(e) {}
 
@@ -689,6 +760,14 @@ async function handleProxyRequest(req, res, targetUrl) {
 
     if (contentType.includes('text/html') || contentType.includes('application/xhtml+xml')) {
       const html = await upstream.text();
+      const isHttps =
+        Boolean(req.secure) || String(req.headers['x-forwarded-proto'] || '').includes('https');
+      res.setHeader(
+        'Set-Cookie',
+        `__recess_proxy_base=${encodeURIComponent(finalUrl)}; Path=/; ${
+          isHttps ? 'SameSite=None; Secure' : 'SameSite=Lax'
+        }`
+      );
       return res.send(rewriteHtml(html, finalUrl));
     }
 
@@ -717,31 +796,84 @@ async function handleProxyRequest(req, res, targetUrl) {
   }
 }
 
-function resolveRefererSubresource(req) {
-  const referer = req.headers.referer;
-  if (!referer || typeof referer !== 'string') return null;
+function isLocalServerAppPath(pathname) {
+  if (!pathname || pathname === '/' || pathname === '/index.html') return true;
+  return (
+    pathname.startsWith('/api/') ||
+    pathname.startsWith('/games/') ||
+    pathname.startsWith('/src/') ||
+    pathname.startsWith('/assets/') ||
+    pathname.startsWith('/data/') ||
+    pathname.startsWith('/node_modules/') ||
+    pathname.startsWith('/@') ||
+    pathname.startsWith('/workbox-') ||
+    pathname.startsWith('/pwa-') ||
+    pathname.startsWith('/apple-touch-icon') ||
+    pathname === '/manifest.webmanifest' ||
+    pathname === '/sw.js' ||
+    pathname === '/dev-sw.js' ||
+    pathname === '/registerSW.js' ||
+    pathname === '/icon.svg' ||
+    pathname === '/favicon.ico'
+  );
+}
 
-  try {
-    const refUrl = new URL(referer);
-    if (refUrl.pathname !== '/api/proxy') return null;
-    const baseTarget = refUrl.searchParams.get('url');
-    if (!baseTarget) return null;
-
-    if (
-      req.path === '/api/health' ||
-      req.path === '/api/proxy' ||
-      req.path === '/api/proxy/inspect'
-    ) {
-      return null;
+function readCookieValue(cookieHeader, key) {
+  if (!cookieHeader || typeof cookieHeader !== 'string') return null;
+  const parts = cookieHeader.split(';');
+  for (const part of parts) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    if (k === key) {
+      try {
+        return decodeURIComponent(part.slice(idx + 1).trim());
+      } catch {
+        return null;
+      }
     }
+  }
+  return null;
+}
 
-    const resolved = new URL(req.originalUrl, baseTarget);
-    if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') return null;
-    if (isPrivateHostname(resolved.hostname)) return null;
-    return resolved.href;
-  } catch {
+function resolveRefererSubresource(req) {
+  if (isLocalServerAppPath(req.path)) {
     return null;
   }
+
+  const referer = req.headers.referer;
+  if (referer && typeof referer === 'string') {
+    try {
+      const refUrl = new URL(referer);
+      if (refUrl.pathname === '/api/proxy') {
+        const baseTarget = refUrl.searchParams.get('url');
+        if (baseTarget) {
+          const resolved = new URL(req.originalUrl, baseTarget);
+          if (
+            (resolved.protocol === 'http:' || resolved.protocol === 'https:') &&
+            !isPrivateHostname(resolved.hostname)
+          ) {
+            return resolved.href;
+          }
+        }
+      } else if (refUrl.pathname !== '/' && !refUrl.pathname.startsWith('/games/')) {
+        const cookieBase = readCookieValue(req.headers.cookie, '__recess_proxy_base');
+        if (cookieBase) {
+          const resolved = new URL(req.originalUrl, cookieBase);
+          if (
+            (resolved.protocol === 'http:' || resolved.protocol === 'https:') &&
+            !isPrivateHostname(resolved.hostname)
+          ) {
+            return resolved.href;
+          }
+        }
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
 }
 
 async function createAppServer() {
@@ -882,8 +1014,62 @@ async function createAppServer() {
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: false,
+        watch: null,
+      },
       appType: 'spa',
+    });
+    app.get('/@vite/client', async (req, res, next) => {
+      try {
+        const transformed = await vite.transformRequest('/@vite/client');
+        if (!transformed?.code) return next();
+        const patched = transformed.code.replace(
+          /\btransport\.connect\(createHMRHandler\(handleMessage\)\);?/,
+          'void 0;'
+        );
+        res.setHeader('Content-Type', 'application/javascript');
+        res.setHeader('Cache-Control', 'no-cache');
+        return res.send(patched);
+      } catch {
+        return next();
+      }
+    });
+    app.get('/manifest.webmanifest', (_req, res) => {
+      res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+      res.json({
+        id: '/',
+        name: 'Recess Arcade',
+        short_name: 'RecessArcade',
+        description: 'Fast, distraction-free browser games storefront, proxy, and desktop app.',
+        theme_color: '#020617',
+        background_color: '#020617',
+        display: 'standalone',
+        start_url: '/?app=desktop',
+        scope: '/',
+        icons: [
+          {
+            src: '/pwa-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/pwa-maskable-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      });
     });
     app.use(vite.middlewares);
   } else {

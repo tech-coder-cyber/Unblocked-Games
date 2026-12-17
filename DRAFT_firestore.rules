@@ -23,16 +23,36 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isEmailVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
-    }
-
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isVerifiedOwner(userId) {
-      return isEmailVerified() && request.auth.uid == userId;
+    function isSiteOwner() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/siteConfig/public)
+        && get(/databases/$(database)/documents/siteConfig/public).data.ownerUid == request.auth.uid;
+    }
+
+    function isClaimingOrSiteOwner() {
+      return isSiteOwner()
+        || (
+          existsAfter(/databases/$(database)/documents/siteConfig/public)
+          && getAfter(/databases/$(database)/documents/siteConfig/public).data.ownerUid == request.auth.uid
+        );
+    }
+
+    function isValidUsername(username) {
+      return username is string
+        && (
+          (username == 'Recess Arcade' && isClaimingOrSiteOwner())
+          || (username.size() >= 3 && username.size() <= 20 && username.matches('^[a-zA-Z0-9_]+$'))
+        );
+    }
+
+    function isOwnerRoleAllowed(data) {
+      return !('role' in data)
+        || data.role == 'player'
+        || (data.role == 'owner' && data.username == 'Recess Arcade' && isClaimingOrSiteOwner());
     }
 
     function isValidUserAccount(data, userId) {
@@ -53,6 +73,8 @@ service cloud.firestore {
         'username',
         'avatarId',
         'email',
+        'authType',
+        'role',
         'theme',
         'accent',
         'favorites',
@@ -64,13 +86,13 @@ service cloud.firestore {
       && data.uid is string
       && data.uid == request.auth.uid
       && data.uid == userId
-      && data.username is string
-      && data.username.size() >= 3
-      && data.username.size() <= 24
-      && data.username.matches('^[a-zA-Z0-9_\\- ]+$')
+      && isValidUsername(data.username)
+      && isOwnerRoleAllowed(data)
       && data.avatarId is string
       && data.avatarId in ['arcade', 'cyber', 'emerald', 'violet', 'amber', 'crimson']
       && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+      && (!('authType' in data) || (data.authType is string && data.authType in ['password', 'google']))
+      && (!('role' in data) || (data.role is string && data.role in ['player', 'owner']))
       && data.theme is string
       && data.theme in ['dark', 'light']
       && data.accent is string
@@ -84,6 +106,191 @@ service cloud.firestore {
       && data.termsVersion is string
       && data.termsVersion.size() >= 1
       && data.termsVersion.size() <= 32
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidUsernameHandle(data, handleKey) {
+      return data.keys().hasAll(['handleKey', 'username', 'uid', 'createdAt'])
+        && data.keys().hasOnly(['handleKey', 'username', 'uid', 'createdAt'])
+        && data.handleKey is string
+        && data.handleKey == handleKey
+        && data.handleKey.size() >= 3
+        && data.handleKey.size() <= 20
+        && data.handleKey.matches('^[a-z0-9_]+$')
+        && isValidUsername(data.username)
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+        'ownerUid',
+        'maintenanceEnabled',
+        'maintenanceTitle',
+        'maintenanceMessage',
+        'announcementActive',
+        'announcementText',
+        'announcementTone',
+        'pinnedGameIds',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerUid',
+        'maintenanceEnabled',
+        'maintenanceTitle',
+        'maintenanceMessage',
+        'announcementActive',
+        'announcementText',
+        'announcementTone',
+        'pinnedGameIds',
+        'updatedAt'
+      ])
+      && data.ownerUid is string
+      && data.ownerUid.size() >= 1
+      && data.ownerUid.size() <= 128
+      && data.maintenanceEnabled is bool
+      && data.maintenanceTitle is string
+      && data.maintenanceTitle.size() <= 120
+      && data.maintenanceMessage is string
+      && data.maintenanceMessage.size() <= 600
+      && data.announcementActive is bool
+      && data.announcementText is string
+      && data.announcementText.size() <= 320
+      && data.announcementTone is string
+      && data.announcementTone in ['info', 'success', 'warning', 'alert']
+      && data.pinnedGameIds is list
+      && data.pinnedGameIds.size() <= 5
+      && (data.pinnedGameIds.size() == 0 || (data.pinnedGameIds[0] is string && data.pinnedGameIds[0].size() <= 64))
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomGame(data, gameId) {
+      return data.keys().hasAll([
+        'id',
+        'title',
+        'category',
+        'players',
+        'difficulty',
+        'description',
+        'gameUrl',
+        'createdByUid',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'title',
+        'category',
+        'players',
+        'difficulty',
+        'description',
+        'thumbnail',
+        'gameUrl',
+        'tip',
+        'note',
+        'imageFit',
+        'featured',
+        'createdByUid',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.id is string
+      && data.id == gameId
+      && data.id.size() >= 2
+      && data.id.size() <= 64
+      && data.id.matches('^[a-z0-9_\\-]+$')
+      && data.title is string
+      && data.title.size() >= 1
+      && data.title.size() <= 80
+      && data.category is string
+      && data.category.size() >= 1
+      && data.category.size() <= 40
+      && data.players is string
+      && data.players.size() >= 1
+      && data.players.size() <= 32
+      && data.difficulty is string
+      && data.difficulty.size() >= 1
+      && data.difficulty.size() <= 32
+      && data.description is string
+      && data.description.size() >= 1
+      && data.description.size() <= 600
+      && (!('thumbnail' in data) || (data.thumbnail is string && data.thumbnail.size() <= 500))
+      && data.gameUrl is string
+      && data.gameUrl.size() >= 1
+      && data.gameUrl.size() <= 1000
+      && (!('tip' in data) || (data.tip is string && data.tip.size() <= 300))
+      && (!('note' in data) || (data.note is string && data.note.size() <= 300))
+      && (!('imageFit' in data) || (data.imageFit is string && data.imageFit in ['cover', 'contain', 'portrait']))
+      && (!('featured' in data) || data.featured is bool)
+      && data.createdByUid is string
+      && data.createdByUid == request.auth.uid
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidRemovedGame(data, gameId) {
+      return data.keys().hasAll(['gameId', 'title', 'wasCustom', 'removedByUid', 'removedAt'])
+        && data.keys().hasOnly(['gameId', 'title', 'category', 'wasCustom', 'removedByUid', 'removedAt'])
+        && data.gameId is string
+        && data.gameId == gameId
+        && data.gameId.size() >= 1
+        && data.gameId.size() <= 64
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 80
+        && (!('category' in data) || (data.category is string && data.category.size() <= 40))
+        && data.wasCustom is bool
+        && data.removedByUid is string
+        && data.removedByUid == request.auth.uid
+        && data.removedAt is timestamp;
+    }
+
+    function isValidNewsPost(data, postId) {
+      return data.keys().hasAll([
+        'id',
+        'date',
+        'area',
+        'title',
+        'summary',
+        'items',
+        'authorUid',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'date',
+        'area',
+        'title',
+        'summary',
+        'items',
+        'authorUid',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.id is string
+      && data.id == postId
+      && data.id.size() >= 1
+      && data.id.size() <= 64
+      && data.date is string
+      && data.date.size() >= 1
+      && data.date.size() <= 40
+      && data.area is string
+      && data.area.size() >= 1
+      && data.area.size() <= 48
+      && data.title is string
+      && data.title.size() >= 1
+      && data.title.size() <= 120
+      && data.summary is string
+      && data.summary.size() >= 1
+      && data.summary.size() <= 400
+      && data.items is list
+      && data.items.size() <= 8
+      && (data.items.size() == 0 || (data.items[0] is string && data.items[0].size() <= 200))
+      && data.authorUid is string
+      && data.authorUid == request.auth.uid
       && data.createdAt is timestamp
       && data.updatedAt is timestamp;
     }
@@ -172,9 +379,7 @@ service cloud.firestore {
       && data.gameId.size() <= 64
       && data.authorUid is string
       && data.authorUid == request.auth.uid
-      && data.authorName is string
-      && data.authorName.size() >= 3
-      && data.authorName.size() <= 24
+      && isValidUsername(data.authorName)
       && data.authorAvatar is string
       && data.authorAvatar in ['arcade', 'cyber', 'emerald', 'violet', 'amber', 'crimson']
       && data.text is string
@@ -195,13 +400,13 @@ service cloud.firestore {
       allow get: if isOwner(userId) && isValidId(userId);
       allow list: if false;
 
-      allow create: if isVerifiedOwner(userId)
+      allow create: if isOwner(userId)
         && isValidId(userId)
         && isValidUserAccount(incoming(), userId)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
-      allow update: if isVerifiedOwner(userId)
+      allow update: if isOwner(userId)
         && isValidId(userId)
         && isValidUserAccount(incoming(), userId)
         && incoming().uid == existing().uid
@@ -211,6 +416,8 @@ service cloud.firestore {
           'username',
           'avatarId',
           'email',
+          'authType',
+          'role',
           'theme',
           'accent',
           'favorites',
@@ -222,12 +429,105 @@ service cloud.firestore {
       allow delete: if isOwner(userId) && isValidId(userId);
     }
 
+    // Unique username handle lock & owner-only directory listing
+    match /usernames/{handleKey} {
+      allow get: if isValidId(handleKey);
+      allow list: if isSiteOwner() && resource.data.handleKey is string;
+
+      allow create: if isSignedIn()
+        && isValidId(handleKey)
+        && isValidUsernameHandle(incoming(), handleKey)
+        && incoming().createdAt == request.time
+        && (
+          incoming().handleKey != 'recess_arcade'
+          || isClaimingOrSiteOwner()
+        );
+
+      allow update: if false;
+      allow delete: if isSignedIn() && existing().uid == request.auth.uid;
+    }
+
+    // Public global site configuration (Maintenance, Announcements, Spotlight Pins)
+    match /siteConfig/public {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidSiteConfig(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSiteOwner()
+        && isValidSiteConfig(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // Persistent owner-added catalog games
+    match /customGames/{gameId} {
+      allow get: if isValidId(gameId);
+      allow list: if resource.data.id is string;
+
+      allow create: if isSiteOwner()
+        && isValidId(gameId)
+        && isValidCustomGame(incoming(), gameId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSiteOwner()
+        && isValidId(gameId)
+        && isValidCustomGame(incoming(), gameId)
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isSiteOwner() && isValidId(gameId);
+    }
+
+    // Soft-removed catalog games (supports confirmation + undo restore)
+    match /removedGames/{gameId} {
+      allow get: if isValidId(gameId);
+      allow list: if resource.data.gameId is string;
+
+      allow create, update: if isSiteOwner()
+        && isValidId(gameId)
+        && isValidRemovedGame(incoming(), gameId)
+        && incoming().removedAt == request.time;
+
+      allow delete: if isSiteOwner() && isValidId(gameId);
+    }
+
+    // Owner-published News & Updates posts
+    match /newsPosts/{postId} {
+      allow get: if isValidId(postId);
+      allow list: if resource.data.id is string;
+
+      allow create: if isSiteOwner()
+        && isValidId(postId)
+        && isValidNewsPost(incoming(), postId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSiteOwner()
+        && isValidId(postId)
+        && isValidNewsPost(incoming(), postId)
+        && incoming().id == existing().id
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isSiteOwner() && isValidId(postId);
+    }
+
     // Public global game likes, dislikes, and comment counters
     match /games/{gameId} {
       allow get: if isValidId(gameId);
       allow list: if resource.data.gameId is string;
 
-      allow create: if isEmailVerified()
+      allow create: if isSignedIn()
         && isValidId(gameId)
         && isValidGameStats(incoming(), gameId)
         && incoming().updatedAt == request.time
@@ -241,7 +541,7 @@ service cloud.firestore {
             && incoming().dislikesCount == 0)
         );
 
-      allow update: if isEmailVerified()
+      allow update: if isSignedIn()
         && isValidId(gameId)
         && isValidGameStats(incoming(), gameId)
         && incoming().gameId == existing().gameId
@@ -266,19 +566,19 @@ service cloud.firestore {
 
       allow delete: if false;
 
-      // Per-user vote (1 like or dislike per verified user per game)
+      // Per-user vote (1 like or dislike per user per game)
       match /votes/{userId} {
         allow get: if isOwner(userId) && isValidId(gameId) && isValidId(userId);
         allow list: if false;
 
-        allow create: if isVerifiedOwner(userId)
+        allow create: if isOwner(userId)
           && isValidId(gameId)
           && isValidId(userId)
           && isValidGameVote(incoming(), gameId, userId)
           && incoming().updatedAt == request.time
           && existsAfter(/databases/$(database)/documents/games/$(gameId));
 
-        allow update: if isVerifiedOwner(userId)
+        allow update: if isOwner(userId)
           && isValidId(gameId)
           && isValidId(userId)
           && isValidGameVote(incoming(), gameId, userId)
@@ -288,18 +588,18 @@ service cloud.firestore {
           && incoming().diff(existing()).affectedKeys().hasOnly(['vote', 'updatedAt'])
           && existsAfter(/databases/$(database)/documents/games/$(gameId));
 
-        allow delete: if isVerifiedOwner(userId)
+        allow delete: if isOwner(userId)
           && isValidId(gameId)
           && isValidId(userId)
           && existsAfter(/databases/$(database)/documents/games/$(gameId));
       }
 
-      // Public shared comments visible to everyone
+      // Public shared comments visible to everyone (delete allowed for author or site owner)
       match /comments/{commentId} {
         allow get: if isValidId(gameId) && isValidId(commentId);
         allow list: if isValidId(gameId) && resource.data.gameId == gameId;
 
-        allow create: if isEmailVerified()
+        allow create: if isSignedIn()
           && isValidId(gameId)
           && isValidId(commentId)
           && isValidGameComment(incoming(), gameId, commentId)
@@ -308,7 +608,7 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && existsAfter(/databases/$(database)/documents/games/$(gameId));
 
-        allow update: if isVerifiedOwner(existing().authorUid)
+        allow update: if isOwner(existing().authorUid)
           && isValidId(gameId)
           && isValidId(commentId)
           && isValidGameComment(incoming(), gameId, commentId)
@@ -324,7 +624,7 @@ service cloud.firestore {
             'updatedAt'
           ]);
 
-        allow delete: if isOwner(existing().authorUid)
+        allow delete: if (isOwner(existing().authorUid) || isSiteOwner())
           && isValidId(gameId)
           && isValidId(commentId)
           && existsAfter(/databases/$(database)/documents/games/$(gameId));

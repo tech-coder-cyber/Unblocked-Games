@@ -103,28 +103,30 @@ export default function HeroSpotlight({
       onMouseLeave={() => setIsPaused(false)}
       className="relative overflow-hidden border-b border-slate-200 dark:border-slate-800/80"
     >
-      {/* Atmospheric blurred cover backdrop */}
-      <AnimatePresence mode="wait" initial={false}>
-        {!imgError && activeGame.thumbnail && (
-          <motion.div
-            key={`bg-${activeGame.id}`}
-            initial={{ opacity: 0, scale: 1.04 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-0 pointer-events-none"
-            aria-hidden="true"
-          >
-            <img
-              src={activeGame.thumbnail}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="cinema-blur-backdrop w-full h-full object-cover opacity-15 dark:opacity-28 scale-115"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-slate-50/82 via-slate-50/90 to-slate-50 dark:from-slate-950/60 dark:via-slate-950/80 dark:to-slate-950" />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Atmospheric blurred cover backdrop (skipped in Low 60 FPS mode) */}
+      {visualQuality !== 'low' && (
+        <AnimatePresence mode="wait" initial={false}>
+          {!imgError && activeGame.thumbnail && (
+            <motion.div
+              key={`bg-${activeGame.id}`}
+              initial={{ opacity: 0, scale: 1.04 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-0 pointer-events-none"
+              aria-hidden="true"
+            >
+              <img
+                src={activeGame.thumbnail}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="cinema-blur-backdrop w-full h-full object-cover opacity-15 dark:opacity-28 scale-115"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-slate-50/82 via-slate-50/90 to-slate-50 dark:from-slate-950/60 dark:via-slate-950/80 dark:to-slate-950" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
 
       {/* Overhead volumetric spotlight cone */}
       {interactiveSpotlight && (
@@ -134,10 +136,10 @@ export default function HeroSpotlight({
         />
       )}
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-7 sm:pt-12 sm:pb-9">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div className="relative max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 pb-5 sm:pt-12 sm:pb-9">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center">
           {/* Left spotlight editorial column */}
-          <div className="lg:col-span-5 flex flex-col justify-center">
+          <div className="order-2 lg:order-1 lg:col-span-5 flex flex-col justify-center">
             <AnimatePresence mode="wait" initial={false} custom={direction}>
               <motion.div
                 key={`info-${activeGame.id}`}
@@ -148,17 +150,17 @@ export default function HeroSpotlight({
                 exit="exit"
                 transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               >
-                <p className="text-xs font-semibold accent-fg tracking-wide mb-2">
+                <p className="text-xs font-semibold accent-fg tracking-wide mb-1.5 sm:mb-2">
                   Featured Spotlight · {activeGame.category}
                 </p>
-                <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.08] text-balance">
+                <h1 className="font-display text-2xl sm:text-4xl lg:text-[2.85rem] font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.08] text-balance">
                   {activeGame.title}
                 </h1>
-                <p className="mt-4 text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-lg">
+                <p className="mt-2.5 sm:mt-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-lg line-clamp-3 sm:line-clamp-none">
                   {activeGame.description}
                 </p>
 
-                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
                   <span>{activeGame.players}</span>
                   <span aria-hidden="true">·</span>
                   <span>{activeGame.difficulty}</span>
@@ -166,13 +168,13 @@ export default function HeroSpotlight({
               </motion.div>
             </AnimatePresence>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-4 sm:mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
               <motion.button
                 type="button"
                 whileHover={reducedMotion ? undefined : { y: -1 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onPlayGame(activeGame)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold shadow-lg shadow-emerald-500/20 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold shadow-lg shadow-emerald-500/20 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
               >
                 <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                 <span>Play Here</span>
@@ -181,18 +183,18 @@ export default function HeroSpotlight({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={onBrowseAll}
-                className="inline-flex items-center px-5 py-2.5 min-h-[44px] rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center px-3.5 sm:px-5 py-2.5 min-h-[44px] rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Browse All Games
+                Browse All
               </motion.button>
               {downloadsCount > 0 && onOpenDownloads && (
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={onOpenDownloads}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <HardDriveDownload className="w-4 h-4 accent-fg" aria-hidden="true" />
+                  <HardDriveDownload className="w-4 h-4 accent-fg shrink-0" aria-hidden="true" />
                   <span>Downloads ({downloadsCount})</span>
                 </motion.button>
               )}
@@ -200,7 +202,7 @@ export default function HeroSpotlight({
           </div>
 
           {/* Right 16:9 unobstructed 3D cinema showcase frame */}
-          <div className="lg:col-span-7 card-3d-wrap">
+          <div className="order-1 lg:order-2 lg:col-span-7 card-3d-wrap">
             <AnimatePresence mode="wait" initial={false} custom={direction}>
               <motion.div
                 ref={cardRef}

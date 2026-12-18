@@ -79,6 +79,14 @@ service cloud.firestore {
         'accent',
         'favorites',
         'recentGameIds',
+        'visualQuality',
+        'soundEffects',
+        'soundVolume',
+        'playlists',
+        'streakDays',
+        'lastPlayDate',
+        'xp',
+        'gamesPlayedCount',
         'termsVersion',
         'createdAt',
         'updatedAt'
@@ -103,6 +111,14 @@ service cloud.firestore {
       && data.recentGameIds is list
       && data.recentGameIds.size() <= 12
       && (data.recentGameIds.size() == 0 || (data.recentGameIds[0] is string && data.recentGameIds[0].size() <= 64))
+      && (!('visualQuality' in data) || (data.visualQuality is string && data.visualQuality in ['low', 'balanced', 'high', 'ultra']))
+      && (!('soundEffects' in data) || data.soundEffects is bool)
+      && (!('soundVolume' in data) || ((data.soundVolume is int || data.soundVolume is float) && data.soundVolume >= 0 && data.soundVolume <= 1))
+      && (!('playlists' in data) || (data.playlists is list && data.playlists.size() <= 20 && (data.playlists.size() == 0 || (data.playlists[0] is map && data.playlists[0].name is string && data.playlists[0].name.size() <= 40))))
+      && (!('streakDays' in data) || (data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000))
+      && (!('lastPlayDate' in data) || (data.lastPlayDate is string && data.lastPlayDate.size() <= 16))
+      && (!('xp' in data) || (data.xp is int && data.xp >= 0 && data.xp <= 10000000))
+      && (!('gamesPlayedCount' in data) || (data.gamesPlayedCount is int && data.gamesPlayedCount >= 0 && data.gamesPlayedCount <= 1000000))
       && data.termsVersion is string
       && data.termsVersion.size() >= 1
       && data.termsVersion.size() <= 32
@@ -308,6 +324,7 @@ service cloud.firestore {
         'likesCount',
         'dislikesCount',
         'commentsCount',
+        'playsCount',
         'updatedAt'
       ])
       && data.gameId is string
@@ -320,6 +337,7 @@ service cloud.firestore {
       && data.dislikesCount >= 0
       && data.commentsCount is int
       && data.commentsCount >= 0
+      && (!('playsCount' in data) || (data.playsCount is int && data.playsCount >= 0))
       && data.updatedAt is timestamp;
     }
 
@@ -389,6 +407,109 @@ service cloud.firestore {
       && data.updatedAt is timestamp;
     }
 
+    function isValidGameReport(data, reportId) {
+      return data.keys().hasAll([
+        'id',
+        'gameId',
+        'gameTitle',
+        'reason',
+        'reporterUid',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'gameId',
+        'gameTitle',
+        'reason',
+        'note',
+        'reporterUid',
+        'reporterName',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.id is string
+      && data.id == reportId
+      && data.id.size() >= 1
+      && data.id.size() <= 128
+      && data.gameId is string
+      && data.gameId.size() >= 1
+      && data.gameId.size() <= 64
+      && data.gameTitle is string
+      && data.gameTitle.size() >= 1
+      && data.gameTitle.size() <= 80
+      && data.reason is string
+      && data.reason in ['wont-load', 'black-screen', 'broken-controls', 'mirror-down', 'other']
+      && (!('note' in data) || (data.note is string && data.note.size() <= 400))
+      && data.reporterUid is string
+      && data.reporterUid.size() >= 1
+      && data.reporterUid.size() <= 128
+      && (!('reporterName' in data) || (data.reporterName is string && data.reporterName.size() <= 24))
+      && data.status is string
+      && data.status in ['open', 'resolved']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGameRequest(data, requestId) {
+      return data.keys().hasAll([
+        'id',
+        'title',
+        'requesterUid',
+        'requesterName',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'title',
+        'category',
+        'gameUrl',
+        'thumbnail',
+        'notes',
+        'requesterUid',
+        'requesterName',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.id is string
+      && data.id == requestId
+      && data.id.size() >= 1
+      && data.id.size() <= 128
+      && data.title is string
+      && data.title.size() >= 1
+      && data.title.size() <= 80
+      && (!('category' in data) || (data.category is string && data.category.size() <= 40))
+      && (!('gameUrl' in data) || (data.gameUrl is string && data.gameUrl.size() <= 1000))
+      && (!('thumbnail' in data) || (data.thumbnail is string && data.thumbnail.size() <= 500))
+      && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+      && data.requesterUid is string
+      && data.requesterUid.size() >= 1
+      && data.requesterUid.size() <= 128
+      && data.requesterName is string
+      && data.requesterName.size() >= 1
+      && data.requesterName.size() <= 24
+      && data.status is string
+      && data.status in ['pending', 'approved', 'dismissed']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPresence(data, sessionId) {
+      return data.keys().hasAll(['sessionId', 'lastSeen'])
+        && data.keys().hasOnly(['sessionId', 'activeGameId', 'lastSeen'])
+        && data.sessionId is string
+        && data.sessionId == sessionId
+        && data.sessionId.size() >= 1
+        && data.sessionId.size() <= 128
+        && (!('activeGameId' in data) || (data.activeGameId is string && data.activeGameId.size() <= 64))
+        && data.lastSeen is timestamp;
+    }
+
     // Read-only startup connectivity check document
     match /test/connection {
       allow get: if true;
@@ -422,6 +543,14 @@ service cloud.firestore {
           'accent',
           'favorites',
           'recentGameIds',
+          'visualQuality',
+          'soundEffects',
+          'soundVolume',
+          'playlists',
+          'streakDays',
+          'lastPlayDate',
+          'xp',
+          'gamesPlayedCount',
           'termsVersion',
           'updatedAt'
         ]);
@@ -539,6 +668,12 @@ service cloud.firestore {
           (incoming().commentsCount == 1
             && incoming().likesCount == 0
             && incoming().dislikesCount == 0)
+          ||
+          ('playsCount' in incoming()
+            && incoming().playsCount == 1
+            && incoming().likesCount == 0
+            && incoming().dislikesCount == 0
+            && incoming().commentsCount == 0)
         );
 
       allow update: if isSignedIn()
@@ -550,6 +685,7 @@ service cloud.firestore {
           'likesCount',
           'dislikesCount',
           'commentsCount',
+          'playsCount',
           'updatedAt'
         ])
         && (incoming().likesCount - existing().likesCount) >= -1
@@ -558,6 +694,11 @@ service cloud.firestore {
         && (incoming().dislikesCount - existing().dislikesCount) <= 1
         && (incoming().commentsCount - existing().commentsCount) >= -1
         && (incoming().commentsCount - existing().commentsCount) <= 1
+        && (
+          !('playsCount' in incoming())
+          || (!('playsCount' in existing()) && incoming().playsCount == 1)
+          || ('playsCount' in existing() && (incoming().playsCount - existing().playsCount) >= 0 && (incoming().playsCount - existing().playsCount) <= 1)
+        )
         && (
           (incoming().likesCount == existing().likesCount && incoming().dislikesCount == existing().dislikesCount)
           || exists(/databases/$(database)/documents/games/$(gameId)/votes/$(request.auth.uid))
@@ -629,6 +770,69 @@ service cloud.firestore {
           && isValidId(commentId)
           && existsAfter(/databases/$(database)/documents/games/$(gameId));
       }
+    }
+
+    // Broken game & mirror issue reports (player create, owner triage)
+    match /gameReports/{reportId} {
+      allow get: if isSiteOwner() && isValidId(reportId);
+      allow list: if isSiteOwner() && resource.data.id is string;
+
+      allow create: if isSignedIn()
+        && isValidId(reportId)
+        && isValidGameReport(incoming(), reportId)
+        && incoming().status == 'open'
+        && incoming().reporterUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSiteOwner()
+        && isValidId(reportId)
+        && isValidGameReport(incoming(), reportId)
+        && incoming().id == existing().id
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isSiteOwner() && isValidId(reportId);
+    }
+
+    // Player game requests queue (player submit, owner approve/dismiss)
+    match /gameRequests/{requestId} {
+      allow get: if isSiteOwner() && isValidId(requestId);
+      allow list: if isSiteOwner() && resource.data.id is string;
+
+      allow create: if isSignedIn()
+        && isValidId(requestId)
+        && isValidGameRequest(incoming(), requestId)
+        && incoming().status == 'pending'
+        && incoming().requesterUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSiteOwner()
+        && isValidId(requestId)
+        && isValidGameRequest(incoming(), requestId)
+        && incoming().id == existing().id
+        && incoming().requesterUid == existing().requesterUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isSiteOwner() && isValidId(requestId);
+    }
+
+    // Lightweight live presence heartbeat for online players counter
+    match /presence/{sessionId} {
+      allow get: if isValidId(sessionId);
+      allow list: if resource.data.sessionId is string;
+
+      allow create, update: if isOwner(sessionId)
+        && isValidId(sessionId)
+        && isValidPresence(incoming(), sessionId)
+        && incoming().lastSeen == request.time;
+
+      allow delete: if isOwner(sessionId) && isValidId(sessionId);
     }
   }
 }

@@ -31,6 +31,7 @@ import AdminPanelModal from './components/AdminPanelModal.jsx';
 import MobileNavBar from './components/MobileNavBar.jsx';
 import Footer from './components/Footer.jsx';
 import {
+  DEFAULT_PROGRESS,
   applyTabCloak,
   applyTheme,
   applyUserPrefs,
@@ -38,12 +39,19 @@ import {
   getFavorites,
   getInitialCloak,
   getInitialTheme,
+  getPlayerProgress,
+  getPlaylists,
   getRecentGames,
   getUserPrefs,
   normalizePanicUrl,
+  normalizePlayerProgress,
+  recordPlayProgress,
   recordRecentGame,
   resetSettingsToDefault,
+  sanitizePlaylists,
   saveFavorites,
+  savePlayerProgress,
+  savePlaylists,
   saveUserPrefs,
   importAllSiteData,
 } from './utils/storage.js';
@@ -66,7 +74,9 @@ import {
   createUserAccount,
   deleteUserAccount,
   fetchAllGameStats,
+  fetchOnlinePlayersCount,
   fetchUserAccount,
+  incrementGamePlayCount,
   registerWithUsername,
   requestPasswordReset,
   signInWithGoogle,
@@ -78,6 +88,7 @@ import {
   subscribeToRemovedGames,
   subscribeToSiteConfig,
   updateUserAccount,
+  upsertPresenceHeartbeat,
 } from './utils/firebase.js';
 import {
   getSavedMusicLinks,
@@ -120,9 +131,14 @@ export default function App() {
   const [prefs, setPrefs] = useState(() => getUserPrefs());
   const [favorites, setFavorites] = useState(() => getFavorites());
   const [recentList, setRecentList] = useState(() => getRecentGames());
+  const [playlists, setPlaylists] = useState(() => getPlaylists());
+  const [activePlaylistId, setActivePlaylistId] = useState(null);
+  const [sortBy, setSortBy] = useState('az'); // 'az' | 'likes' | 'plays' | 'newest'
+  const [playerProgress, setPlayerProgress] = useState(() => getPlayerProgress());
+  const [onlineCount, setOnlineCount] = useState(0);
 
   const [currentScreen, setCurrentScreen] = useState(() => prefs.startScreen); // 'home' | 'catalog' | 'downloads' | 'proxy' | 'misc-tools'
-  const [miscTab, setMiscTab] = useState('music'); // 'music' | 'news' | 'tools'
+  const [miscTab, setMiscTab] = useState('music'); // 'music' | 'ai' | 'request' | 'news' | 'tools'
   const [activeGameId, setActiveGameId] = useState(null);
   const [selectedDownloadId, setSelectedDownloadId] = useState(null);
   const [activeView, setActiveView] = useState('catalog'); // 'catalog' | 'favorites' | 'recent'
@@ -150,6 +166,8 @@ export default function App() {
   const [userProfile, setUserProfile] = useState(null);
   const [accountBusy, setAccountBusy] = useState(false);
   const [accountError, setAccountError] = useState('');
+  const [cloudSyncState, setCloudSyncState] = useState('idle'); // 'idle' | 'saving' | 'error'
+  const skipNextCloudSyncRef = useRef(false);
   const [gameStatsMap, setGameStatsMap] = useState({});
 
   // Persistent Music Player state
@@ -293,6 +311,7 @@ export default function App() {
       }
       try {
         const profile = await fetchUserAccount(user.uid);
+        skipNextCloudSyncRef.current = true;
         setUserProfile(profile);
         if (profile) {
           if (Array.isArray(profile.favorites) && profile.favorites.length > 0) {
@@ -302,12 +321,65 @@ export default function App() {
               return merged;
             });
           }
+          if (Array.isArray(profile.playlists) && profile.playlists.length > 0) {
+            setPlaylists((prev) => {
+              const cloudLists = sanitizePlaylists(profile.playlists);
+              const mergedMap = new Map();
+              for (const pl of [...prev, ...cloudLists]) {
+                const existing = mergedMap.get(pl.id);
+                if (existing) {
+                  mergedMap.set(pl.id, {
+                    ...existing,
+                    name: pl.name || existing.name,
+                    gameIds: Array.from(new Set([...existing.gameIds, ...pl.gameIds])).slice(0, 100),
+                  });
+                } else {
+                  mergedMap.set(pl.id, pl);
+                }
+              }
+              return savePlaylists(Array.from(mergedMap.values()).slice(0, 20));
+            });
+          }
           if (profile.theme === 'light' || profile.theme === 'dark') {
             setTheme(profile.theme);
           }
-          if (profile.accent) {
-            setPrefs((prev) => saveUserPrefs({ ...prev, accent: profile.accent }));
-          }
+          setPrefs((prev) => {
+            const patch = {};
+            if (profile.accent) patch.accent = profile.accent;
+            if (
+              profile.visualQuality === 'low' ||
+              profile.visualQuality === 'balanced' ||
+              profile.visualQuality === 'high'
+            ) {
+              patch.visualQuality = profile.visualQuality;
+            }
+            if (typeof profile.soundEffects === 'boolean') {
+              patch.soundEffects = profile.soundEffects;
+            }
+            if (typeof profile.soundVolume === 'number' && Number.isFinite(profile.soundVolume)) {
+              patch.soundVolume = Math.min(1, Math.max(0, profile.soundVolume));
+            }
+            return Object.keys(patch).length ? saveUserPrefs({ ...prev, ...patch }) : prev;
+          });
+          const localProg = getPlayerProgress();
+          const cloudProg = normalizePlayerProgress({
+            streakDays: profile.streakDays,
+            lastPlayDate: profile.lastPlayDate,
+            xp: profile.xp,
+            gamesPlayedCount: profile.gamesPlayedCount,
+          });
+          const useCloudStreak =
+            (cloudProg.lastPlayDate && cloudProg.lastPlayDate > localProg.lastPlayDate) ||
+            (cloudProg.lastPlayDate === localProg.lastPlayDate &&
+              cloudProg.streakDays > localProg.streakDays);
+          setPlayerProgress(
+            savePlayerProgress({
+              streakDays: useCloudStreak ? cloudProg.streakDays : localProg.streakDays,
+              lastPlayDate: useCloudStreak ? cloudProg.lastPlayDate : localProg.lastPlayDate,
+              xp: Math.max(localProg.xp, cloudProg.xp),
+              gamesPlayedCount: Math.max(localProg.gamesPlayedCount, cloudProg.gamesPlayedCount),
+            })
+          );
         }
       } catch (err) {
         setAccountError(err?.message || 'Unable to load account profile.');
@@ -317,6 +389,101 @@ export default function App() {
     });
     return () => unsubscribe();
   }, []);
+
+  const hasUserProfile = Boolean(userProfile);
+
+  // Debounced auto cloud backup for signed-in accounts
+  useEffect(() => {
+    if (!authUser?.uid || !hasUserProfile) return undefined;
+    if (skipNextCloudSyncRef.current) {
+      skipNextCloudSyncRef.current = false;
+      return undefined;
+    }
+
+    const timer = setTimeout(async () => {
+      setCloudSyncState('saving');
+      try {
+        await updateUserAccount(authUser.uid, {
+          theme,
+          accent: prefs.accent,
+          visualQuality: prefs.visualQuality,
+          soundEffects: prefs.soundEffects,
+          soundVolume: prefs.soundVolume,
+          favorites,
+          recentGameIds: recentList.map((r) => r.id),
+          playlists,
+          streakDays: playerProgress.streakDays,
+          lastPlayDate: playerProgress.lastPlayDate,
+          xp: playerProgress.xp,
+          gamesPlayedCount: playerProgress.gamesPlayedCount,
+          termsVersion: LEGAL_VERSION,
+        });
+        setCloudSyncState('idle');
+      } catch {
+        setCloudSyncState('error');
+      }
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [
+    authUser?.uid,
+    hasUserProfile,
+    theme,
+    prefs.accent,
+    prefs.visualQuality,
+    prefs.soundEffects,
+    prefs.soundVolume,
+    favorites,
+    recentList,
+    playlists,
+    playerProgress,
+  ]);
+
+  // Live online presence heartbeat & player count polling (quota-friendly 3-min interval, visible tabs only)
+  useEffect(() => {
+    let active = true;
+
+    const refreshCount = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const count = await fetchOnlinePlayersCount();
+      if (active) setOnlineCount(count);
+    };
+
+    const sendHeartbeat = async () => {
+      if (document.visibilityState !== 'visible' || !authUser?.uid) return;
+      await upsertPresenceHeartbeat(authUser.uid, activeGameId || '');
+      if (active) refreshCount();
+    };
+
+    if (authUser?.uid) {
+      sendHeartbeat();
+    } else {
+      refreshCount();
+    }
+
+    const interval = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      if (authUser?.uid) {
+        sendHeartbeat();
+      } else {
+        refreshCount();
+      }
+    }, 3 * 60 * 1000);
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        if (authUser?.uid) sendHeartbeat();
+        else refreshCount();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [authUser?.uid, activeGameId]);
 
   // Live subscriptions to Owner Site Config, Custom Games, Removed Games, and News Posts
   useEffect(() => {
@@ -455,6 +622,11 @@ export default function App() {
     [games]
   );
 
+  const customGameIdsSet = useMemo(
+    () => new Set(customGames.map((g) => g.id)),
+    [customGames]
+  );
+
   const filteredGames = useMemo(() => {
     let list = [...games];
 
@@ -465,6 +637,14 @@ export default function App() {
       list = list.filter((g) => recentSet.has(g.id));
     }
 
+    if (activePlaylistId) {
+      const targetPlaylist = playlists.find((pl) => pl.id === activePlaylistId);
+      if (targetPlaylist) {
+        const memberSet = new Set(targetPlaylist.gameIds);
+        list = list.filter((g) => memberSet.has(g.id));
+      }
+    }
+
     if (activeCategory !== 'All') {
       list = list.filter((g) => g.category === activeCategory);
     }
@@ -473,9 +653,41 @@ export default function App() {
       list = list.filter((g) => matchesGameSearch(g, searchQuery));
     }
 
-    list.sort((a, b) => a.title.localeCompare(b.title));
+    if (sortBy === 'likes') {
+      list.sort((a, b) => {
+        const diff = (gameStatsMap[b.id]?.likesCount || 0) - (gameStatsMap[a.id]?.likesCount || 0);
+        return diff !== 0 ? diff : a.title.localeCompare(b.title);
+      });
+    } else if (sortBy === 'plays') {
+      list.sort((a, b) => {
+        const diff = (gameStatsMap[b.id]?.playsCount || 0) - (gameStatsMap[a.id]?.playsCount || 0);
+        return diff !== 0 ? diff : a.title.localeCompare(b.title);
+      });
+    } else if (sortBy === 'newest') {
+      const indexMap = new Map(games.map((g, idx) => [g.id, idx]));
+      list.sort((a, b) => {
+        const aCustom = customGameIdsSet.has(a.id) ? 1 : 0;
+        const bCustom = customGameIdsSet.has(b.id) ? 1 : 0;
+        if (bCustom !== aCustom) return bCustom - aCustom;
+        return (indexMap.get(b.id) || 0) - (indexMap.get(a.id) || 0);
+      });
+    } else {
+      list.sort((a, b) => a.title.localeCompare(b.title));
+    }
     return list;
-  }, [games, activeView, activeCategory, searchQuery, favorites, recentIds]);
+  }, [
+    games,
+    customGameIdsSet,
+    activeView,
+    activePlaylistId,
+    playlists,
+    activeCategory,
+    searchQuery,
+    favorites,
+    recentIds,
+    sortBy,
+    gameStatsMap,
+  ]);
 
   const filteredDownloads = useMemo(() => {
     let list = [...downloads];
@@ -506,7 +718,83 @@ export default function App() {
     setCurrentScreen('catalog');
     setActiveGameId(game.id);
     setRecentList(recordRecentGame(game.id));
+    setPlayerProgress(recordPlayProgress(15));
+    setGameStatsMap((prev) => {
+      const curr = prev[game.id] || {
+        gameId: game.id,
+        likesCount: 0,
+        dislikesCount: 0,
+        commentsCount: 0,
+        playsCount: 0,
+      };
+      return {
+        ...prev,
+        [game.id]: { ...curr, playsCount: (curr.playsCount || 0) + 1 },
+      };
+    });
+    if (authUser?.uid) {
+      incrementGamePlayCount(game.id)
+        .then((res) => {
+          if (res) handleGameStatsChange(game.id, res);
+        })
+        .catch(() => {});
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleRandomGame = () => {
+    const pool = filteredGames.length > 0 ? filteredGames : games;
+    if (!pool.length) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) handlePlayGame(pick);
+  };
+
+  const handleCreatePlaylist = (name, initialGameId = null) => {
+    const trimmed = String(name || '').trim().slice(0, 40);
+    if (!trimmed) return null;
+    const id = `pl-${Date.now().toString(36)}`;
+    const nextEntry = {
+      id,
+      name: trimmed,
+      gameIds: initialGameId ? [initialGameId] : [],
+    };
+    setPlaylists((prev) => savePlaylists([...prev, nextEntry]));
+    playArcadeSfx('toggleOn', { explicit: true });
+    return id;
+  };
+
+  const handleRenamePlaylist = (id, nextName) => {
+    const trimmed = String(nextName || '').trim().slice(0, 40);
+    if (!id || !trimmed) return;
+    setPlaylists((prev) =>
+      savePlaylists(prev.map((pl) => (pl.id === id ? { ...pl, name: trimmed } : pl)))
+    );
+  };
+
+  const handleDeletePlaylist = (id) => {
+    if (!id) return;
+    setPlaylists((prev) => savePlaylists(prev.filter((pl) => pl.id !== id)));
+    setActivePlaylistId((curr) => (curr === id ? null : curr));
+    playArcadeSfx('toggleOff', { explicit: true });
+  };
+
+  const handleToggleGameInPlaylist = (playlistId, gameId) => {
+    if (!playlistId || !gameId) return;
+    setPlaylists((prev) =>
+      savePlaylists(
+        prev.map((pl) => {
+          if (pl.id !== playlistId) return pl;
+          const exists = pl.gameIds.includes(gameId);
+          return {
+            ...pl,
+            gameIds: exists
+              ? pl.gameIds.filter((id) => id !== gameId)
+              : [...pl.gameIds, gameId].slice(0, 100),
+          };
+        })
+      )
+    );
+    playArcadeSfx('click', { explicit: true });
   };
 
   const handleToggleFavorite = (gameId) => {
@@ -567,7 +855,7 @@ export default function App() {
   const handleSelectMiscTools = (tab = 'tools') => {
     playArcadeSfx('nav', { explicit: true });
     setActiveGameId(null);
-    if (tab === 'music' || tab === 'ai' || tab === 'news' || tab === 'tools') {
+    if (tab === 'music' || tab === 'ai' || tab === 'request' || tab === 'news' || tab === 'tools') {
       setMiscTab(tab);
     }
     setCurrentScreen('misc-tools');
@@ -705,6 +993,7 @@ export default function App() {
   const handleResetFilters = () => {
     setActiveView('catalog');
     setActiveCategory('All');
+    setActivePlaylistId(null);
     setSearchQuery('');
   };
 
@@ -733,6 +1022,9 @@ export default function App() {
     setTabCloak('default');
     setFavorites([]);
     setRecentList([]);
+    setPlaylists(savePlaylists([]));
+    setActivePlaylistId(null);
+    setPlayerProgress(savePlayerProgress(DEFAULT_PROGRESS));
     setLegalAccepted(false);
     setLegalRecord(null);
     handleClearTracks();
@@ -890,18 +1182,29 @@ export default function App() {
   const handleSyncCloudAccount = async () => {
     if (!authUser || !userProfile) return false;
     setAccountBusy(true);
+    setCloudSyncState('saving');
     setAccountError('');
     try {
       const updated = await updateUserAccount(authUser.uid, {
         theme,
         accent: prefs.accent,
+        visualQuality: prefs.visualQuality,
+        soundEffects: prefs.soundEffects,
+        soundVolume: prefs.soundVolume,
         favorites,
         recentGameIds: recentList.map((r) => r.id),
+        playlists,
+        streakDays: playerProgress.streakDays,
+        lastPlayDate: playerProgress.lastPlayDate,
+        xp: playerProgress.xp,
+        gamesPlayedCount: playerProgress.gamesPlayedCount,
         termsVersion: LEGAL_VERSION,
       });
       if (updated) setUserProfile(updated);
+      setCloudSyncState('idle');
       return true;
     } catch (err) {
+      setCloudSyncState('error');
       setAccountError(err?.message || 'Cloud sync failed.');
       return false;
     } finally {
@@ -1030,6 +1333,7 @@ export default function App() {
           totalDownloads={downloads.length}
           totalCategories={Math.max(0, categories.length - 1)}
           favoritesCount={favorites.length}
+          onlineCount={onlineCount}
           onSearchChange={handleHeaderSearchChange}
           onSelectLanding={handleSelectLanding}
           onSelectAllGames={handleSelectAllGames}
@@ -1143,6 +1447,7 @@ export default function App() {
                     spotlightGlow={prefs.spotlightGlow}
                     reducedMotion={effectiveReducedMotion}
                     isFavorite={favorites.includes(activeGame.id)}
+                    playlists={playlists}
                     reloadSignal={reloadSignal}
                     authUser={authUser}
                     userProfile={userProfile}
@@ -1154,6 +1459,8 @@ export default function App() {
                     }}
                     onSelectGame={handlePlayGame}
                     onToggleFavorite={handleToggleFavorite}
+                    onToggleGameInPlaylist={handleToggleGameInPlaylist}
+                    onCreatePlaylist={handleCreatePlaylist}
                     onChangeStageResolution={(stageResolution) => handleUpdatePrefs({ stageResolution })}
                     onOpenAccount={() => setAccountModalOpen(true)}
                     onStatsChange={handleGameStatsChange}
@@ -1165,6 +1472,7 @@ export default function App() {
                     recentGames={recentGames}
                     showTopStrip={prefs.showTopStrip}
                     isDesktopMode={installState.isDesktopMode}
+                    onlineCount={onlineCount}
                     reducedMotion={effectiveReducedMotion}
                     visualQuality={prefs.visualQuality}
                     onEnterCatalog={handleSelectAllGames}
@@ -1208,6 +1516,9 @@ export default function App() {
                       else if (target === 'settings') setSettingsOpen(true);
                       else if (target === 'home') handleSelectLanding();
                     }}
+                    authUser={authUser}
+                    userProfile={userProfile}
+                    onOpenAccount={() => setAccountModalOpen(true)}
                     musicState={musicState}
                   />
                 ) : (
@@ -1239,9 +1550,19 @@ export default function App() {
                       searchQuery={searchQuery}
                       favorites={favorites}
                       recentIds={recentIds}
+                      playlists={playlists}
+                      activePlaylistId={activePlaylistId}
+                      sortBy={sortBy}
                       gameStatsMap={gameStatsMap}
                       onSelectCategory={setActiveCategory}
                       onSelectView={setActiveView}
+                      onChangeSort={setSortBy}
+                      onRandomGame={handleRandomGame}
+                      onSelectPlaylist={setActivePlaylistId}
+                      onCreatePlaylist={handleCreatePlaylist}
+                      onRenamePlaylist={handleRenamePlaylist}
+                      onDeletePlaylist={handleDeletePlaylist}
+                      onToggleGameInPlaylist={handleToggleGameInPlaylist}
                       onChangeDensity={(density) => handleUpdatePrefs({ gridDensity: density })}
                       onResetFilters={handleResetFilters}
                       onPlayGame={handlePlayGame}
@@ -1562,6 +1883,9 @@ export default function App() {
           accountError={accountError}
           favoritesCount={favorites.length}
           recentCount={recentList.length}
+          playlistsCount={playlists.length}
+          playerProgress={playerProgress}
+          cloudSyncState={cloudSyncState}
           onSignInUsername={handleSignInUsername}
           onRegisterUsername={handleRegisterUsername}
           onForgotPassword={handleForgotPassword}

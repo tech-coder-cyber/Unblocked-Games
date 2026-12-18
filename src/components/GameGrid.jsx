@@ -1,12 +1,33 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react';
-import { LayoutGrid, Grid3x3, Download, HardDriveDownload, ArrowRight } from 'lucide-react';
+import {
+  LayoutGrid,
+  Grid3x3,
+  Download,
+  HardDriveDownload,
+  ArrowRight,
+  Shuffle,
+  ArrowUpDown,
+  FolderPlus,
+  Folder,
+  Pencil,
+  Trash2,
+  Check,
+  X,
+} from 'lucide-react';
 import GameCard from './GameCard.jsx';
 
 const VIEW_TABS = [
   { id: 'catalog', label: 'All Games' },
   { id: 'favorites', label: 'Favorites' },
   { id: 'recent', label: 'Recent' },
+];
+
+const SORT_OPTIONS = [
+  { id: 'az', label: 'A–Z' },
+  { id: 'likes', label: 'Most Liked' },
+  { id: 'plays', label: 'Most Played' },
+  { id: 'newest', label: 'Newest' },
 ];
 
 function DownloadGridCard({
@@ -189,9 +210,19 @@ export default function GameGrid({
   searchQuery,
   favorites,
   recentIds,
+  playlists = [],
+  activePlaylistId = null,
+  sortBy = 'az',
   gameStatsMap = {},
   onSelectCategory,
   onSelectView,
+  onChangeSort,
+  onRandomGame,
+  onSelectPlaylist,
+  onCreatePlaylist,
+  onRenamePlaylist,
+  onDeletePlaylist,
+  onToggleGameInPlaylist,
   onChangeDensity,
   onResetFilters,
   onPlayGame,
@@ -200,6 +231,30 @@ export default function GameGrid({
 }) {
   const isCompact = gridDensity === 'compact';
   const totalCount = games.length + downloads.length;
+  const sortLabel = SORT_OPTIONS.find((opt) => opt.id === sortBy)?.label || 'A–Z';
+
+  const [creatingPlaylist, setCreatingPlaylist] = useState(false);
+  const [newPlaylistName, setNewPlaylistName] = useState('');
+  const [renamingId, setRenamingId] = useState(null);
+  const [renameValue, setRenameValue] = useState('');
+
+  const handleCreatePlaylistSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = newPlaylistName.trim();
+    if (!trimmed || !onCreatePlaylist) return;
+    onCreatePlaylist(trimmed);
+    setNewPlaylistName('');
+    setCreatingPlaylist(false);
+  };
+
+  const handleRenameSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = renameValue.trim();
+    if (!trimmed || !renamingId || !onRenamePlaylist) return;
+    onRenamePlaylist(renamingId, trimmed);
+    setRenamingId(null);
+    setRenameValue('');
+  };
 
   return (
     <section
@@ -245,15 +300,15 @@ export default function GameGrid({
             })}
           </div>
 
-          {/* Count, Reset & Density controls */}
-          <div className="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-3">
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          {/* Count, Sort, Random, Reset & Density controls */}
+          <div className="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
               {searchQuery.trim() && (
                 <span className="text-xs text-slate-600 dark:text-slate-300">
                   Matching &ldquo;{searchQuery.trim()}&rdquo;
                 </span>
               )}
-              {(activeCategory !== 'All' || searchQuery.trim() || activeView !== 'catalog') && (
+              {(activeCategory !== 'All' || searchQuery.trim() || activeView !== 'catalog' || activePlaylistId) && (
                 <button
                   type="button"
                   onClick={onResetFilters}
@@ -263,16 +318,48 @@ export default function GameGrid({
                 </button>
               )}
               <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
-                Showing {totalCount} {totalCount === 1 ? 'game' : 'games'} · Sorted A-Z
+                {totalCount} {totalCount === 1 ? 'game' : 'games'} · {sortLabel}
               </p>
             </div>
 
-            {onChangeDensity && (
-              <div
-                className="inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shrink-0"
-                role="group"
-                aria-label="Grid density"
-              >
+            <div className="flex flex-wrap items-center gap-2">
+              {onChangeSort && (
+                <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <ArrowUpDown className="w-3.5 h-3.5 accent-fg shrink-0" aria-hidden="true" />
+                  <span className="sr-only">Sort games</span>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => onChangeSort(e.target.value)}
+                    aria-label="Sort games"
+                    className="bg-transparent focus:outline-none cursor-pointer pr-1"
+                  >
+                    {SORT_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              {onRandomGame && (
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  onClick={onRandomGame}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap cursor-pointer"
+                >
+                  <Shuffle className="w-3.5 h-3.5 accent-fg shrink-0" aria-hidden="true" />
+                  <span>Random</span>
+                </motion.button>
+              )}
+
+              {onChangeDensity && (
+                <div
+                  className="inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shrink-0"
+                  role="group"
+                  aria-label="Grid density"
+                >
                 <button
                   type="button"
                   onClick={() => onChangeDensity('comfortable')}
@@ -314,7 +401,8 @@ export default function GameGrid({
                   <Grid3x3 className="relative z-10 w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
 
@@ -351,12 +439,145 @@ export default function GameGrid({
             );
           })}
         </div>
+
+        {/* Custom Playlists / Folders Bar */}
+        {onSelectPlaylist && (
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pt-0.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 pr-1 shrink-0">
+              <Folder className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Playlists:</span>
+            </span>
+
+            {playlists.map((pl) => {
+              const selected = activePlaylistId === pl.id;
+              if (renamingId === pl.id) {
+                return (
+                  <form key={pl.id} onSubmit={handleRenameSubmit} className="inline-flex items-center gap-1 shrink-0">
+                    <input
+                      type="text"
+                      value={renameValue}
+                      onChange={(e) => setRenameValue(e.target.value)}
+                      maxLength={40}
+                      autoFocus
+                      className="w-32 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 border border-cyan-500/60 text-xs text-slate-900 dark:text-slate-100 focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      aria-label="Save playlist name"
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-lg accent-solid-btn cursor-pointer"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRenamingId(null)}
+                      aria-label="Cancel rename"
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </form>
+                );
+              }
+              return (
+                <div key={pl.id} className="inline-flex items-center shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onSelectPlaylist(selected ? null : pl.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] text-xs font-semibold rounded-l-xl ${
+                      selected
+                        ? 'accent-soft-box border-r-0'
+                        : 'bg-slate-100 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 border-r-0 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                    } cursor-pointer whitespace-nowrap`}
+                  >
+                    <span>{pl.name}</span>
+                    <span className="opacity-70 tabular-nums">({pl.gameIds.length})</span>
+                  </button>
+                  {onRenamePlaylist && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRenamingId(pl.id);
+                        setRenameValue(pl.name);
+                      }}
+                      title={`Rename ${pl.name}`}
+                      aria-label={`Rename ${pl.name}`}
+                      className={`inline-flex items-center justify-center px-1.5 min-h-[32px] border border-l-0 border-r-0 cursor-pointer ${
+                        selected
+                          ? 'accent-soft-box'
+                          : 'bg-slate-100 dark:bg-slate-900 border-slate-200/70 dark:border-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100'
+                      }`}
+                    >
+                      <Pencil className="w-3 h-3" />
+                    </button>
+                  )}
+                  {onDeletePlaylist && (
+                    <button
+                      type="button"
+                      onClick={() => onDeletePlaylist(pl.id)}
+                      title={`Delete ${pl.name}`}
+                      aria-label={`Delete ${pl.name}`}
+                      className={`inline-flex items-center justify-center px-1.5 min-h-[32px] rounded-r-xl border border-l-0 cursor-pointer ${
+                        selected
+                          ? 'accent-soft-box text-rose-600 dark:text-rose-400'
+                          : 'bg-slate-100 dark:bg-slate-900 border-slate-200/70 dark:border-slate-800 text-slate-500 hover:text-rose-500'
+                      }`}
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+
+            {onCreatePlaylist &&
+              (creatingPlaylist ? (
+                <form onSubmit={handleCreatePlaylistSubmit} className="inline-flex items-center gap-1 shrink-0">
+                  <input
+                    type="text"
+                    value={newPlaylistName}
+                    onChange={(e) => setNewPlaylistName(e.target.value)}
+                    maxLength={40}
+                    autoFocus
+                    placeholder="Playlist name..."
+                    className="w-36 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 border border-cyan-500/60 text-xs text-slate-900 dark:text-slate-100 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="px-2.5 py-1 min-h-[32px] rounded-lg accent-solid-btn text-xs font-bold cursor-pointer"
+                  >
+                    Add
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCreatingPlaylist(false);
+                      setNewPlaylistName('');
+                    }}
+                    aria-label="Cancel creating playlist"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setCreatingPlaylist(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[32px] rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-cyan-500 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <FolderPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>New Playlist</span>
+                </button>
+              ))}
+          </div>
+        )}
       </div>
 
       {/* Grid or Empty state with smooth transition on view/category switches */}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={`${activeView}-${activeCategory}`}
+          key={`${activeView}-${activeCategory}-${activePlaylistId || 'all'}-${sortBy}`}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -5 }}
@@ -378,6 +599,7 @@ export default function GameGrid({
                       game={game}
                       index={idx}
                       isFavorite={favorites.includes(game.id)}
+                      playlists={playlists}
                       stats={gameStatsMap[game.id]}
                       compact={isCompact}
                       showDescription={showDescriptions}
@@ -386,6 +608,8 @@ export default function GameGrid({
                       reducedMotion={reducedMotion}
                       onPlay={onPlayGame}
                       onToggleFavorite={onToggleFavorite}
+                      onToggleGameInPlaylist={onToggleGameInPlaylist}
+                      onCreatePlaylist={onCreatePlaylist}
                     />
                   ))}
                 </div>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   Maximize2,
+  Minimize2,
   RotateCcw,
   Star,
   Columns2,
@@ -10,10 +11,24 @@ import {
   Gamepad2,
   Monitor,
   Lightbulb,
+  FolderPlus,
+  Flag,
+  Check,
+  Plus,
+  X,
 } from 'lucide-react';
 import { resolveGameIframe } from '../utils/iframeParser.js';
 import { STAGE_RESOLUTION_PRESETS } from '../utils/storage.js';
+import { submitGameReport } from '../utils/firebase.js';
 import GameCommunitySection from './GameCommunitySection.jsx';
+
+const REPORT_REASONS = [
+  { id: 'wont-load', label: "Game won't load" },
+  { id: 'black-screen', label: 'Black or frozen screen' },
+  { id: 'broken-controls', label: 'Controls not responding' },
+  { id: 'mirror-down', label: 'Mirror / link is down' },
+  { id: 'other', label: 'Other issue' },
+];
 
 function RelatedThumbnail({ src, title, imageFit }) {
   const [failed, setFailed] = useState(false);
@@ -51,6 +66,7 @@ export default function GamePlayer({
   spotlightGlow = true,
   reducedMotion = false,
   isFavorite,
+  playlists = [],
   reloadSignal,
   authUser,
   userProfile,
@@ -59,20 +75,34 @@ export default function GamePlayer({
   onBack,
   onSelectGame,
   onToggleFavorite,
+  onToggleGameInPlaylist,
+  onCreatePlaylist,
   onChangeStageResolution,
   onOpenAccount,
   onStatsChange,
 }) {
   const stageRef = useRef(null);
   const iframeRef = useRef(null);
+  const playlistMenuRef = useRef(null);
   const [frameKey, setFrameKey] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isTheater, setIsTheater] = useState(false);
   const [dimLights, setDimLights] = useState(false);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
-  const [isFullscreen, setIsFullscreen] = useState(() =>
+  const [nativeFullscreen, setNativeFullscreen] = useState(() =>
     typeof document !== 'undefined' ? Boolean(document.fullscreenElement || document.webkitFullscreenElement) : false
   );
+  const [pseudoFullscreen, setPseudoFullscreen] = useState(false);
+  const isFullscreen = nativeFullscreen || pseudoFullscreen;
+
+  const [playlistMenuOpen, setPlaylistMenuOpen] = useState(false);
+  const [newPlaylistName, setNewPlaylistName] = useState('');
+
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('wont-load');
+  const [reportNote, setReportNote] = useState('');
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [reportFeedback, setReportFeedback] = useState(null);
 
   const iframeConfig = resolveGameIframe(game);
   const relatedGames = [
@@ -103,7 +133,10 @@ export default function GamePlayer({
   useEffect(() => {
     const syncFullscreen = () => {
       const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      setIsFullscreen(active);
+      setNativeFullscreen(active);
+      if (active) {
+        setPseudoFullscreen(false);
+      }
       const win = iframeRef.current?.contentWindow;
       if (win) {
         win.postMessage({ type: 'RECESS_FULLSCREEN', isFullscreen: active }, '*');
@@ -118,6 +151,58 @@ export default function GamePlayer({
   }, []);
 
   useEffect(() => {
+    const win = iframeRef.current?.contentWindow;
+    if (win) {
+      win.postMessage({ type: 'RECESS_FULLSCREEN', isFullscreen }, '*');
+    }
+  }, [isFullscreen]);
+
+  useEffect(() => {
+    if (!pseudoFullscreen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setPseudoFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [pseudoFullscreen]);
+
+  useEffect(() => {
+    const onMessage = (event) => {
+      const data = event?.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'RECESS_REQUEST_FULLSCREEN') {
+        handleFullscreen();
+      } else if (data.type === 'RECESS_EXIT_FULLSCREEN') {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          document.exitFullscreen?.().catch(() => {});
+          document.webkitExitFullscreen?.();
+        }
+        setPseudoFullscreen(false);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  });
+
+  useEffect(() => {
+    if (!playlistMenuOpen) return undefined;
+    const onClickOutside = (e) => {
+      if (playlistMenuRef.current && !playlistMenuRef.current.contains(e.target)) {
+        setPlaylistMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, [playlistMenuOpen]);
+
+  useEffect(() => {
     if (!dimLights) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -127,6 +212,15 @@ export default function GamePlayer({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [dimLights]);
+
+  useEffect(() => {
+    if (!reportOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setReportOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [reportOpen]);
 
   useEffect(() => {
     const win = iframeRef.current?.contentWindow;
@@ -153,12 +247,80 @@ export default function GamePlayer({
   const handleFullscreen = () => {
     const el = stageRef.current;
     if (!el) return;
+
     if (document.fullscreenElement || document.webkitFullscreenElement) {
-      document.exitFullscreen?.();
-    } else if (el.requestFullscreen) {
-      el.requestFullscreen().catch(() => {});
+      document.exitFullscreen?.().catch(() => {});
+      document.webkitExitFullscreen?.();
+      setPseudoFullscreen(false);
+      return;
+    }
+
+    if (pseudoFullscreen) {
+      setPseudoFullscreen(false);
+      return;
+    }
+
+    // Try native Fullscreen API first; on mobile browsers (especially iOS Safari)
+    // where div fullscreen is unsupported or rejected, seamlessly use CSS pseudo-fullscreen.
+    if (el.requestFullscreen) {
+      try {
+        const result = el.requestFullscreen({ navigationUI: 'hide' });
+        if (result && typeof result.catch === 'function') {
+          result.catch(() => setPseudoFullscreen(true));
+        }
+      } catch {
+        setPseudoFullscreen(true);
+      }
     } else if (el.webkitRequestFullscreen) {
-      el.webkitRequestFullscreen();
+      try {
+        el.webkitRequestFullscreen();
+        window.setTimeout(() => {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            setPseudoFullscreen(true);
+          }
+        }, 250);
+      } catch {
+        setPseudoFullscreen(true);
+      }
+    } else {
+      setPseudoFullscreen(true);
+    }
+  };
+
+  const handleCreateAndAddPlaylist = (e) => {
+    e.preventDefault();
+    const name = newPlaylistName.trim();
+    if (!name || !onCreatePlaylist) return;
+    const createdId = onCreatePlaylist(name, game.id);
+    if (createdId) {
+      setNewPlaylistName('');
+    }
+  };
+
+  const handleSubmitReport = async (e) => {
+    e.preventDefault();
+    if (!authUser) return;
+    setReportSubmitting(true);
+    setReportFeedback(null);
+    try {
+      await submitGameReport({
+        gameId: game.id,
+        gameTitle: game.title,
+        reason: reportReason,
+        note: reportNote,
+        reporterUid: authUser.uid,
+        reporterName: userProfile?.username || authUser.displayName || 'Player',
+      });
+      setReportFeedback({ type: 'success', text: 'Report sent. Thanks for helping keep the arcade working!' });
+      setReportNote('');
+      window.setTimeout(() => {
+        setReportOpen(false);
+        setReportFeedback(null);
+      }, 1400);
+    } catch (err) {
+      setReportFeedback({ type: 'error', text: err?.message || 'Could not send report. Please try again.' });
+    } finally {
+      setReportSubmitting(false);
     }
   };
 
@@ -306,6 +468,106 @@ export default function GamePlayer({
               <span>{isFavorite ? 'Favorited' : 'Favorite'}</span>
             </motion.button>
 
+            {onToggleGameInPlaylist && (
+              <div className="relative" ref={playlistMenuRef}>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => setPlaylistMenuOpen((open) => !open)}
+                  aria-expanded={playlistMenuOpen}
+                  className={`w-full inline-flex items-center justify-center sm:justify-start gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    playlistMenuOpen
+                      ? 'accent-soft-box'
+                      : dimLights
+                        ? 'bg-slate-950 border-slate-700 text-slate-200 hover:bg-slate-800'
+                        : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <FolderPlus className="w-4 h-4" aria-hidden="true" />
+                  <span>Playlist</span>
+                </motion.button>
+
+                <AnimatePresence>
+                  {playlistMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                      transition={{ duration: 0.16 }}
+                      className="absolute right-0 mt-2 w-64 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl z-50"
+                    >
+                      <div className="text-xs font-bold text-slate-800 dark:text-slate-100 mb-2">
+                        Save to Playlist
+                      </div>
+                      {playlists.length > 0 ? (
+                        <ul className="space-y-1 max-h-44 overflow-y-auto mb-2.5">
+                          {playlists.map((pl) => {
+                            const active = pl.gameIds.includes(game.id);
+                            return (
+                              <li key={pl.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => onToggleGameInPlaylist(pl.id, game.id)}
+                                  className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                                    active
+                                      ? 'accent-soft-box'
+                                      : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
+                                  }`}
+                                >
+                                  <span className="truncate">{pl.name}</span>
+                                  {active && <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : (
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-2.5">
+                          Create a folder like &ldquo;Quick Break&rdquo; or &ldquo;Multiplayer&rdquo;.
+                        </p>
+                      )}
+                      {onCreatePlaylist && (
+                        <form onSubmit={handleCreateAndAddPlaylist} className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={newPlaylistName}
+                            onChange={(e) => setNewPlaylistName(e.target.value)}
+                            maxLength={40}
+                            placeholder="New playlist..."
+                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+                          />
+                          <button
+                            type="submit"
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg accent-solid-btn shrink-0 cursor-pointer"
+                            aria-label="Create playlist"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </form>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              onClick={() => {
+                setReportFeedback(null);
+                setReportOpen(true);
+              }}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                dimLights
+                  ? 'bg-slate-950 border-slate-700 text-slate-200 hover:bg-slate-800'
+                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              <Flag className="w-4 h-4 text-rose-500 dark:text-rose-400" aria-hidden="true" />
+              <span>Report</span>
+            </motion.button>
+
             <motion.button
               type="button"
               whileTap={{ scale: 0.96 }}
@@ -353,30 +615,55 @@ export default function GamePlayer({
               </a>
             )}
 
-            {!isFullscreen && (
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                onClick={handleFullscreen}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Maximize2 className="w-4 h-4" aria-hidden="true" />
-                <span>Fullscreen</span>
-              </motion.button>
-            )}
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              onClick={handleFullscreen}
+              className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {isFullscreen ? (
+                <>
+                  <Minimize2 className="w-4 h-4" aria-hidden="true" />
+                  <span>Exit FS</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="w-4 h-4" aria-hidden="true" />
+                  <span>Fullscreen</span>
+                </>
+              )}
+            </motion.button>
           </div>
         </motion.div>
 
-        {/* Iframe stage with entrance reveal and theater ambient glow */}
+        {/* Iframe stage with entrance reveal, theater ambient glow, and mobile CSS pseudo-fullscreen fallback */}
         <motion.div
           ref={stageRef}
           initial={reducedMotion ? false : { opacity: 0, scale: 0.988 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className={`${
-            dimLights && spotlightGlow ? 'theater-stage-glow' : 'card-cinema'
-          } mt-3 sm:mt-4 relative w-full h-[60vh] min-h-[320px] sm:h-[min(75vh,740px)] sm:min-h-[420px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 accent-border-panel bg-slate-100 dark:bg-slate-950 transition-shadow duration-300`}
+          className={
+            pseudoFullscreen
+              ? 'fixed inset-0 z-[9999] w-screen h-[100dvh] m-0 rounded-none border-0 bg-black overflow-hidden'
+              : `${
+                  dimLights && spotlightGlow ? 'theater-stage-glow' : 'card-cinema'
+                } mt-3 sm:mt-4 relative w-full h-[60vh] min-h-[320px] sm:h-[min(75vh,740px)] sm:min-h-[420px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 accent-border-panel bg-slate-100 dark:bg-slate-950 transition-shadow duration-300`
+          }
         >
+          {pseudoFullscreen && (
+            <button
+              type="button"
+              onClick={() => setPseudoFullscreen(false)}
+              style={{
+                top: 'max(12px, env(safe-area-inset-top))',
+                right: 'max(12px, env(safe-area-inset-right))',
+              }}
+              className="fixed z-[10000] inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-950/85 hover:bg-slate-900 text-white border border-white/25 text-xs font-bold shadow-2xl backdrop-blur-md cursor-pointer"
+            >
+              <Minimize2 className="w-4 h-4" aria-hidden="true" />
+              <span>Exit Fullscreen</span>
+            </button>
+          )}
           <AnimatePresence>
             {isLoading && (
               <motion.div
@@ -559,6 +846,132 @@ export default function GamePlayer({
           </div>
         </div>
       )}
+      {/* Report Broken Game Modal */}
+      <AnimatePresence>
+        {reportOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setReportOpen(false)}
+            className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="report-game-title"
+              className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-5 sm:p-6"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 id="report-game-title" className="font-display text-lg font-bold text-slate-900 dark:text-slate-50">
+                    Report Issue
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    {game.title}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(false)}
+                  aria-label="Close report dialog"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {!authUser ? (
+                <div className="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+                  <p className="text-sm text-slate-700 dark:text-slate-300">
+                    Sign in to submit a broken game or mirror report so we can track and fix it.
+                  </p>
+                  {onOpenAccount && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReportOpen(false);
+                        onOpenAccount();
+                      }}
+                      className="mt-3 px-4 py-2 min-h-[40px] rounded-xl accent-solid-btn text-sm font-bold cursor-pointer"
+                    >
+                      Sign In to Report
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <form onSubmit={handleSubmitReport} className="mt-4 space-y-4">
+                  <div>
+                    <label htmlFor="report-reason" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      What went wrong?
+                    </label>
+                    <select
+                      id="report-reason"
+                      value={reportReason}
+                      onChange={(e) => setReportReason(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+                    >
+                      {REPORT_REASONS.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="report-note" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Extra details (optional)
+                    </label>
+                    <textarea
+                      id="report-note"
+                      rows={3}
+                      maxLength={400}
+                      value={reportNote}
+                      onChange={(e) => setReportNote(e.target.value)}
+                      placeholder="Device, browser, or error message..."
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 resize-none"
+                    />
+                  </div>
+
+                  {reportFeedback && (
+                    <div
+                      className={`px-3 py-2 rounded-xl text-xs font-medium ${
+                        reportFeedback.type === 'success'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                          : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                      }`}
+                    >
+                      {reportFeedback.text}
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setReportOpen(false)}
+                      className="px-4 py-2 min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={reportSubmitting}
+                      className="px-4 py-2 min-h-[40px] rounded-xl bg-rose-500 hover:bg-rose-400 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                    >
+                      {reportSubmitting ? 'Sending...' : 'Send Report'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

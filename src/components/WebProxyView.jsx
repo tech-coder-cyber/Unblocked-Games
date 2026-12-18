@@ -14,7 +14,18 @@ import {
   AlertTriangle,
   Home,
   Columns2,
+  Plus,
+  Bookmark,
+  History,
+  Trash2,
 } from 'lucide-react';
+import {
+  clearProxyHistory,
+  getProxyBookmarks,
+  getProxyHistory,
+  pushProxyHistory,
+  saveProxyBookmarks,
+} from '../utils/storage.js';
 
 const QUICK_BOOKMARKS = [
   { label: 'now.gg', url: 'https://now.gg/' },
@@ -443,19 +454,41 @@ async function fetchRawHtmlViaCorsFallback(targetUrl, parentSignal) {
   }
 }
 
+function createProxyTab(url = HOME_URL, mode = 'reader') {
+  const safeUrl = url || HOME_URL;
+  return {
+    id: `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    title: getHostnameLabel(safeUrl) || 'New Tab',
+    addressInput: safeUrl,
+    navState: { items: [safeUrl], index: 0 },
+    iframeTargetUrl: safeUrl,
+    viewMode: mode,
+  };
+}
+
 export default function WebProxyView({
   onBackToCatalog,
   reducedMotion = false,
   initialTarget = null,
 }) {
-  const [addressInput, setAddressInput] = useState(initialTarget?.url || HOME_URL);
+  const initialUrl = initialTarget?.url || HOME_URL;
+  const initialMode = initialTarget?.viewMode || 'reader';
+  const [tabs, setTabs] = useState(() => [createProxyTab(initialUrl, initialMode)]);
+  const [activeTabId, setActiveTabId] = useState(() => tabs[0]?.id || 'tab-initial');
+
+  const [addressInput, setAddressInput] = useState(initialUrl);
   const [navState, setNavState] = useState({ items: [], index: -1 });
-  const [iframeTargetUrl, setIframeTargetUrl] = useState(initialTarget?.url || HOME_URL);
-  const [viewMode, setViewMode] = useState(initialTarget?.viewMode || 'reader'); // 'reader' | 'viewport'
+  const [iframeTargetUrl, setIframeTargetUrl] = useState(initialUrl);
+  const [viewMode, setViewMode] = useState(initialMode); // 'reader' | 'viewport'
   const [engineMode, setEngineMode] = useState('auto'); // 'auto' | 'cors' | 'jina'
   const [wideMode, setWideMode] = useState(false);
   const [linkFilter, setLinkFilter] = useState('');
   const [reloadNonce, setReloadNonce] = useState(0);
+
+  const [userBookmarks, setUserBookmarks] = useState(() => getProxyBookmarks());
+  const [proxyHistory, setProxyHistory] = useState(() => getProxyHistory());
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const historyRef = useRef(null);
 
   const [backendStatus, setBackendStatus] = useState('unknown');
   const backendStatusRef = useRef('unknown');
@@ -471,6 +504,9 @@ export default function WebProxyView({
 
   const activeUrl = navState.index >= 0 ? navState.items[navState.index] : '';
   const hostname = getHostnameLabel(readerData?.finalUrl || activeUrl);
+  const isCurrentBookmarked = Boolean(
+    activeUrl && userBookmarks.some((bm) => bm.url === activeUrl)
+  );
 
   const updateBackendStatus = useCallback((next) => {
     backendStatusRef.current = next;
@@ -491,7 +527,103 @@ export default function WebProxyView({
       const nextItems = [...sliced, target];
       return { items: nextItems, index: nextItems.length - 1 };
     });
+    const host = getHostnameLabel(target) || target;
+    setProxyHistory(pushProxyHistory(target, host));
   }, []);
+
+  // Keep active tab snapshot synced
+  useEffect(() => {
+    const label = readerData?.title || getHostnameLabel(activeUrl) || 'New Tab';
+    setTabs((prev) =>
+      prev.map((tab) =>
+        tab.id === activeTabId
+          ? {
+              ...tab,
+              title: label.slice(0, 32),
+              addressInput,
+              navState,
+              iframeTargetUrl,
+              viewMode,
+            }
+          : tab
+      )
+    );
+  }, [activeTabId, addressInput, navState, iframeTargetUrl, viewMode, activeUrl, readerData?.title]);
+
+  useEffect(() => {
+    if (!historyOpen) return undefined;
+    const onOutside = (e) => {
+      if (historyRef.current && !historyRef.current.contains(e.target)) {
+        setHistoryOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, [historyOpen]);
+
+  const handleSwitchTab = (tabId) => {
+    if (tabId === activeTabId) return;
+    const target = tabs.find((t) => t.id === tabId);
+    if (!target) return;
+    setActiveTabId(target.id);
+    setAddressInput(target.addressInput);
+    setNavState(target.navState);
+    setIframeTargetUrl(target.iframeTargetUrl);
+    setViewMode(target.viewMode);
+    setLinkFilter('');
+    setReaderError('');
+    setViewportError('');
+  };
+
+  const handleNewTab = () => {
+    if (tabs.length >= 4) return;
+    const fresh = createProxyTab(HOME_URL, 'reader');
+    setTabs((prev) => [...prev, fresh]);
+    setActiveTabId(fresh.id);
+    setAddressInput(fresh.addressInput);
+    setNavState(fresh.navState);
+    setIframeTargetUrl(fresh.iframeTargetUrl);
+    setViewMode(fresh.viewMode);
+    setLinkFilter('');
+    setReaderError('');
+    setViewportError('');
+    setReaderData(null);
+  };
+
+  const handleCloseTab = (e, tabId) => {
+    e.stopPropagation();
+    if (tabs.length <= 1) return;
+    const idx = tabs.findIndex((t) => t.id === tabId);
+    const remaining = tabs.filter((t) => t.id !== tabId);
+    setTabs(remaining);
+    if (tabId === activeTabId) {
+      const next = remaining[Math.max(0, idx - 1)] || remaining[0];
+      setActiveTabId(next.id);
+      setAddressInput(next.addressInput);
+      setNavState(next.navState);
+      setIframeTargetUrl(next.iframeTargetUrl);
+      setViewMode(next.viewMode);
+    }
+  };
+
+  const handleTogglePinCurrent = () => {
+    if (!activeUrl) return;
+    if (isCurrentBookmarked) {
+      setUserBookmarks(saveProxyBookmarks(userBookmarks.filter((bm) => bm.url !== activeUrl)));
+    } else {
+      const label = (getHostnameLabel(activeUrl) || readerData?.title || 'Bookmark').slice(0, 28);
+      setUserBookmarks(saveProxyBookmarks([{ label, url: activeUrl }, ...userBookmarks]));
+    }
+  };
+
+  const handleRemoveBookmark = (url) => {
+    setUserBookmarks(saveProxyBookmarks(userBookmarks.filter((bm) => bm.url !== url)));
+  };
+
+  const handleClearHistory = () => {
+    setProxyHistory(clearProxyHistory());
+    setHistoryOpen(false);
+  };
 
   const navigateTo = useCallback(
     (raw) => {
@@ -826,19 +958,60 @@ export default function WebProxyView({
 
       {/* Unified Console Browser Window */}
       <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900/95 card-cinema">
-        {/* Browser Tab Header Bar */}
-        <div className="px-4 py-2.5 bg-slate-100/90 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800/90 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <SiteFavicon url={readerData?.finalUrl || activeUrl} />
-            <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
-              {readerLoading
-                ? `Loading ${hostname || 'page'}...`
-                : readerData?.title || hostname || 'Recess Browser'}
-            </span>
-            {hostname && (
-              <span className="hidden sm:inline text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                · {hostname}
-              </span>
+        {/* Browser Multi-Tab Switcher Header Bar (up to 4 tabs) */}
+        <div className="px-3 sm:px-4 py-2 bg-slate-100/90 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800/90 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
+            {tabs.map((tab) => {
+              const selected = tab.id === activeTabId;
+              const tabUrl = tab.navState.index >= 0 ? tab.navState.items[tab.navState.index] : tab.addressInput;
+              return (
+                <div
+                  key={tab.id}
+                  onClick={() => handleSwitchTab(tab.id)}
+                  role="tab"
+                  tabIndex={0}
+                  aria-selected={selected}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') handleSwitchTab(tab.id);
+                  }}
+                  className={`group flex items-center gap-2 pl-2.5 pr-1.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer max-w-[180px] min-w-[100px] shrink-0 transition-colors ${
+                    selected
+                      ? 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-50 shadow-xs'
+                      : 'bg-transparent border-transparent hover:bg-slate-200/70 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  <SiteFavicon url={tabUrl} sizeClass="w-3.5 h-3.5" />
+                  <span className="truncate flex-1">
+                    {selected && readerLoading
+                      ? `Loading...`
+                      : selected
+                        ? readerData?.title || hostname || tab.title || 'New Tab'
+                        : tab.title || 'New Tab'}
+                  </span>
+                  {tabs.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={(e) => handleCloseTab(e, tab.id)}
+                      aria-label={`Close ${tab.title || 'tab'}`}
+                      className="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 cursor-pointer shrink-0"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+
+            {tabs.length < 4 && (
+              <button
+                type="button"
+                onClick={handleNewTab}
+                title="Open new proxy tab (up to 4)"
+                aria-label="Open new proxy tab"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-slate-300/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
             )}
           </div>
 
@@ -949,6 +1122,96 @@ export default function WebProxyView({
               >
                 <Home className="w-4 h-4" aria-hidden="true" />
               </motion.button>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={handleTogglePinCurrent}
+                disabled={!activeUrl}
+                title={isCurrentBookmarked ? 'Remove from My Bookmarks' : 'Pin current site to My Bookmarks'}
+                aria-label={isCurrentBookmarked ? 'Unbookmark current site' : 'Bookmark current site'}
+                aria-pressed={isCurrentBookmarked}
+                className={`w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer disabled:opacity-40 ${
+                  isCurrentBookmarked
+                    ? 'accent-soft-box border'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                <Bookmark className={`w-4 h-4 ${isCurrentBookmarked ? 'fill-current' : ''}`} aria-hidden="true" />
+              </motion.button>
+              <div className="relative" ref={historyRef}>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.92 }}
+                  onClick={() => setHistoryOpen((o) => !o)}
+                  title="Recent proxy history"
+                  aria-label="Recent proxy history"
+                  aria-expanded={historyOpen}
+                  className={`w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                    historyOpen
+                      ? 'accent-soft-box border'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  <History className="w-4 h-4" aria-hidden="true" />
+                </motion.button>
+                <AnimatePresence>
+                  {historyOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                      transition={{ duration: 0.14 }}
+                      className="absolute left-0 mt-2 w-72 max-w-[85vw] p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl z-50"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                          Recent History ({proxyHistory.length})
+                        </span>
+                        {proxyHistory.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleClearHistory}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 hover:underline cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Clear</span>
+                          </button>
+                        )}
+                      </div>
+                      {proxyHistory.length === 0 ? (
+                        <p className="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">
+                          No visited sites yet.
+                        </p>
+                      ) : (
+                        <ul className="max-h-60 overflow-y-auto space-y-1">
+                          {proxyHistory.map((item) => (
+                            <li key={item.url}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigateTo(item.url);
+                                  setHistoryOpen(false);
+                                }}
+                                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left cursor-pointer"
+                              >
+                                <SiteFavicon url={item.url} sizeClass="w-3.5 h-3.5" />
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                    {item.label}
+                                  </div>
+                                  <div className="text-[10px] text-slate-500 truncate">
+                                    {item.url}
+                                  </div>
+                                </div>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
 
             <div className="relative flex-1 flex items-center">
@@ -1038,7 +1301,7 @@ export default function WebProxyView({
             </div>
           </form>
 
-          {/* Quick Bookmarks Bar */}
+          {/* Quick Bookmarks Bar (Strictly default 4 Quick Sites) */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pt-0.5">
             <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap shrink-0">
               Quick Sites:
@@ -1063,6 +1326,46 @@ export default function WebProxyView({
               );
             })}
           </div>
+
+          {/* Separate User-Pinned Bookmarks Row */}
+          {userBookmarks.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pt-0.5">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap shrink-0">
+                <Bookmark className="w-3 h-3 fill-current accent-fg" aria-hidden="true" />
+                <span>My Bookmarks:</span>
+              </span>
+              {userBookmarks.map((bm) => {
+                const isCurrent = activeUrl === bm.url;
+                return (
+                  <div
+                    key={bm.url}
+                    className={`inline-flex items-center rounded-lg shrink-0 ${
+                      isCurrent
+                        ? 'accent-soft-box border'
+                        : 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => navigateTo(bm.url)}
+                      className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1.5 min-h-[30px] text-xs font-medium cursor-pointer whitespace-nowrap"
+                    >
+                      <SiteFavicon url={bm.url} sizeClass="w-3.5 h-3.5" />
+                      <span>{bm.label}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveBookmark(bm.url)}
+                      aria-label={`Remove ${bm.label} bookmark`}
+                      className="pr-2 pl-0.5 py-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Viewport / Reader Canvas */}

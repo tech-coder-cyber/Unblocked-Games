@@ -26,7 +26,9 @@ import {
   runTransaction,
   serverTimestamp,
   setDoc,
+  Timestamp,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
@@ -36,6 +38,7 @@ export const auth = getAuth(app);
 
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 export const FIREBASE_AUTH_PROVIDERS_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/providers`;
+export const FIREBASE_AUTH_SETTINGS_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`;
 
 // Owner passcode SHA-256 hash (default passcode: "recess-owner-2026")
 const DEFAULT_OWNER_PASSCODE_HASH =
@@ -71,6 +74,10 @@ export const AVATAR_PRESETS = [
 const VALID_AVATARS = new Set(AVATAR_PRESETS.map((a) => a.id));
 const VALID_THEMES = new Set(['dark', 'light']);
 const VALID_ACCENTS = new Set(['cyan', 'emerald', 'violet', 'amber']);
+const VALID_QUALITIES = new Set(['low', 'balanced', 'high', 'ultra']);
+const VALID_REPORT_REASONS = new Set(['wont-load', 'black-screen', 'broken-controls', 'mirror-down', 'other']);
+const VALID_REPORT_STATUSES = new Set(['open', 'resolved']);
+const VALID_REQUEST_STATUSES = new Set(['pending', 'approved', 'dismissed']);
 const VALID_ANNOUNCEMENT_TONES = new Set(['info', 'success', 'warning', 'alert']);
 
 // Invisible Unicode, zero-width spaces, BiDi controls, soft hyphens, Hangul fillers, etc.
@@ -116,8 +123,12 @@ export function subscribeToAuth(callback) {
 }
 
 export async function signInWithGoogle() {
-  const credential = await signInWithPopup(auth, googleProvider);
-  return credential.user;
+  try {
+    const credential = await signInWithPopup(auth, googleProvider);
+    return credential.user;
+  } catch (err) {
+    throw new Error(formatAuthError(err));
+  }
 }
 
 export async function signOutAccount() {
@@ -235,6 +246,19 @@ function formatAuthError(err) {
   if (code === 'auth/requires-recent-login') {
     return 'For security, sign out and sign back in once right before changing your password.';
   }
+  if (code === 'auth/unauthorized-domain') {
+    const host =
+      typeof window !== 'undefined' && window.location?.hostname
+        ? window.location.hostname
+        : 'this domain';
+    return `This domain (${host}) is not authorized for sign-in yet. Add "${host}" under Firebase Console -> Authentication -> Settings -> Authorized domains (${FIREBASE_AUTH_SETTINGS_URL}).`;
+  }
+  if (code === 'auth/popup-blocked') {
+    return 'Google sign-in popup was blocked by your browser. Allow popups for this site and try again.';
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return 'Google sign-in window was closed before completing sign-in.';
+  }
   if (code === 'auth/too-many-requests') {
     return 'Too many login attempts. Please wait a moment and try again.';
   }
@@ -252,6 +276,26 @@ function sanitizeGameIdList(list, maxItems) {
     seen.add(trimmed);
     out.push(trimmed);
     if (out.length >= maxItems) break;
+  }
+  return out;
+}
+
+function sanitizePlaylistsForCloud(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const id = String(item.id || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+    const name = String(item.name || '').trim().slice(0, 40);
+    if (!id || !name || seen.has(id)) continue;
+    seen.add(id);
+    out.push({
+      id,
+      name,
+      gameIds: sanitizeGameIdList(item.gameIds, 100),
+    });
+    if (out.length >= 20) break;
   }
   return out;
 }
@@ -715,6 +759,42 @@ export async function updateUserAccount(uid, patch = {}) {
     if (patch.recentGameIds !== undefined) {
       safeUpdate.recentGameIds = sanitizeGameIdList(patch.recentGameIds, 12);
     }
+    if (patch.visualQuality !== undefined && VALID_QUALITIES.has(patch.visualQuality)) {
+      safeUpdate.visualQuality = patch.visualQuality;
+    }
+    if (patch.soundEffects !== undefined) {
+      safeUpdate.soundEffects = Boolean(patch.soundEffects);
+    }
+    if (patch.soundVolume !== undefined) {
+      const vol = Number(patch.soundVolume);
+      if (Number.isFinite(vol)) {
+        safeUpdate.soundVolume = Math.min(1, Math.max(0, vol));
+      }
+    }
+    if (patch.playlists !== undefined) {
+      safeUpdate.playlists = sanitizePlaylistsForCloud(patch.playlists);
+    }
+    if (patch.streakDays !== undefined) {
+      const val = Math.floor(Number(patch.streakDays));
+      if (Number.isFinite(val)) {
+        safeUpdate.streakDays = Math.min(10000, Math.max(0, val));
+      }
+    }
+    if (patch.lastPlayDate !== undefined) {
+      safeUpdate.lastPlayDate = String(patch.lastPlayDate || '').trim().slice(0, 16);
+    }
+    if (patch.xp !== undefined) {
+      const val = Math.floor(Number(patch.xp));
+      if (Number.isFinite(val)) {
+        safeUpdate.xp = Math.min(10000000, Math.max(0, val));
+      }
+    }
+    if (patch.gamesPlayedCount !== undefined) {
+      const val = Math.floor(Number(patch.gamesPlayedCount));
+      if (Number.isFinite(val)) {
+        safeUpdate.gamesPlayedCount = Math.min(1000000, Math.max(0, val));
+      }
+    }
     if (patch.termsVersion !== undefined) {
       safeUpdate.termsVersion = String(patch.termsVersion || '2026-12-16').slice(0, 32);
     }
@@ -1061,6 +1141,7 @@ function normalizeStatsDoc(gameId, data) {
     likesCount: typeof data?.likesCount === 'number' ? data.likesCount : 0,
     dislikesCount: typeof data?.dislikesCount === 'number' ? data.dislikesCount : 0,
     commentsCount: typeof data?.commentsCount === 'number' ? data.commentsCount : 0,
+    playsCount: typeof data?.playsCount === 'number' ? data.playsCount : 0,
   };
 }
 
@@ -1341,5 +1422,222 @@ export async function deleteGameComment(gameId, commentId) {
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+// =========================================================================
+// PLAY COUNTS, BROKEN GAME REPORTS, GAME REQUESTS & LIVE PRESENCE
+// =========================================================================
+
+export async function incrementGamePlayCount(gameId) {
+  if (!gameId || !auth.currentUser) return null;
+  const safeId = String(gameId).trim().slice(0, 64);
+  if (!safeId) return null;
+  const path = `games/${safeId}`;
+  const gameRef = doc(db, 'games', safeId);
+
+  try {
+    return await runTransaction(db, async (tx) => {
+      const snap = await tx.get(gameRef);
+      if (!snap.exists()) {
+        const next = {
+          gameId: safeId,
+          likesCount: 0,
+          dislikesCount: 0,
+          commentsCount: 0,
+          playsCount: 1,
+        };
+        tx.set(gameRef, { ...next, updatedAt: serverTimestamp() });
+        return next;
+      }
+      const curr = normalizeStatsDoc(safeId, snap.data());
+      const nextPlays = curr.playsCount + 1;
+      tx.update(gameRef, {
+        playsCount: nextPlays,
+        updatedAt: serverTimestamp(),
+      });
+      return { ...curr, playsCount: nextPlays };
+    });
+  } catch (error) {
+    // Non-fatal counter update; log cleanly without crashing gameplay
+    console.warn('Could not update play counter:', path, error?.message || error);
+    return null;
+  }
+}
+
+export async function submitGameReport({ gameId, gameTitle, reason, note = '', reporterUid, reporterName = '' }) {
+  if (!reporterUid) {
+    throw new Error('Sign in with your Recess Arcade account to submit a report.');
+  }
+  const safeGameId = String(gameId || '').trim().slice(0, 64);
+  const safeTitle = String(gameTitle || safeGameId).trim().slice(0, 80);
+  const safeReason = VALID_REPORT_REASONS.has(reason) ? reason : 'other';
+  if (!safeGameId) throw new Error('Game ID is required.');
+
+  const reportRef = doc(collection(db, 'gameReports'));
+  const path = `gameReports/${reportRef.id}`;
+  const payload = {
+    id: reportRef.id,
+    gameId: safeGameId,
+    gameTitle: safeTitle || safeGameId,
+    reason: safeReason,
+    note: String(note || '').trim().slice(0, 400),
+    reporterUid,
+    reporterName: String(reporterName || 'Player').trim().slice(0, 24),
+    status: 'open',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(reportRef, payload);
+    return payload;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export function subscribeToGameReports(onData, onError) {
+  const q = query(collection(db, 'gameReports'), orderBy('createdAt', 'desc'), limit(100));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = [];
+      snap.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+      onData(list);
+    },
+    (error) => {
+      if (onError) onError(error);
+    }
+  );
+}
+
+export async function adminUpdateReportStatus(reportId, status) {
+  if (!reportId || !VALID_REPORT_STATUSES.has(status)) return;
+  const path = `gameReports/${reportId}`;
+  try {
+    await updateDoc(doc(db, 'gameReports', reportId), {
+      status,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function adminDeleteGameReport(reportId) {
+  if (!reportId) return;
+  const path = `gameReports/${reportId}`;
+  try {
+    await deleteDoc(doc(db, 'gameReports', reportId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function submitGameRequest({
+  title,
+  category = 'Arcade',
+  gameUrl = '',
+  thumbnail = '',
+  notes = '',
+  requesterUid,
+  requesterName = 'Player',
+}) {
+  if (!requesterUid) {
+    throw new Error('Sign in with your Recess Arcade account to request a game.');
+  }
+  const safeTitle = String(title || '').trim().slice(0, 80);
+  if (!safeTitle) throw new Error('Enter the name of the game you want.');
+
+  const reqRef = doc(collection(db, 'gameRequests'));
+  const path = `gameRequests/${reqRef.id}`;
+  const payload = {
+    id: reqRef.id,
+    title: safeTitle,
+    category: String(category || 'Arcade').trim().slice(0, 40) || 'Arcade',
+    gameUrl: String(gameUrl || '').trim().slice(0, 1000),
+    thumbnail: String(thumbnail || '').trim().slice(0, 500),
+    notes: String(notes || '').trim().slice(0, 400),
+    requesterUid,
+    requesterName: String(requesterName || 'Player').trim().slice(0, 24),
+    status: 'pending',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(reqRef, payload);
+    return payload;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export function subscribeToGameRequests(onData, onError) {
+  const q = query(collection(db, 'gameRequests'), orderBy('createdAt', 'desc'), limit(100));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = [];
+      snap.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+      onData(list);
+    },
+    (error) => {
+      if (onError) onError(error);
+    }
+  );
+}
+
+export async function adminUpdateRequestStatus(requestId, status) {
+  if (!requestId || !VALID_REQUEST_STATUSES.has(status)) return;
+  const path = `gameRequests/${requestId}`;
+  try {
+    await updateDoc(doc(db, 'gameRequests', requestId), {
+      status,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function adminDeleteGameRequest(requestId) {
+  if (!requestId) return;
+  const path = `gameRequests/${requestId}`;
+  try {
+    await deleteDoc(doc(db, 'gameRequests', requestId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function upsertPresenceHeartbeat(uid, activeGameId = '') {
+  if (!uid) return;
+  const safeUid = String(uid).trim().slice(0, 128);
+  if (!safeUid) return;
+  try {
+    await setDoc(doc(db, 'presence', safeUid), {
+      sessionId: safeUid,
+      activeGameId: String(activeGameId || '').trim().slice(0, 64),
+      lastSeen: serverTimestamp(),
+    });
+  } catch {
+    // Non-critical heartbeat
+  }
+}
+
+export async function fetchOnlinePlayersCount() {
+  try {
+    const cutoff = Timestamp.fromMillis(Date.now() - 5 * 60 * 1000);
+    const q = query(
+      collection(db, 'presence'),
+      where('lastSeen', '>=', cutoff),
+      limit(100)
+    );
+    const snap = await getDocs(q);
+    return snap.size;
+  } catch {
+    return 0;
   }
 }

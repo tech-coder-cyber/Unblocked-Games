@@ -45,6 +45,7 @@ export default function HomeLanding({
   recentGames = [],
   showTopStrip = true,
   isDesktopMode = false,
+  onlineCount = 0,
   reducedMotion = false,
   visualQuality = 'balanced',
   onEnterCatalog,
@@ -350,7 +351,7 @@ export default function HomeLanding({
             className="lg:col-span-6 text-center lg:text-left"
           >
             <p className="text-[11px] sm:text-xs font-medium text-sky-300/90 tabular-nums tracking-wide">
-              {clockLabel} · {totalLibraryCount} Titles · Instant Play &amp; Desktop Releases
+              {clockLabel} · {totalLibraryCount} Titles{onlineCount > 0 ? ` · ${onlineCount} Online` : ''} · Instant Play &amp; Desktop Releases
             </p>
 
             <div className="mt-3 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">

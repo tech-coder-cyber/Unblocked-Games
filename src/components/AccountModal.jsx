@@ -16,6 +16,9 @@ import {
   Trash2,
   UserPlus,
   X,
+  Flame,
+  Trophy,
+  Award,
 } from 'lucide-react';
 import {
   AVATAR_PRESETS,
@@ -23,6 +26,7 @@ import {
   sanitizeUsername,
   validateUsernameInput,
 } from '../utils/firebase.js';
+import { getEarnedBadges, getLevelFromXp, DEFAULT_PROGRESS } from '../utils/storage.js';
 
 export default function AccountModal({
   isOpen,
@@ -34,6 +38,9 @@ export default function AccountModal({
   accountError,
   favoritesCount = 0,
   recentCount = 0,
+  playlistsCount = 0,
+  playerProgress = DEFAULT_PROGRESS,
+  cloudSyncState = 'idle',
   onSignInUsername,
   onRegisterUsername,
   onForgotPassword,
@@ -636,7 +643,11 @@ export default function AccountModal({
                     {userProfile && (
                       <div className="text-right shrink-0">
                         <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                          Cloud Synced
+                          {cloudSyncState === 'saving'
+                            ? 'Saving...'
+                            : cloudSyncState === 'error'
+                              ? 'Sync Retry Pending'
+                              : 'Auto Cloud Save On'}
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                           {favoritesCount} fav · {recentCount} recent
@@ -644,6 +655,83 @@ export default function AccountModal({
                       </div>
                     )}
                   </div>
+
+                  {/* Streaks, Level, XP & Earned Badges */}
+                  {(() => {
+                    const levelInfo = getLevelFromXp(playerProgress?.xp || 0);
+                    const badges = getEarnedBadges(playerProgress, favoritesCount, playlistsCount);
+                    const earnedCount = badges.filter((b) => b.earned).length;
+                    return (
+                      <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3.5">
+                        <div className="grid grid-cols-3 gap-2.5">
+                          <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <div className="flex items-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                              <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Streak</span>
+                            </div>
+                            <div className="font-display text-lg font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
+                              {playerProgress?.streakDays || 0}d
+                            </div>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <div className="flex items-center gap-1 text-[10px] font-semibold accent-fg">
+                              <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Level</span>
+                            </div>
+                            <div className="font-display text-lg font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
+                              Lv {levelInfo.level}
+                            </div>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <div className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              <Gamepad2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Plays</span>
+                            </div>
+                            <div className="font-display text-lg font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
+                              {playerProgress?.gamesPlayedCount || 0}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+                            <span>XP Progress</span>
+                            <span>
+                              {levelInfo.currentXp}/{levelInfo.xpPerLevel} XP ({levelInfo.totalXp} total)
+                            </span>
+                          </div>
+                          <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                            <div
+                              style={{ width: `${levelInfo.progressPct}%` }}
+                              className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-[width] duration-300"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                            <Award className="w-3.5 h-3.5 accent-fg" aria-hidden="true" />
+                            <span>Badges ({earnedCount}/{badges.length})</span>
+                          </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                            {badges.map((badge) => (
+                              <div
+                                key={badge.id}
+                                title={badge.description}
+                                className={`px-2 py-1.5 rounded-lg border text-[10px] font-semibold truncate ${
+                                  badge.earned
+                                    ? 'accent-soft-box'
+                                    : 'bg-white/60 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500'
+                                }`}
+                              >
+                                {badge.title}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {isSiteOwner && onOpenAdminPanel && (
                     <button

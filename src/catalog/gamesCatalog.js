@@ -550,6 +550,44 @@ const gamesCatalog = {
       }
     },
     {
+      "id": "call-of-battle",
+      "title": "Call of Battle",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Competitive",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Fast-paced tactical shooter action right in your browser. Sprint between cover, aim down sights, outgun enemy squads, and dominate every match.",
+      "tip": "Click inside the arena once it loads to focus keyboard and mouse aiming. Move with WASD, fire with Left Click, reload with R, and sprint with Shift.",
+      "note": "Runs via embedded frame. Use Fullscreen for full-viewport mobile play, or Open in New Tab if your network restricts the embed.",
+      "externalUrl": "https://638014678-atari-embeds.googleusercontent.com/embeds/ce54a24f4a92db1444480df30308e955/inner-frame-minified.html?jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.en.smUXTMp7CeY.O%2Fd%3D1%2Frs%3DAHpOoo_-UMASGI-dbLvJPxfO6N46l3l46A%2Fm%3D__features__",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse / Left Click",
+          "action": "Aim & Shoot"
+        },
+        {
+          "key": "R",
+          "action": "Reload"
+        },
+        {
+          "key": "Shift / Space",
+          "action": "Sprint & Jump"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8tlmm3x30UqNZ4lzNI44BXGjXeC0c5lox_2473VmzXRT3fYMx90zeimPg&s=10",
+      "iframeHtml": "<iframe src=\"./games/call-of-battle.html\" title=\"Call of Battle\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/call-of-battle.html",
+        "title": "Call of Battle",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "car-driving",
       "title": "Car Driving",
       "category": "Racing",

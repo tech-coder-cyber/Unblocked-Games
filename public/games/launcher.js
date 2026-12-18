@@ -9,6 +9,7 @@
   }
 
   var parentFullscreen = false;
+  var pseudoFullscreen = false;
 
   function isDarkThemeActive() {
     return document.documentElement.classList.contains('dark');
@@ -19,7 +20,8 @@
       document.fullscreenElement ||
         document.webkitFullscreenElement ||
         document.mozFullScreenElement ||
-        parentFullscreen
+        parentFullscreen ||
+        pseudoFullscreen
     );
   }
 
@@ -36,7 +38,66 @@
   function updateFullscreenClass() {
     var active = isAnyFullscreen();
     document.documentElement.classList.toggle('is-fullscreen', active);
+    document.documentElement.classList.toggle('is-pseudo-fullscreen', pseudoFullscreen && !parentFullscreen);
     postToInnerFrame({ type: 'RECESS_FULLSCREEN', isFullscreen: active });
+  }
+
+  function enablePseudoFullscreenFallback() {
+    var isEmbedded = window.self !== window.top;
+    if (isEmbedded) {
+      try {
+        window.parent.postMessage({ type: 'RECESS_REQUEST_FULLSCREEN', isFullscreen: true }, '*');
+      } catch (e) {}
+    }
+    pseudoFullscreen = true;
+    updateFullscreenClass();
+    if (!isEmbedded && !document.getElementById('recessPseudoFsExit')) {
+      var exitBtn = document.createElement('button');
+      exitBtn.id = 'recessPseudoFsExit';
+      exitBtn.type = 'button';
+      exitBtn.className = 'pseudo-fs-exit';
+      exitBtn.textContent = 'Exit Fullscreen';
+      exitBtn.addEventListener('click', function () {
+        pseudoFullscreen = false;
+        updateFullscreenClass();
+        if (exitBtn.parentNode) exitBtn.parentNode.removeChild(exitBtn);
+      });
+      document.body.appendChild(exitBtn);
+    }
+  }
+
+  function requestLauncherFullscreen(targetEl) {
+    if (window.self !== window.top) {
+      // Let parent GamePlayer handle unified desktop/mobile fullscreen so exit button always sits cleanly on top
+      try {
+        window.parent.postMessage({ type: 'RECESS_REQUEST_FULLSCREEN', isFullscreen: true }, '*');
+        return;
+      } catch (e) {}
+    }
+    if (targetEl && targetEl.requestFullscreen) {
+      try {
+        var res = targetEl.requestFullscreen();
+        if (res && typeof res.catch === 'function') {
+          res.catch(enablePseudoFullscreenFallback);
+        }
+        return;
+      } catch (e) {
+        enablePseudoFullscreenFallback();
+        return;
+      }
+    }
+    if (targetEl && targetEl.webkitRequestFullscreen) {
+      try {
+        targetEl.webkitRequestFullscreen();
+        window.setTimeout(function () {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            enablePseudoFullscreenFallback();
+          }
+        }, 250);
+        return;
+      } catch (e) {}
+    }
+    enablePseudoFullscreenFallback();
   }
 
   syncTheme();
@@ -115,8 +176,8 @@
     }
 
     function mountIframe(srcUrl, fullscreen) {
-      if (fullscreen && gameContainer.requestFullscreen) {
-        gameContainer.requestFullscreen().catch(function () {});
+      if (fullscreen) {
+        requestLauncherFullscreen(gameContainer);
       }
 
       gameContainer.innerHTML = '';

@@ -20,6 +20,7 @@ import {
   Star,
   UserCircle2,
   History,
+  PlusCircle,
   X,
 } from 'lucide-react';
 import recessLogo from '../assets/images/recess_arcade_logo_1797455966411.jpg';
@@ -39,6 +40,7 @@ export default function Header({
   totalDownloads = 0,
   totalCategories = 0,
   favoritesCount = 0,
+  onlineCount = 0,
   onSearchChange,
   onSelectLanding,
   onSelectAllGames,
@@ -181,6 +183,12 @@ export default function Header({
                   <Calendar className="w-3 h-3 shrink-0" aria-hidden="true" />
                   <span>{dateString}</span>
                 </span>
+                {onlineCount > 0 && (
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap tabular-nums">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                    <span>{onlineCount} Online</span>
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-3 sm:gap-4 shrink-0 tabular-nums">
@@ -443,6 +451,24 @@ export default function Header({
                       <div>AI Guide</div>
                       <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                         Site Help · Pick Your Style
+                      </div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMiscOpen(false);
+                      onSelectMiscTools('request');
+                    }}
+                    className="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  >
+                    <PlusCircle className="w-4 h-4 shrink-0 text-emerald-500 dark:text-emerald-400" aria-hidden="true" />
+                    <div>
+                      <div>Request a Game</div>
+                      <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                        Suggest New Titles
                       </div>
                     </div>
                   </button>

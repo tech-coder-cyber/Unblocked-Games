@@ -56,6 +56,33 @@
           "type": "array",
           "description": "Bounded list of recently played game IDs (max 12)."
         },
+        "visualQuality": {
+          "type": "string",
+          "enum": ["low", "balanced", "high", "ultra"]
+        },
+        "soundEffects": {
+          "type": "boolean"
+        },
+        "soundVolume": {
+          "type": "number"
+        },
+        "playlists": {
+          "type": "array",
+          "description": "Bounded list of custom player playlists (max 20)."
+        },
+        "streakDays": {
+          "type": "integer"
+        },
+        "lastPlayDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "gamesPlayedCount": {
+          "type": "integer"
+        },
         "termsVersion": {
           "type": "string",
           "description": "Accepted Terms & Conditions / Privacy Policy version tag.",
@@ -368,6 +395,10 @@
           "type": "integer",
           "description": "Total public comments for the game."
         },
+        "playsCount": {
+          "type": "integer",
+          "description": "Total recorded game launches."
+        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"
@@ -451,6 +482,54 @@
       },
       "required": ["id", "gameId", "authorUid", "authorName", "authorAvatar", "text", "createdAt", "updatedAt"]
     },
+    "GameReport": {
+      "title": "GameReport",
+      "description": "Player-submitted broken game or mirror issue report for owner review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "reason": { "type": "string", "enum": ["wont-load", "black-screen", "broken-controls", "mirror-down", "other"] },
+        "note": { "type": "string", "maxLength": 400 },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "gameId", "gameTitle", "reason", "reporterUid", "status", "createdAt", "updatedAt"]
+    },
+    "GameRequest": {
+      "title": "GameRequest",
+      "description": "Player-submitted request to add a new game to the catalog.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 40 },
+        "gameUrl": { "type": "string", "maxLength": 1000 },
+        "thumbnail": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "requesterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterName": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["pending", "approved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "requesterUid", "requesterName", "status", "createdAt", "updatedAt"]
+    },
+    "PresenceSession": {
+      "title": "PresenceSession",
+      "description": "Lightweight online heartbeat for the live active players counter.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeGameId": { "type": "string", "maxLength": 64 },
+        "lastSeen": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "lastSeen"]
+    },
     "ConnectionCheck": {
       "title": "ConnectionCheck",
       "description": "Read-only connectivity probe document.",
@@ -489,7 +568,7 @@
     },
     "/games/{gameId}": {
       "schema": { "$ref": "#/entities/GameStats" },
-      "description": "Public shared like, dislike, and comment counters per game."
+      "description": "Public shared like, dislike, comment, and play counters per game."
     },
     "/games/{gameId}/votes/{userId}": {
       "schema": { "$ref": "#/entities/GameVote" },
@@ -498,6 +577,18 @@
     "/games/{gameId}/comments/{commentId}": {
       "schema": { "$ref": "#/entities/GameComment" },
       "description": "Public shared player comments for each game."
+    },
+    "/gameReports/{reportId}": {
+      "schema": { "$ref": "#/entities/GameReport" },
+      "description": "Broken game and mirror issue reports submitted by signed-in players for owner review."
+    },
+    "/gameRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/GameRequest" },
+      "description": "Player-submitted game requests reviewed and approved by the site owner."
+    },
+    "/presence/{sessionId}": {
+      "schema": { "$ref": "#/entities/PresenceSession" },
+      "description": "Lightweight online presence heartbeat docs used to count active players."
     },
     "/test/connection": {
       "schema": { "$ref": "#/entities/ConnectionCheck" },

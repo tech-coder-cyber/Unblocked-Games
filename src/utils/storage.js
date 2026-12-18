@@ -3,6 +3,10 @@ const FAVORITES_KEY = 'recess_favorites';
 const RECENT_KEY = 'recess_recent';
 const CLOAK_KEY = 'recess_tab_cloak';
 const PREFS_KEY = 'recess_prefs';
+const PLAYLISTS_KEY = 'recess_playlists_v1';
+const PROGRESS_KEY = 'recess_player_progress_v1';
+const PROXY_BOOKMARKS_KEY = 'recess_proxy_bookmarks_v1';
+const PROXY_HISTORY_KEY = 'recess_proxy_history_v1';
 
 export const TAB_CLOAK_PRESETS = [
   {
@@ -256,6 +260,263 @@ export function recordRecentGame(gameId) {
     // Ignore storage write errors
   }
   return updated;
+}
+
+// =========================================================================
+// CUSTOM PLAYLISTS & FOLDERS
+// =========================================================================
+
+export function sanitizePlaylists(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const rawId = String(item.id || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+    const name = String(item.name || '').trim().slice(0, 40);
+    if (!rawId || !name || seen.has(rawId)) continue;
+    seen.add(rawId);
+    const gameIds = Array.isArray(item.gameIds)
+      ? Array.from(new Set(item.gameIds.filter((g) => typeof g === 'string' && g.trim()).map((g) => g.trim().slice(0, 64)))).slice(0, 100)
+      : [];
+    out.push({ id: rawId, name, gameIds });
+    if (out.length >= 20) break;
+  }
+  return out;
+}
+
+export function getPlaylists() {
+  try {
+    const raw = localStorage.getItem(PLAYLISTS_KEY);
+    if (!raw) return [];
+    return sanitizePlaylists(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+export function savePlaylists(list) {
+  const safe = sanitizePlaylists(list);
+  try {
+    localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(safe));
+  } catch {
+    // Ignore storage write errors
+  }
+  return safe;
+}
+
+// =========================================================================
+// DAILY PLAY STREAKS, XP, LEVELS & BADGES
+// =========================================================================
+
+export function getLocalDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getYesterdayKey() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return getLocalDateKey(d);
+}
+
+export const DEFAULT_PROGRESS = {
+  streakDays: 0,
+  lastPlayDate: '',
+  xp: 0,
+  gamesPlayedCount: 0,
+};
+
+export function normalizePlayerProgress(input) {
+  const src = input && typeof input === 'object' ? input : {};
+  const streakDays = Math.min(10000, Math.max(0, Math.floor(Number(src.streakDays) || 0)));
+  const xp = Math.min(10000000, Math.max(0, Math.floor(Number(src.xp) || 0)));
+  const gamesPlayedCount = Math.min(1000000, Math.max(0, Math.floor(Number(src.gamesPlayedCount) || 0)));
+  const lastPlayDate = typeof src.lastPlayDate === 'string' ? src.lastPlayDate.slice(0, 16) : '';
+  return { streakDays, lastPlayDate, xp, gamesPlayedCount };
+}
+
+export function getPlayerProgress() {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return { ...DEFAULT_PROGRESS };
+    return normalizePlayerProgress(JSON.parse(raw));
+  } catch {
+    return { ...DEFAULT_PROGRESS };
+  }
+}
+
+export function savePlayerProgress(progress) {
+  const safe = normalizePlayerProgress(progress);
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(safe));
+  } catch {
+    // Ignore storage write errors
+  }
+  return safe;
+}
+
+export function recordPlayProgress(xpGain = 15) {
+  const curr = getPlayerProgress();
+  const today = getLocalDateKey();
+  const yesterday = getYesterdayKey();
+
+  let streakDays = curr.streakDays;
+  let bonusXp = 0;
+
+  if (curr.lastPlayDate === today) {
+    streakDays = Math.max(1, curr.streakDays);
+  } else if (curr.lastPlayDate === yesterday) {
+    streakDays = curr.streakDays + 1;
+    bonusXp = 25;
+  } else {
+    streakDays = 1;
+    bonusXp = 10;
+  }
+
+  return savePlayerProgress({
+    streakDays,
+    lastPlayDate: today,
+    xp: curr.xp + xpGain + bonusXp,
+    gamesPlayedCount: curr.gamesPlayedCount + 1,
+  });
+}
+
+export function getLevelFromXp(xp = 0) {
+  const safeXp = Math.max(0, Math.floor(Number(xp) || 0));
+  const xpPerLevel = 150;
+  const level = Math.floor(safeXp / xpPerLevel) + 1;
+  const currentXp = safeXp % xpPerLevel;
+  const progressPct = Math.round((currentXp / xpPerLevel) * 100);
+  return { level, currentXp, xpPerLevel, progressPct, totalXp: safeXp };
+}
+
+export const BADGE_DEFINITIONS = [
+  { id: 'first-play', title: 'First Launch', description: 'Played your first game' },
+  { id: 'streak-3', title: '3-Day Streak', description: 'Played 3 days in a row' },
+  { id: 'streak-7', title: 'Week Warrior', description: '7-day play streak' },
+  { id: 'regular-10', title: 'Arcade Regular', description: 'Launched 10 games' },
+  { id: 'collector-5', title: 'Curator', description: 'Starred 5+ favorites' },
+  { id: 'playlist-1', title: 'Folder Pro', description: 'Created a custom playlist' },
+  { id: 'xp-500', title: 'High Roller', description: 'Earned 500+ XP' },
+];
+
+export function getEarnedBadges(progress, favoritesCount = 0, playlistsCount = 0) {
+  const p = normalizePlayerProgress(progress);
+  const earned = new Set();
+  if (p.gamesPlayedCount >= 1) earned.add('first-play');
+  if (p.streakDays >= 3) earned.add('streak-3');
+  if (p.streakDays >= 7) earned.add('streak-7');
+  if (p.gamesPlayedCount >= 10) earned.add('regular-10');
+  if (favoritesCount >= 5) earned.add('collector-5');
+  if (playlistsCount >= 1) earned.add('playlist-1');
+  if (p.xp >= 500) earned.add('xp-500');
+  return BADGE_DEFINITIONS.map((b) => ({ ...b, earned: earned.has(b.id) }));
+}
+
+// =========================================================================
+// PROXY USER BOOKMARKS & HISTORY
+// =========================================================================
+
+function safeHttpUrl(raw) {
+  try {
+    const parsed = new URL(String(raw || '').trim());
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+  } catch {
+    // Ignore invalid
+  }
+  return '';
+}
+
+export function getProxyBookmarks() {
+  try {
+    const raw = localStorage.getItem(PROXY_BOOKMARKS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => {
+        const url = safeHttpUrl(item?.url);
+        const label = String(item?.label || '').trim().slice(0, 32);
+        if (!url || !label) return null;
+        return { url, label };
+      })
+      .filter(Boolean)
+      .slice(0, 16);
+  } catch {
+    return [];
+  }
+}
+
+export function saveProxyBookmarks(list) {
+  const clean = (Array.isArray(list) ? list : [])
+    .map((item) => {
+      const url = safeHttpUrl(item?.url);
+      const label = String(item?.label || '').trim().slice(0, 32);
+      if (!url || !label) return null;
+      return { url, label };
+    })
+    .filter(Boolean)
+    .slice(0, 16);
+  try {
+    localStorage.setItem(PROXY_BOOKMARKS_KEY, JSON.stringify(clean));
+  } catch {
+    // Ignore
+  }
+  return clean;
+}
+
+export function getProxyHistory() {
+  try {
+    const raw = localStorage.getItem(PROXY_HISTORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => {
+        const url = safeHttpUrl(item?.url);
+        if (!url) return null;
+        return {
+          url,
+          label: String(item?.label || url).trim().slice(0, 48),
+          visitedAt: Number(item?.visitedAt) || Date.now(),
+        };
+      })
+      .filter(Boolean)
+      .slice(0, 20);
+  } catch {
+    return [];
+  }
+}
+
+export function pushProxyHistory(url, label = '') {
+  const safe = safeHttpUrl(url);
+  if (!safe) return getProxyHistory();
+  let hostLabel = label;
+  if (!hostLabel) {
+    try {
+      hostLabel = new URL(safe).hostname.replace(/^www\./, '');
+    } catch {
+      hostLabel = safe;
+    }
+  }
+  const existing = getProxyHistory().filter((item) => item.url !== safe);
+  const next = [{ url: safe, label: hostLabel.slice(0, 48), visitedAt: Date.now() }, ...existing].slice(0, 20);
+  try {
+    localStorage.setItem(PROXY_HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore
+  }
+  return next;
+}
+
+export function clearProxyHistory() {
+  try {
+    localStorage.removeItem(PROXY_HISTORY_KEY);
+  } catch {
+    // Ignore
+  }
+  return [];
 }
 
 export function getSiteDataSummary() {

@@ -19,17 +19,27 @@ import {
   Trash2,
   Users,
   X,
+  Flag,
+  Inbox,
 } from 'lucide-react';
 import {
+  adminDeleteGameReport,
+  adminDeleteGameRequest,
   adminFetchRegisteredHandles,
+  adminUpdateReportStatus,
+  adminUpdateRequestStatus,
   deleteGameComment,
   subscribeToGameComments,
+  subscribeToGameReports,
+  subscribeToGameRequests,
 } from '../utils/firebase.js';
 
 const ADMIN_TABS = [
   { id: 'maintenance', label: 'Site & Maintenance', icon: Power },
   { id: 'announcement', label: 'Announcements', icon: Megaphone },
   { id: 'games', label: 'Add / Remove Games', icon: Gamepad2 },
+  { id: 'reports', label: 'Broken Reports', icon: Flag },
+  { id: 'requests', label: 'Game Requests', icon: Inbox },
   { id: 'spotlight', label: 'Spotlight Pins', icon: Pin },
   { id: 'news', label: 'News Updates', icon: Newspaper },
   { id: 'community', label: 'Users & Moderation', icon: Users },
@@ -110,6 +120,10 @@ export default function AdminPanelModal({
   const [modComments, setModComments] = useState([]);
   const [modCommentsLoading, setModCommentsLoading] = useState(false);
 
+  // Broken game reports & player game requests
+  const [reports, setReports] = useState([]);
+  const [requests, setRequests] = useState([]);
+
   useEffect(() => {
     if (!isOpen) {
       setBanner(null);
@@ -176,6 +190,31 @@ export default function AdminPanelModal({
     );
     return () => unsub?.();
   }, [isOpen, activeTab, selectedModGameId]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const unsubReports = subscribeToGameReports(
+      (list) => setReports(list),
+      () => {}
+    );
+    const unsubRequests = subscribeToGameRequests(
+      (list) => setRequests(list),
+      () => {}
+    );
+    return () => {
+      unsubReports?.();
+      unsubRequests?.();
+    };
+  }, [isOpen]);
+
+  const openReportsCount = useMemo(
+    () => reports.filter((r) => r.status === 'open').length,
+    [reports]
+  );
+  const pendingRequestsCount = useMemo(
+    () => requests.filter((r) => r.status === 'pending').length,
+    [requests]
+  );
 
   const filteredActiveGames = useMemo(() => {
     const q = gameSearch.trim().toLowerCase();
@@ -371,6 +410,107 @@ export default function AdminPanelModal({
     }
   };
 
+  const handleToggleReportStatus = async (report) => {
+    setBusy(true);
+    setBanner(null);
+    try {
+      const next = report.status === 'open' ? 'resolved' : 'open';
+      await adminUpdateReportStatus(report.id, next);
+      setBanner({
+        type: 'success',
+        text: `Report for "${report.gameTitle}" marked ${next}.`,
+      });
+    } catch (err) {
+      setBanner({ type: 'error', text: err?.message || 'Could not update report status.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteReport = async (reportId) => {
+    setBusy(true);
+    setBanner(null);
+    try {
+      await adminDeleteGameReport(reportId);
+      setBanner({ type: 'success', text: 'Report deleted.' });
+    } catch (err) {
+      setBanner({ type: 'error', text: err?.message || 'Could not delete report.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleApproveRequest = async (req) => {
+    setBusy(true);
+    setBanner(null);
+    try {
+      if (req.gameUrl && req.gameUrl.trim()) {
+        await onAddGame?.({
+          title: req.title,
+          category: req.category || 'Arcade',
+          players: '1 Player',
+          difficulty: 'Arcade',
+          description: req.notes || `Requested by ${req.requesterName || 'a player'}.`,
+          gameUrl: req.gameUrl.trim(),
+          thumbnail: req.thumbnail || '',
+          imageFit: 'cover',
+          featured: false,
+        });
+        await adminUpdateRequestStatus(req.id, 'approved');
+        setBanner({
+          type: 'success',
+          text: `Approved & added "${req.title}" straight to the catalog!`,
+        });
+      } else {
+        setGameForm((f) => ({
+          ...f,
+          title: req.title || '',
+          category: req.category || 'Arcade',
+          thumbnail: req.thumbnail || '',
+          description: req.notes || '',
+          gameUrl: '',
+        }));
+        setShowAddForm(true);
+        setActiveTab('games');
+        await adminUpdateRequestStatus(req.id, 'approved');
+        setBanner({
+          type: 'success',
+          text: `Marked "${req.title}" approved and pre-filled the Add Game form — just paste the embed URL.`,
+        });
+      }
+    } catch (err) {
+      setBanner({ type: 'error', text: err?.message || 'Could not approve game request.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDismissRequest = async (reqId) => {
+    setBusy(true);
+    setBanner(null);
+    try {
+      await adminUpdateRequestStatus(reqId, 'dismissed');
+      setBanner({ type: 'success', text: 'Request dismissed.' });
+    } catch (err) {
+      setBanner({ type: 'error', text: err?.message || 'Could not dismiss request.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteRequest = async (reqId) => {
+    setBusy(true);
+    setBanner(null);
+    try {
+      await adminDeleteGameRequest(reqId);
+      setBanner({ type: 'success', text: 'Request deleted.' });
+    } catch (err) {
+      setBanner({ type: 'error', text: err?.message || 'Could not delete request.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -450,7 +590,17 @@ export default function AdminPanelModal({
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>{tab.label}</span>
+                      <span className="flex-1">{tab.label}</span>
+                      {tab.id === 'reports' && openReportsCount > 0 && (
+                        <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-slate-950/20 text-slate-950' : 'bg-rose-500 text-white'}`}>
+                          {openReportsCount}
+                        </span>
+                      )}
+                      {tab.id === 'requests' && pendingRequestsCount > 0 && (
+                        <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-slate-950/20 text-slate-950' : 'bg-cyan-500 text-slate-950'}`}>
+                          {pendingRequestsCount}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -866,6 +1016,181 @@ export default function AdminPanelModal({
                         </div>
                       )}
                     </div>
+                  </div>
+                )}
+
+                {activeTab === 'reports' && (
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                        Broken Game &amp; Mirror Reports ({openReportsCount} Open)
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Review issues reported by players, mark fixed items resolved, or remove spam.
+                      </p>
+                    </div>
+
+                    {reports.length === 0 ? (
+                      <div className="p-6 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">
+                        No game reports right now. Everything looks healthy!
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {reports.map((rep) => (
+                          <div
+                            key={rep.id}
+                            className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                          >
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                                  {rep.gameTitle}
+                                </span>
+                                <span
+                                  className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                                    rep.status === 'open'
+                                      ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                  }`}
+                                >
+                                  {rep.status}
+                                </span>
+                                <span className="text-[11px] font-semibold text-slate-500">
+                                  {rep.reason}
+                                </span>
+                              </div>
+                              {rep.note && (
+                                <p className="text-xs text-slate-600 dark:text-slate-300 break-words">
+                                  {rep.note}
+                                </p>
+                              )}
+                              <div className="text-[11px] text-slate-400">
+                                Reported by {rep.reporterName || 'Player'}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleToggleReportStatus(rep)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                                  rep.status === 'open'
+                                    ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                                    : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                                }`}
+                              >
+                                {rep.status === 'open' ? 'Mark Resolved' : 'Reopen'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleDeleteReport(rep.id)}
+                                aria-label={`Delete report for ${rep.gameTitle}`}
+                                className="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {activeTab === 'requests' && (
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                        Player Game Requests ({pendingRequestsCount} Pending)
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        One-click approve adds requests with embed links straight to the catalog. Requests without links pre-fill the Add Game form.
+                      </p>
+                    </div>
+
+                    {requests.length === 0 ? (
+                      <div className="p-6 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">
+                        No game requests yet.
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {requests.map((req) => (
+                          <div
+                            key={req.id}
+                            className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+                          >
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-sm font-bold text-slate-900 dark:text-white">
+                                  {req.title}
+                                </span>
+                                <span className="text-[11px] font-semibold accent-fg">
+                                  {req.category || 'Arcade'}
+                                </span>
+                                <span
+                                  className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                                    req.status === 'pending'
+                                      ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
+                                      : req.status === 'approved'
+                                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                        : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                                  }`}
+                                >
+                                  {req.status}
+                                </span>
+                              </div>
+                              {req.gameUrl && (
+                                <div className="text-[11px] text-slate-500 truncate max-w-md">
+                                  URL: {req.gameUrl}
+                                </div>
+                              )}
+                              {req.notes && (
+                                <p className="text-xs text-slate-600 dark:text-slate-300 break-words">
+                                  {req.notes}
+                                </p>
+                              )}
+                              <div className="text-[11px] text-slate-400">
+                                Requested by {req.requesterName || 'Player'}
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                              {req.status === 'pending' && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => handleApproveRequest(req)}
+                                    className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer"
+                                  >
+                                    {req.gameUrl ? 'Approve & Add Game' : 'Approve & Fill Form'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => handleDismissRequest(req.id)}
+                                    className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer"
+                                  >
+                                    Dismiss
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleDeleteRequest(req.id)}
+                                aria-label={`Delete request for ${req.title}`}
+                                className="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 

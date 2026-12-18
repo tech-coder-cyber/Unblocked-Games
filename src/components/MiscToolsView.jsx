@@ -21,14 +21,18 @@ import {
   MonitorPlay,
   AlertCircle,
   Sparkles,
+  PlusCircle,
+  Send,
 } from 'lucide-react';
 import { TAB_CLOAK_PRESETS } from '../utils/storage.js';
 import { formatAudioTime } from '../utils/musicParser.js';
+import { submitGameRequest } from '../utils/firebase.js';
 import SiteAiGuide from './SiteAiGuide.jsx';
 
 const MISC_TABS = [
   { id: 'music', label: 'Music Player', icon: Music2 },
   { id: 'ai', label: 'AI Guide', icon: Sparkles },
+  { id: 'request', label: 'Request Game', icon: PlusCircle },
   { id: 'news', label: 'News & Updates', icon: Newspaper },
   { id: 'tools', label: 'Tab Cloak & Launch', icon: SlidersHorizontal },
 ];
@@ -113,12 +117,57 @@ export default function MiscToolsView({
   onPlayGame,
   onBackToCatalog,
   onNavigate,
+  authUser = null,
+  userProfile = null,
+  onOpenAccount,
   musicState,
 }) {
   const [linkInput, setLinkInput] = useState('');
   const [titleInput, setTitleInput] = useState('');
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef(null);
+
+  // Game Request form state
+  const [reqTitle, setReqTitle] = useState('');
+  const [reqCategory, setReqCategory] = useState('Arcade');
+  const [reqUrl, setReqUrl] = useState('');
+  const [reqThumb, setReqThumb] = useState('');
+  const [reqNotes, setReqNotes] = useState('');
+  const [reqSubmitting, setReqSubmitting] = useState(false);
+  const [reqFeedback, setReqFeedback] = useState(null);
+
+  const handleSubmitGameRequest = async (e) => {
+    e.preventDefault();
+    if (!authUser) return;
+    setReqSubmitting(true);
+    setReqFeedback(null);
+    try {
+      await submitGameRequest({
+        title: reqTitle,
+        category: reqCategory,
+        gameUrl: reqUrl,
+        thumbnail: reqThumb,
+        notes: reqNotes,
+        requesterUid: authUser.uid,
+        requesterName: userProfile?.username || authUser.displayName || 'Player',
+      });
+      setReqTitle('');
+      setReqUrl('');
+      setReqThumb('');
+      setReqNotes('');
+      setReqFeedback({
+        type: 'success',
+        text: 'Game request submitted! The site owner can review and approve it straight into the catalog.',
+      });
+    } catch (err) {
+      setReqFeedback({
+        type: 'error',
+        text: err?.message || 'Could not submit game request.',
+      });
+    } finally {
+      setReqSubmitting(false);
+    }
+  };
 
   const sortedGames = [...games].sort((a, b) => a.title.localeCompare(b.title));
 
@@ -631,6 +680,143 @@ export default function MiscToolsView({
               onChangeTab={onChangeTab}
               onNavigate={onNavigate}
             />
+          </motion.div>
+        ) : activeTab === 'request' ? (
+          <motion.div
+            key="misc-request"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-2xl"
+          >
+            <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-white/10 card-cinema space-y-5">
+              <div>
+                <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
+                  Request a Game
+                </h2>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                  Want a game added to Recess Arcade? Send the title and optional embed or thumbnail link straight to the owner queue.
+                </p>
+              </div>
+
+              {!authUser ? (
+                <div className="p-5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+                  <p className="text-sm text-slate-700 dark:text-slate-300">
+                    Sign in to your Recess Arcade account to submit a game request.
+                  </p>
+                  {onOpenAccount && (
+                    <button
+                      type="button"
+                      onClick={onOpenAccount}
+                      className="px-5 py-2.5 min-h-[42px] rounded-xl accent-solid-btn text-sm font-bold cursor-pointer"
+                    >
+                      Sign In to Request a Game
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <form onSubmit={handleSubmitGameRequest} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="req-game-title" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Game Title *
+                      </label>
+                      <input
+                        id="req-game-title"
+                        type="text"
+                        required
+                        maxLength={80}
+                        value={reqTitle}
+                        onChange={(e) => setReqTitle(e.target.value)}
+                        placeholder="e.g. Slope 2"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="req-game-category" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Category
+                      </label>
+                      <input
+                        id="req-game-category"
+                        type="text"
+                        maxLength={40}
+                        value={reqCategory}
+                        onChange={(e) => setReqCategory(e.target.value)}
+                        placeholder="Action, Shooter, Sandbox..."
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="req-game-url" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Embed / Play URL (optional)
+                    </label>
+                    <input
+                      id="req-game-url"
+                      type="text"
+                      maxLength={1000}
+                      value={reqUrl}
+                      onChange={(e) => setReqUrl(e.target.value)}
+                      placeholder="https://..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="req-game-thumb" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Cover Image URL (optional)
+                    </label>
+                    <input
+                      id="req-game-thumb"
+                      type="text"
+                      maxLength={500}
+                      value={reqThumb}
+                      onChange={(e) => setReqThumb(e.target.value)}
+                      placeholder="https://..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="req-game-notes" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Notes (optional)
+                    </label>
+                    <textarea
+                      id="req-game-notes"
+                      rows={3}
+                      maxLength={400}
+                      value={reqNotes}
+                      onChange={(e) => setReqNotes(e.target.value)}
+                      placeholder="Any mirror details or why players would love it..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 resize-none"
+                    />
+                  </div>
+
+                  {reqFeedback && (
+                    <div
+                      className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold border ${
+                        reqFeedback.type === 'success'
+                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      {reqFeedback.text}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={reqSubmitting}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[42px] rounded-xl accent-solid-btn text-sm font-bold cursor-pointer disabled:opacity-60"
+                  >
+                    <Send className="w-4 h-4" aria-hidden="true" />
+                    <span>{reqSubmitting ? 'Submitting...' : 'Submit Request'}</span>
+                  </button>
+                </form>
+              )}
+            </div>
           </motion.div>
         ) : activeTab === 'news' ? (
           <motion.div

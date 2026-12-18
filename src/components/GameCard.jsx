@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react';
-import { Play, Star, Gamepad2, ThumbsUp, ThumbsDown, MessageSquare } from 'lucide-react';
+import { Play, Star, Gamepad2, ThumbsUp, ThumbsDown, MessageSquare, FolderPlus, Check, Plus } from 'lucide-react';
 
 export default function GameCard({
   game,
   index = 0,
   isFavorite,
+  playlists = [],
   stats,
   compact = false,
   showDescription = true,
@@ -14,9 +15,25 @@ export default function GameCard({
   reducedMotion = false,
   onPlay,
   onToggleFavorite,
+  onToggleGameInPlaylist,
+  onCreatePlaylist,
 }) {
   const [imgError, setImgError] = useState(false);
+  const [playlistOpen, setPlaylistOpen] = useState(false);
+  const [newPlaylistName, setNewPlaylistName] = useState('');
   const cardRef = useRef(null);
+  const playlistRef = useRef(null);
+
+  useEffect(() => {
+    if (!playlistOpen) return undefined;
+    const onOutside = (e) => {
+      if (playlistRef.current && !playlistRef.current.contains(e.target)) {
+        setPlaylistOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, [playlistOpen]);
 
   const isLowQuality = visualQuality === 'low';
   const isInstant = isLowQuality || reducedMotion;
@@ -170,8 +187,14 @@ export default function GameCard({
             </p>
           )}
 
-          {stats && (stats.likesCount > 0 || stats.dislikesCount > 0 || stats.commentsCount > 0) && (
-            <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+          {stats && (stats.likesCount > 0 || stats.dislikesCount > 0 || stats.commentsCount > 0 || stats.playsCount > 0) && (
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+              {stats.playsCount > 0 && (
+                <span className="inline-flex items-center gap-1 accent-fg">
+                  <Play className="w-3 h-3 fill-current" aria-hidden="true" />
+                  <span>{stats.playsCount}</span>
+                </span>
+              )}
               <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                 <ThumbsUp className="w-3 h-3" aria-hidden="true" />
                 <span>{stats.likesCount}</span>
@@ -200,6 +223,88 @@ export default function GameCard({
               <Play className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
               <span>{compact ? 'Play' : 'Play Here'}</span>
             </motion.button>
+
+            {onToggleGameInPlaylist && (
+              <div className="relative" ref={playlistRef}>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.88 }}
+                  onClick={() => setPlaylistOpen((open) => !open)}
+                  aria-label={`Add ${game.title} to a playlist`}
+                  aria-expanded={playlistOpen}
+                  className={`inline-flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${
+                    playlists.some((pl) => pl.gameIds.includes(game.id))
+                      ? 'accent-soft-box'
+                      : 'bg-slate-50 dark:bg-slate-950/70 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <FolderPlus className="w-4 h-4" aria-hidden="true" />
+                </motion.button>
+
+                {playlistOpen && (
+                  <div className="absolute right-0 bottom-full mb-2 w-56 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl z-40">
+                    <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                      Save to Playlist
+                    </div>
+                    {playlists.length > 0 ? (
+                      <ul className="space-y-1 max-h-36 overflow-y-auto mb-2">
+                        {playlists.map((pl) => {
+                          const active = pl.gameIds.includes(game.id);
+                          return (
+                            <li key={pl.id}>
+                              <button
+                                type="button"
+                                onClick={() => onToggleGameInPlaylist(pl.id, game.id)}
+                                className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer ${
+                                  active
+                                    ? 'accent-soft-box font-semibold'
+                                    : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
+                                }`}
+                              >
+                                <span className="truncate">{pl.name}</span>
+                                {active && <Check className="w-3.5 h-3.5 shrink-0" />}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-2">
+                        No playlists yet.
+                      </p>
+                    )}
+                    {onCreatePlaylist && (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const trimmed = newPlaylistName.trim();
+                          if (!trimmed) return;
+                          onCreatePlaylist(trimmed, game.id);
+                          setNewPlaylistName('');
+                        }}
+                        className="flex items-center gap-1"
+                      >
+                        <input
+                          type="text"
+                          value={newPlaylistName}
+                          onChange={(e) => setNewPlaylistName(e.target.value)}
+                          maxLength={40}
+                          placeholder="New folder..."
+                          className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-900 dark:text-slate-100 focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          aria-label="Create playlist"
+                          className="inline-flex items-center justify-center w-7 h-7 rounded-lg accent-solid-btn shrink-0 cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             <motion.button
               type="button"

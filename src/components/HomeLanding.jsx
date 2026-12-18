@@ -414,7 +414,8 @@ export default function HomeLanding({
                       className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 min-h-[48px] rounded-xl bg-emerald-500/18 hover:bg-emerald-500/28 border border-emerald-400/35 text-xs sm:text-sm font-semibold text-emerald-200 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <MonitorDown className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
-                      <span>Install App</span>
+                      <span className="md:hidden">Mobile Version</span>
+                      <span className="hidden md:inline">Install App</span>
                     </motion.button>
                   )}
                 </div>

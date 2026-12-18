@@ -85,6 +85,11 @@ import {
   saveMusicLinks,
 } from './utils/musicParser.js';
 import { matchesGameSearch } from './utils/search.js';
+import {
+  installGlobalArcadeSfx,
+  playArcadeSfx,
+  setSoundFxConfig,
+} from './utils/soundFx.js';
 import gamesCatalog from './catalog/gamesCatalog.js';
 import downloadsCatalog from './catalog/downloadsCatalog.js';
 
@@ -217,6 +222,17 @@ export default function App() {
   useEffect(() => {
     applyUserPrefs(prefs);
   }, [prefs]);
+
+  useEffect(() => {
+    setSoundFxConfig({
+      enabled: prefs.soundEffects,
+      volume: prefs.soundVolume,
+    });
+  }, [prefs.soundEffects, prefs.soundVolume]);
+
+  useEffect(() => {
+    return installGlobalArcadeSfx();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -486,6 +502,7 @@ export default function App() {
   };
 
   const handlePlayGame = (game) => {
+    playArcadeSfx('launch', { explicit: true });
     setCurrentScreen('catalog');
     setActiveGameId(game.id);
     setRecentList(recordRecentGame(game.id));
@@ -493,6 +510,8 @@ export default function App() {
   };
 
   const handleToggleFavorite = (gameId) => {
+    const removing = favorites.includes(gameId);
+    playArcadeSfx(removing ? 'toggleOff' : 'toggleOn', { explicit: true });
     setFavorites((prev) => {
       const next = prev.includes(gameId)
         ? prev.filter((id) => id !== gameId)
@@ -503,12 +522,14 @@ export default function App() {
   };
 
   const handleSelectLanding = () => {
+    playArcadeSfx('nav', { explicit: true });
     setActiveGameId(null);
     setCurrentScreen('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectAllGames = () => {
+    playArcadeSfx('nav', { explicit: true });
     setActiveGameId(null);
     setCurrentScreen('catalog');
     setActiveView('catalog');
@@ -518,6 +539,7 @@ export default function App() {
   };
 
   const handleSelectDownloads = (downloadId = null) => {
+    playArcadeSfx('nav', { explicit: true });
     setActiveGameId(null);
     if (typeof downloadId === 'string' && downloadId) {
       setSelectedDownloadId(downloadId);
@@ -527,6 +549,7 @@ export default function App() {
   };
 
   const handleSelectView = (view) => {
+    playArcadeSfx('nav', { explicit: true });
     setActiveGameId(null);
     setCurrentScreen('catalog');
     setActiveView(view);
@@ -534,6 +557,7 @@ export default function App() {
   };
 
   const handleSelectProxy = () => {
+    playArcadeSfx('nav', { explicit: true });
     setProxyLaunchTarget(null);
     setActiveGameId(null);
     setCurrentScreen('proxy');
@@ -541,8 +565,9 @@ export default function App() {
   };
 
   const handleSelectMiscTools = (tab = 'tools') => {
+    playArcadeSfx('nav', { explicit: true });
     setActiveGameId(null);
-    if (tab === 'music' || tab === 'news' || tab === 'tools') {
+    if (tab === 'music' || tab === 'ai' || tab === 'news' || tab === 'tools') {
       setMiscTab(tab);
     }
     setCurrentScreen('misc-tools');
@@ -1012,10 +1037,22 @@ export default function App() {
           onSelectView={handleSelectView}
           onSelectProxy={handleSelectProxy}
           onSelectMiscTools={handleSelectMiscTools}
-          onOpenAccount={() => setAccountModalOpen(true)}
-          onOpenAdminPanel={() => setAdminModalOpen(true)}
-          onOpenDesktopApp={() => setDesktopModalOpen(true)}
-          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenAccount={() => {
+            playArcadeSfx('open', { explicit: true });
+            setAccountModalOpen(true);
+          }}
+          onOpenAdminPanel={() => {
+            playArcadeSfx('open', { explicit: true });
+            setAdminModalOpen(true);
+          }}
+          onOpenDesktopApp={() => {
+            playArcadeSfx('open', { explicit: true });
+            setDesktopModalOpen(true);
+          }}
+          onOpenSettings={() => {
+            playArcadeSfx('open', { explicit: true });
+            setSettingsOpen(true);
+          }}
         />
 
         {/* Owner Maintenance Status Strip */}
@@ -1111,7 +1148,10 @@ export default function App() {
                     userProfile={userProfile}
                     isSiteOwner={isSiteOwner}
                     gameStats={gameStatsMap[activeGame.id]}
-                    onBack={() => setActiveGameId(null)}
+                    onBack={() => {
+                      playArcadeSfx('close', { explicit: true });
+                      setActiveGameId(null);
+                    }}
                     onSelectGame={handlePlayGame}
                     onToggleFavorite={handleToggleFavorite}
                     onChangeStageResolution={(stageResolution) => handleUpdatePrefs({ stageResolution })}
@@ -1159,6 +1199,15 @@ export default function App() {
                     onChangeCloak={setTabCloak}
                     onPlayGame={handlePlayGame}
                     onBackToCatalog={handleSelectAllGames}
+                    onNavigate={(target) => {
+                      if (target === 'catalog') handleSelectAllGames();
+                      else if (target === 'downloads') handleSelectDownloads();
+                      else if (target === 'proxy') handleSelectProxy();
+                      else if (target === 'install') setDesktopModalOpen(true);
+                      else if (target === 'account') setAccountModalOpen(true);
+                      else if (target === 'settings') setSettingsOpen(true);
+                      else if (target === 'home') handleSelectLanding();
+                    }}
                     musicState={musicState}
                   />
                 ) : (
@@ -1456,10 +1505,22 @@ export default function App() {
             onSelectView={handleSelectView}
             onSelectProxy={handleSelectProxy}
             onSelectMiscTools={handleSelectMiscTools}
-            onOpenAccount={() => setAccountModalOpen(true)}
-            onOpenAdminPanel={() => setAdminModalOpen(true)}
-            onOpenDesktopApp={() => setDesktopModalOpen(true)}
-            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenAccount={() => {
+              playArcadeSfx('open', { explicit: true });
+              setAccountModalOpen(true);
+            }}
+            onOpenAdminPanel={() => {
+              playArcadeSfx('open', { explicit: true });
+              setAdminModalOpen(true);
+            }}
+            onOpenDesktopApp={() => {
+              playArcadeSfx('open', { explicit: true });
+              setDesktopModalOpen(true);
+            }}
+            onOpenSettings={() => {
+              playArcadeSfx('open', { explicit: true });
+              setSettingsOpen(true);
+            }}
           />
         )}
 
@@ -1476,13 +1537,19 @@ export default function App() {
           onClearSiteData={handleClearSiteData}
           onOpenLegal={(tab) => setLegalViewerTab(tab || 'privacy')}
           onOpenDesktopApp={() => setDesktopModalOpen(true)}
-          onClose={() => setSettingsOpen(false)}
+          onClose={() => {
+            playArcadeSfx('close', { explicit: true });
+            setSettingsOpen(false);
+          }}
         />
 
         <DesktopAppModal
           isOpen={desktopModalOpen}
           installState={installState}
-          onClose={() => setDesktopModalOpen(false)}
+          onClose={() => {
+            playArcadeSfx('close', { explicit: true });
+            setDesktopModalOpen(false);
+          }}
         />
 
         <AccountModal
@@ -1506,10 +1573,14 @@ export default function App() {
           onSignOut={handleSignOutAccount}
           onDeleteAccount={handleDeleteCloudAccount}
           onOpenAdminPanel={() => {
+            playArcadeSfx('open', { explicit: true });
             setAccountModalOpen(false);
             setAdminModalOpen(true);
           }}
-          onClose={() => setAccountModalOpen(false)}
+          onClose={() => {
+            playArcadeSfx('close', { explicit: true });
+            setAccountModalOpen(false);
+          }}
         />
 
         {isSiteOwner && (
@@ -1527,7 +1598,10 @@ export default function App() {
             onPublishNewsPost={handlePublishNewsPost}
             onDeleteNewsPost={handleDeleteNewsPost}
             onStatsChange={handleGameStatsChange}
-            onClose={() => setAdminModalOpen(false)}
+            onClose={() => {
+              playArcadeSfx('close', { explicit: true });
+              setAdminModalOpen(false);
+            }}
           />
         )}
 

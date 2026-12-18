@@ -128,6 +128,7 @@
       var playingMiniGame = false;
       var dismissed = false;
       var stopMiniGame = null;
+      var autoDismissTimer = null;
 
       var frame = document.createElement('iframe');
       frame.src = srcUrl;
@@ -147,6 +148,10 @@
       function enterRealGame() {
         if (dismissed) return;
         dismissed = true;
+        if (autoDismissTimer) {
+          window.clearTimeout(autoDismissTimer);
+          autoDismissTimer = null;
+        }
         if (progressTimer) {
           window.clearInterval(progressTimer);
           progressTimer = null;
@@ -595,6 +600,10 @@
 
       frame.addEventListener('load', function () {
         iframeLoaded = true;
+        if (autoDismissTimer) {
+          window.clearTimeout(autoDismissTimer);
+          autoDismissTimer = null;
+        }
         if (progressTimer) {
           window.clearInterval(progressTimer);
           progressTimer = null;
@@ -610,6 +619,14 @@
           miniActionBtn.textContent = 'Enter Game';
         }
       });
+
+      // Prevent proxied/cloud-streamed games (e.g. Roblox on CloudMoon/now.gg) from getting stuck forever on the loader
+      var isProxySrc = typeof srcUrl === 'string' && srcUrl.indexOf('/api/proxy') !== -1;
+      autoDismissTimer = window.setTimeout(function () {
+        if (!dismissed && !playingMiniGame) {
+          enterRealGame();
+        }
+      }, isProxySrc ? 9500 : 14000);
 
       gameContainer.appendChild(loader);
       gameContainer.appendChild(frame);

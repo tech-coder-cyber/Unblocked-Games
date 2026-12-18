@@ -54,10 +54,15 @@ export default function DesktopAppModal({
 
   const handleNativeInstall = async () => {
     const res = await installDesktopApp?.();
+    const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 768;
     if (res?.ok) {
-      setStatusMessage('Desktop App installed! Launch it anytime directly into Recess Arcade.');
+      setStatusMessage(
+        isMobileViewport
+          ? 'Mobile Version installed! Launch it anytime directly into Recess Arcade.'
+          : 'Desktop App installed! Launch it anytime directly into Recess Arcade.'
+      );
     } else {
-      setStatusMessage('Browser prompt dismissed — you can install from the address bar or download an OS launcher below.');
+      setStatusMessage('Browser prompt dismissed — you can install from the browser menu or use an option below.');
     }
   };
 
@@ -104,10 +109,12 @@ export default function DesktopAppModal({
                     id="desktop-app-title"
                     className="font-display text-lg font-bold text-slate-900 dark:text-slate-50"
                   >
-                    Recess Arcade Desktop App
+                    <span className="md:hidden">Recess Arcade Mobile Version</span>
+                    <span className="hidden md:inline">Recess Arcade Desktop App</span>
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Windows, Chromebook, Linux &amp; macOS · Standalone window
+                    <span className="md:hidden">iOS &amp; Android Home Screen · Standalone app</span>
+                    <span className="hidden md:inline">Windows, Chromebook, Linux &amp; macOS · Standalone window</span>
                   </p>
                 </div>
               </div>
@@ -133,7 +140,10 @@ export default function DesktopAppModal({
               {isDesktopMode && (
                 <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl accent-soft-box border text-xs font-semibold">
                   <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>You are currently running Recess Arcade in Desktop App mode.</span>
+                  <span>
+                    <span className="md:hidden">You are currently running Recess Arcade in Mobile Version mode.</span>
+                    <span className="hidden md:inline">You are currently running Recess Arcade in Desktop App mode.</span>
+                  </span>
                 </div>
               )}
 
@@ -155,7 +165,8 @@ export default function DesktopAppModal({
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl accent-solid-btn text-sm font-bold cursor-pointer shrink-0 shadow-md"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
-                    <span>Install Desktop App</span>
+                    <span className="md:hidden">Install Mobile Version</span>
+                    <span className="hidden md:inline">Install Desktop App</span>
                   </motion.button>
                 ) : isInstalled ? (
                   <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-xs font-bold shrink-0">

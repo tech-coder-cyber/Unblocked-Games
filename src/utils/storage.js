@@ -90,6 +90,8 @@ export const DEFAULT_PREFS = {
   showDescriptions: true,
   showTopStrip: true,
   reducedMotion: false,
+  soundEffects: true,
+  soundVolume: 0.5,
   panicEnabled: false,
   panicUrl: 'https://classroom.google.com',
 };
@@ -114,6 +116,8 @@ export function normalizePanicUrl(value) {
 
 export function normalizePrefs(input) {
   const src = input && typeof input === 'object' ? input : {};
+  const rawVol = Number(src.soundVolume);
+  const soundVolume = Number.isFinite(rawVol) ? Math.min(1, Math.max(0, rawVol)) : DEFAULT_PREFS.soundVolume;
   return {
     accent: VALID_ACCENTS.has(src.accent) ? src.accent : DEFAULT_PREFS.accent,
     startScreen: src.startScreen === 'catalog' ? 'catalog' : 'home',
@@ -124,6 +128,8 @@ export function normalizePrefs(input) {
     showDescriptions: typeof src.showDescriptions === 'boolean' ? src.showDescriptions : DEFAULT_PREFS.showDescriptions,
     showTopStrip: typeof src.showTopStrip === 'boolean' ? src.showTopStrip : DEFAULT_PREFS.showTopStrip,
     reducedMotion: typeof src.reducedMotion === 'boolean' ? src.reducedMotion : DEFAULT_PREFS.reducedMotion,
+    soundEffects: typeof src.soundEffects === 'boolean' ? src.soundEffects : DEFAULT_PREFS.soundEffects,
+    soundVolume,
     panicEnabled: typeof src.panicEnabled === 'boolean' ? src.panicEnabled : DEFAULT_PREFS.panicEnabled,
     panicUrl: normalizePanicUrl(src.panicUrl),
   };

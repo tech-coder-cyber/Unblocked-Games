@@ -22,7 +22,10 @@ export default function Footer({
             Recess Arcade
           </span>
           {isDesktopMode && (
-            <span className="text-[11px] font-medium accent-fg">· Desktop Edition</span>
+            <span className="text-[11px] font-medium accent-fg">
+              <span className="md:hidden">· Mobile Version</span>
+              <span className="hidden md:inline">· Desktop Edition</span>
+            </span>
           )}
         </div>
 
@@ -62,7 +65,8 @@ export default function Footer({
             className="inline-flex items-center gap-1 font-semibold accent-fg hover:underline cursor-pointer"
           >
             <MonitorDown className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Desktop App</span>
+            <span className="md:hidden">Mobile Version</span>
+            <span className="hidden md:inline">Desktop App</span>
           </button>
           <button
             type="button"

@@ -20,12 +20,15 @@ import {
   ExternalLink,
   MonitorPlay,
   AlertCircle,
+  Sparkles,
 } from 'lucide-react';
 import { TAB_CLOAK_PRESETS } from '../utils/storage.js';
 import { formatAudioTime } from '../utils/musicParser.js';
+import SiteAiGuide from './SiteAiGuide.jsx';
 
 const MISC_TABS = [
   { id: 'music', label: 'Music Player', icon: Music2 },
+  { id: 'ai', label: 'AI Guide', icon: Sparkles },
   { id: 'news', label: 'News & Updates', icon: Newspaper },
   { id: 'tools', label: 'Tab Cloak & Launch', icon: SlidersHorizontal },
 ];
@@ -109,6 +112,7 @@ export default function MiscToolsView({
   onChangeCloak,
   onPlayGame,
   onBackToCatalog,
+  onNavigate,
   musicState,
 }) {
   const [linkInput, setLinkInput] = useState('');
@@ -175,7 +179,7 @@ export default function MiscToolsView({
             Misc. Hub &amp; Utilities
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Listen to uploaded tracks or music links, check storefront updates, and manage tab cloaks.
+            Chat with the AI site guide, listen to background music, check updates, and manage tab cloaks.
           </p>
         </div>
 
@@ -194,7 +198,7 @@ export default function MiscToolsView({
       <div
         role="tablist"
         aria-label="Misc sections"
-        className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl"
+        className="max-w-full overflow-x-auto no-scrollbar inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl"
       >
         {MISC_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -614,6 +618,19 @@ export default function MiscToolsView({
                 </ul>
               )}
             </div>
+          </motion.div>
+        ) : activeTab === 'ai' ? (
+          <motion.div
+            key="misc-ai"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <SiteAiGuide
+              onChangeTab={onChangeTab}
+              onNavigate={onNavigate}
+            />
           </motion.div>
         ) : activeTab === 'news' ? (
           <motion.div

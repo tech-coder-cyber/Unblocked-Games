@@ -16,6 +16,7 @@ import {
   Settings2,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   Star,
   UserCircle2,
   History,
@@ -424,6 +425,24 @@ export default function Header({
                       <div>Music Player</div>
                       <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                         Audio Files, Spotify &amp; YouTube
+                      </div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMiscOpen(false);
+                      onSelectMiscTools('ai');
+                    }}
+                    className="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4 shrink-0 text-fuchsia-500 dark:text-fuchsia-400" aria-hidden="true" />
+                    <div>
+                      <div>AI Guide</div>
+                      <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                        Site Help · Pick Your Style
                       </div>
                     </div>
                   </button>

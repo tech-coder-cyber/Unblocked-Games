@@ -16,8 +16,11 @@ import {
   AlertCircle,
   Play,
   RotateCcw,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import recessLogo from '../assets/images/recess_arcade_logo_1797455966411.jpg';
+import { playArcadeSfx } from '../utils/soundFx.js';
 import {
   ACCENT_PRESETS,
   PANIC_URL_PRESETS,
@@ -32,6 +35,7 @@ import {
 
 const TABS = [
   { id: 'appearance', label: 'Appearance', icon: Palette },
+  { id: 'sound', label: 'Sound', icon: Volume2 },
   { id: 'resolution', label: 'Display & Quality', icon: Monitor },
   { id: 'layout', label: 'Layout', icon: LayoutGrid },
   { id: 'privacy', label: 'Privacy', icon: Shield },
@@ -508,6 +512,121 @@ export default function SettingsModal({
                     </motion.div>
                   )}
 
+                  {activeTab === 'sound' && (
+                    <motion.div
+                      key="tab-sound"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-6"
+                    >
+                      <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 flex items-center gap-3.5">
+                        <div className="w-11 h-11 rounded-xl accent-soft-box border flex items-center justify-center shrink-0">
+                          {prefs.soundEffects && prefs.soundVolume > 0 ? (
+                            <Volume2 className="w-5 h-5" aria-hidden="true" />
+                          ) : (
+                            <VolumeX className="w-5 h-5 opacity-60" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                            Synthesized Arcade Sound Effects
+                          </div>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Lightweight Web Audio API micro-beeps with zero external files and instant playback.
+                          </p>
+                        </div>
+                      </div>
+
+                      <ToggleRow
+                        title="Enable Arcade UI Sounds"
+                        description="Plays subtle synthesized beeps for button clicks, navigation, tabs, toggles, and game launches."
+                        checked={Boolean(prefs.soundEffects)}
+                        onChange={(val) => {
+                          onUpdatePrefs({ soundEffects: val });
+                          if (val) {
+                            playArcadeSfx('toggleOn', { force: true, explicit: true });
+                          }
+                        }}
+                      />
+
+                      <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <label
+                            htmlFor="sfx-volume-slider"
+                            className="text-sm font-semibold text-slate-900 dark:text-slate-100"
+                          >
+                            Click &amp; Menu Volume
+                          </label>
+                          <span className="text-xs font-bold accent-fg tabular-nums">
+                            {prefs.soundEffects ? `${Math.round((prefs.soundVolume ?? 0.5) * 100)}%` : 'Muted'}
+                          </span>
+                        </div>
+                        <input
+                          id="sfx-volume-slider"
+                          type="range"
+                          min="0"
+                          max="1"
+                          step="0.05"
+                          value={prefs.soundVolume ?? 0.5}
+                          disabled={!prefs.soundEffects}
+                          onChange={(e) => {
+                            const nextVol = Number(e.target.value);
+                            onUpdatePrefs({ soundVolume: nextVol });
+                          }}
+                          onPointerUp={() => {
+                            if (prefs.soundEffects) {
+                              playArcadeSfx('click', { explicit: true });
+                            }
+                          }}
+                          className="w-full accent-cyan-500 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                        />
+                        <div className="flex justify-between text-[11px] text-slate-400">
+                          <span>Whisper</span>
+                          <span>Subtle (Recommended)</span>
+                          <span>Crisp</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Preview Sounds
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Tap any pad below to hear each synthesized arcade tone.
+                        </p>
+                        <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                          {[
+                            { id: 'click', label: 'Button Click', hint: 'Short blip' },
+                            { id: 'nav', label: 'Menu Nav', hint: 'Upward chirp' },
+                            { id: 'open', label: 'Open Menu', hint: 'Rising triad' },
+                            { id: 'close', label: 'Close / Back', hint: 'Falling chime' },
+                            { id: 'toggleOn', label: 'Toggle On', hint: 'Confirm tone' },
+                            { id: 'launch', label: 'Game Launch', hint: 'Arcade start' },
+                          ].map((pad) => (
+                            <motion.button
+                              key={pad.id}
+                              type="button"
+                              whileTap={{ scale: 0.96 }}
+                              data-sfx="none"
+                              disabled={!prefs.soundEffects || (prefs.soundVolume ?? 0.5) <= 0}
+                              onClick={() => playArcadeSfx(pad.id, { explicit: true })}
+                              className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 hover:border-cyan-500/50 text-left transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                            >
+                              <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                {pad.label}
+                              </div>
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                {pad.hint}
+                              </div>
+                            </motion.button>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
                   {activeTab === 'resolution' && (
                     <motion.div
                       key="tab-resolution"
@@ -800,7 +919,8 @@ export default function SettingsModal({
 
                       <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
                         <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                          Legal Policies &amp; Desktop App
+                          <span className="md:hidden">Legal Policies &amp; Mobile Version</span>
+                          <span className="hidden md:inline">Legal Policies &amp; Desktop App</span>
                         </div>
                         <div className="flex flex-wrap gap-2">
                           <button
@@ -831,7 +951,8 @@ export default function SettingsModal({
                             }}
                             className="px-3 py-1.5 rounded-lg accent-soft-box border text-xs font-semibold cursor-pointer"
                           >
-                            Get Desktop App
+                            <span className="md:hidden">Get Mobile Version</span>
+                            <span className="hidden md:inline">Get Desktop App</span>
                           </button>
                         </div>
                       </div>

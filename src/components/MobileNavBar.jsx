@@ -14,6 +14,7 @@ import {
   Settings2,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   Star,
   UserCircle2,
   X,
@@ -164,6 +165,18 @@ export default function MobileNavBar({
 
                 <button
                   type="button"
+                  onClick={() => triggerAndClose(() => onSelectMiscTools('ai'))}
+                  className="col-span-2 flex items-center gap-3 p-3.5 min-h-[54px] rounded-2xl bg-fuchsia-500/10 border border-fuchsia-500/30 text-left cursor-pointer active:scale-[0.98] transition-transform"
+                >
+                  <Sparkles className="w-5 h-5 text-fuchsia-500 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white truncate">AI Guide</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Ask how to navigate · Pick classic, slang &amp; more</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => triggerAndClose(() => onSelectMiscTools('news'))}
                   className="flex items-center gap-3 p-3.5 min-h-[54px] rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-left cursor-pointer active:scale-[0.98] transition-transform"
                 >
@@ -214,8 +227,8 @@ export default function MobileNavBar({
                   >
                     <MonitorDown className="w-5 h-5 text-emerald-500 shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-900 dark:text-white truncate">Install App</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Mobile &amp; Desktop</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white truncate">Mobile Version</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Add to Home Screen</div>
                     </div>
                   </button>
                 )}

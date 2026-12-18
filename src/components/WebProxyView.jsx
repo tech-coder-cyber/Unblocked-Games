@@ -17,12 +17,9 @@ import {
 } from 'lucide-react';
 
 const QUICK_BOOKMARKS = [
-  { label: 'Roblox (CloudMoon)', url: 'https://web.cloudmoonapp.com/game/com.roblox.client/' },
-  { label: 'Roblox (now.gg)', url: 'https://now.gg/apps/a/19900/b.html' },
   { label: 'now.gg', url: 'https://now.gg/' },
   { label: 'CrazyGames', url: 'https://www.crazygames.com/' },
   { label: 'Poki', url: 'https://poki.com/' },
-  { label: 'Y8 Games', url: 'https://www.y8.com/' },
   { label: 'DuckDuckGo', url: 'https://html.duckduckgo.com/html/' },
 ];
 
@@ -364,64 +361,86 @@ async function fetchJsonSafely(url, signal) {
   return { ok: res.ok, status: res.status, data, rawText, isJson };
 }
 
-async function fetchRawHtmlViaCorsFallback(targetUrl, signal) {
-  const relays = [
+async function fetchWithTimeout(url, parentSignal, ms = 6500) {
+  const local = new AbortController();
+  const timer = setTimeout(() => local.abort(), ms);
+  const onParentAbort = () => local.abort();
+  if (parentSignal) {
+    if (parentSignal.aborted) {
+      clearTimeout(timer);
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    parentSignal.addEventListener('abort', onParentAbort, { once: true });
+  }
+  try {
+    return await fetch(url, { signal: local.signal });
+  } finally {
+    clearTimeout(timer);
+    if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+  }
+}
+
+async function fetchRawHtmlViaCorsFallback(targetUrl, parentSignal) {
+  // Race all public CORS relays in parallel with independent 6s timeouts so one dead relay never hangs the proxy
+  const candidates = [
     async () => {
-      const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`, {
-        signal,
-      });
+      const res = await fetchWithTimeout(
+        `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`,
+        parentSignal,
+        6000
+      );
+      if (!res.ok) throw new Error(`CorsProxy ${res.status}`);
       const text = await res.text();
-      if (res.ok && text.trim()) {
-        return { html: text, finalUrl: targetUrl, status: res.status, provider: 'AllOrigins Raw' };
-      }
-      return null;
+      if (!text.trim()) throw new Error('Empty CorsProxy body');
+      return { html: text, finalUrl: targetUrl, status: res.status, provider: 'CorsProxy' };
     },
     async () => {
-      const ao = await fetchJsonSafely(
+      const res = await fetchWithTimeout(
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+        parentSignal,
+        6000
+      );
+      if (!res.ok) throw new Error(`AllOrigins Raw ${res.status}`);
+      const text = await res.text();
+      if (!text.trim()) throw new Error('Empty AllOrigins body');
+      return { html: text, finalUrl: targetUrl, status: res.status, provider: 'AllOrigins Raw' };
+    },
+    async () => {
+      const res = await fetchWithTimeout(
         `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
-        signal
+        parentSignal,
+        6000
       );
-      if (ao.ok && ao.isJson && typeof ao.data?.contents === 'string' && ao.data.contents.trim()) {
-        return {
-          html: ao.data.contents,
-          finalUrl: ao.data?.status?.url || targetUrl,
-          status: ao.data?.status?.http_code || 200,
-          provider: 'AllOrigins',
-        };
+      if (!res.ok) throw new Error(`AllOrigins ${res.status}`);
+      const data = await res.json();
+      if (typeof data?.contents !== 'string' || !data.contents.trim()) {
+        throw new Error('Empty AllOrigins JSON');
       }
-      return null;
+      return {
+        html: data.contents,
+        finalUrl: data?.status?.url || targetUrl,
+        status: data?.status?.http_code || 200,
+        provider: 'AllOrigins',
+      };
     },
     async () => {
-      const res = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, { signal });
-      const text = await res.text();
-      if (res.ok && text.trim()) {
-        return { html: text, finalUrl: targetUrl, status: res.status, provider: 'CorsProxy' };
-      }
-      return null;
-    },
-    async () => {
-      const res = await fetch(
+      const res = await fetchWithTimeout(
         `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
-        { signal }
+        parentSignal,
+        6000
       );
+      if (!res.ok) throw new Error(`CodeTabs ${res.status}`);
       const text = await res.text();
-      if (res.ok && text.trim()) {
-        return { html: text, finalUrl: targetUrl, status: res.status, provider: 'CodeTabs' };
-      }
-      return null;
+      if (!text.trim()) throw new Error('Empty CodeTabs body');
+      return { html: text, finalUrl: targetUrl, status: res.status, provider: 'CodeTabs' };
     },
   ];
 
-  for (const attempt of relays) {
-    try {
-      const result = await attempt();
-      if (result) return result;
-    } catch (err) {
-      if (err?.name === 'AbortError') throw err;
-    }
+  try {
+    return await Promise.any(candidates.map((fn) => fn()));
+  } catch {
+    return null;
   }
-
-  return null;
 }
 
 export default function WebProxyView({
@@ -448,6 +467,7 @@ export default function WebProxyView({
   const [viewportLoading, setViewportLoading] = useState(false);
   const [viewportError, setViewportError] = useState('');
   const [viewportSrcDoc, setViewportSrcDoc] = useState('');
+  const [iframeBusy, setIframeBusy] = useState(false);
 
   const activeUrl = navState.index >= 0 ? navState.items[navState.index] : '';
   const hostname = getHostnameLabel(readerData?.finalUrl || activeUrl);
@@ -484,14 +504,18 @@ export default function WebProxyView({
 
   useEffect(() => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
+    const timer = setTimeout(() => controller.abort(), 5000);
 
     fetchJsonSafely('/api/health', controller.signal)
       .then((res) => {
-        updateBackendStatus(res.ok && res.isJson && res.data?.ok === true ? 'server' : 'static');
+        if (res.ok && res.isJson && res.data?.ok === true) {
+          updateBackendStatus('server');
+        } else if (res.status === 404 || (!res.isJson && res.rawText.includes('<!doctype'))) {
+          updateBackendStatus('static');
+        }
       })
       .catch(() => {
-        updateBackendStatus('static');
+        // Keep 'unknown' so loadReaderPage still attempts Express Proxy first
       })
       .finally(() => clearTimeout(timer));
 
@@ -534,7 +558,7 @@ export default function WebProxyView({
     if (!activeUrl || viewMode !== 'reader') return;
     let cancelled = false;
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 18000);
+    const timeoutId = setTimeout(() => controller.abort(), 24000);
 
     async function loadReaderPage() {
       const startedAt = performance.now();
@@ -542,39 +566,67 @@ export default function WebProxyView({
         setReaderLoading(true);
         setReaderError('');
 
+        // Always try the built-in Express proxy first in Auto mode (even if an earlier health probe was slow)
         if (engineMode !== 'cors' && backendStatusRef.current !== 'static') {
-          try {
-            const serverRes = await fetchJsonSafely(
-              `/api/proxy/inspect?url=${encodeURIComponent(activeUrl)}&engine=${encodeURIComponent(engineMode)}`,
-              controller.signal
-            );
-            if (serverRes.isJson && serverRes.data) {
-              updateBackendStatus('server');
-              if (serverRes.ok) {
-                if (!cancelled) {
-                  setReaderData({
-                    ...serverRes.data,
-                    transport: 'server',
-                    provider: serverRes.data.provider || 'Express Proxy',
-                  });
+          let lastServerError = '';
+          for (let attempt = 0; attempt < 2; attempt++) {
+            if (cancelled) return;
+            try {
+              const serverUrl = `/api/proxy/inspect?url=${encodeURIComponent(activeUrl)}&engine=${encodeURIComponent(engineMode)}`;
+              const rawRes = await fetchWithTimeout(serverUrl, controller.signal, 13000);
+              const rawText = await rawRes.text();
+              const ct = rawRes.headers.get('content-type') || '';
+              let data = null;
+              let isJson = false;
+              if (ct.includes('application/json') || rawText.trim().startsWith('{')) {
+                try {
+                  data = JSON.parse(rawText);
+                  isJson = true;
+                } catch {
+                  isJson = false;
                 }
-                return;
               }
-              if (serverRes.status === 400) {
-                throw new Error(serverRes.data.error || 'Enter a valid public http(s) URL.');
+
+              if (isJson && data) {
+                updateBackendStatus('server');
+                if (rawRes.ok) {
+                  if (!cancelled) {
+                    setReaderData({
+                      ...data,
+                      transport: 'server',
+                      provider: data.provider || 'Express Proxy',
+                    });
+                  }
+                  return;
+                }
+                if (rawRes.status === 400) {
+                  throw new Error(data.error || 'Enter a valid public http(s) URL.');
+                }
+                lastServerError = data.error || `Server proxy returned HTTP ${rawRes.status}`;
+                // Only retry once on 502/504
+                if (attempt === 0 && (rawRes.status === 502 || rawRes.status === 504)) {
+                  continue;
+                }
+                break;
               }
-            } else {
-              updateBackendStatus('static');
+              if (rawRes.status === 404 || (!isJson && /<!doctype html/i.test(rawText))) {
+                updateBackendStatus('static');
+                break;
+              }
+            } catch (err) {
+              if (cancelled || controller.signal.aborted) throw err;
+              if (/valid public http/i.test(err?.message || '')) throw err;
+              lastServerError = err?.message || 'Unable to reach Express proxy.';
+              if (attempt === 0) continue;
             }
-          } catch (err) {
-            if (err?.name === 'AbortError') throw err;
-            if (/valid public http/i.test(err?.message || '')) throw err;
-            if (backendStatusRef.current === 'unknown') {
-              updateBackendStatus('static');
-            }
+          }
+          // If Express is definitely up and returned a site-level error in jina-only mode, report it immediately
+          if (engineMode === 'jina' && backendStatusRef.current === 'server' && lastServerError) {
+            throw new Error(lastServerError);
           }
         }
 
+        // Fast parallel public CORS relay race (each relay has an independent 6s timeout)
         if (engineMode !== 'jina') {
           const rawHtmlResult = await fetchRawHtmlViaCorsFallback(activeUrl, controller.signal);
           if (rawHtmlResult && (!isBotChallengeClient(rawHtmlResult.html) || engineMode === 'cors')) {
@@ -594,29 +646,36 @@ export default function WebProxyView({
           }
         }
 
-        const jinaRes = await fetch(`https://r.jina.ai/${activeUrl}`, { signal: controller.signal });
-        const jinaText = await jinaRes.text();
-        if (jinaRes.ok && jinaText.trim()) {
-          const parsed = parseJinaReader(jinaText, activeUrl);
-          if (!cancelled) {
-            setReaderData({
-              status: jinaRes.status,
-              timingMs: Math.round(performance.now() - startedAt),
-              kind: 'text',
-              transport: 'cors-fallback',
-              provider: 'Jina Bypass',
-              ...parsed,
-            });
+        // Independent Jina Reader fallback (10s timeout)
+        try {
+          const jinaRes = await fetchWithTimeout(`https://r.jina.ai/${activeUrl}`, controller.signal, 10000);
+          const jinaText = await jinaRes.text();
+          if (jinaRes.ok && jinaText.trim()) {
+            const parsed = parseJinaReader(jinaText, activeUrl);
+            if (!cancelled) {
+              setReaderData({
+                status: jinaRes.status,
+                timingMs: Math.round(performance.now() - startedAt),
+                kind: 'text',
+                transport: 'cors-fallback',
+                provider: 'Jina Bypass',
+                ...parsed,
+              });
+            }
+            return;
           }
-          return;
+        } catch (err) {
+          if (controller.signal.aborted) throw err;
         }
 
-        throw new Error('This site blocked remote proxy retrieval. Try another address or open the source site.');
+        throw new Error(
+          'This site blocked Direct Reader retrieval. Click "Try Live Viewport" to load the full interactive site.'
+        );
       } catch (err) {
         if (!cancelled) {
           setReaderError(
             err?.name === 'AbortError'
-              ? 'Request timed out while reaching the target site.'
+              ? 'Request timed out while reaching the target site. Click "Try Live Viewport" or Retry.'
               : err?.message || 'Unable to fetch page through proxy.'
           );
         }
@@ -637,11 +696,16 @@ export default function WebProxyView({
   }, [activeUrl, viewMode, engineMode, reloadNonce, updateBackendStatus]);
 
   useEffect(() => {
-    if (!activeUrl || viewMode !== 'viewport') return;
-    if (backendStatus === 'server' || backendStatus === 'unknown') {
+    if (!activeUrl || viewMode !== 'viewport') {
+      setIframeBusy(false);
+      return;
+    }
+    if (backendStatus !== 'static') {
       setViewportError('');
       setViewportSrcDoc('');
-      return;
+      setIframeBusy(true);
+      const autoClear = setTimeout(() => setIframeBusy(false), 9000);
+      return () => clearTimeout(autoClear);
     }
 
     let cancelled = false;
@@ -690,7 +754,7 @@ export default function WebProxyView({
 
   const canGoBack = navState.index > 0;
   const canGoForward = navState.index >= 0 && navState.index < navState.items.length - 1;
-  const isBusy = viewMode === 'reader' ? readerLoading : viewportLoading;
+  const isBusy = viewMode === 'reader' ? readerLoading : viewportLoading || iframeBusy;
 
   const handleBack = () => {
     if (!canGoBack) return;
@@ -1234,18 +1298,31 @@ export default function WebProxyView({
                     key={`srcdoc-${iframeTargetUrl}-${reloadNonce}`}
                     srcDoc={viewportSrcDoc}
                     title="Proxied Static Viewport"
-                    sandbox="allow-forms allow-scripts allow-popups"
+                    allow="fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; microphone"
+                    sandbox="allow-forms allow-scripts allow-popups allow-pointer-lock allow-modals allow-downloads"
                     className="w-full h-full border-0 block bg-white"
                   />
                 ) : null
               ) : iframeTargetUrl ? (
-                <iframe
-                  key={`server-${iframeTargetUrl}-${reloadNonce}`}
-                  src={`/api/proxy?url=${encodeURIComponent(iframeTargetUrl)}`}
-                  title="Custom Proxied Viewport"
-                  sandbox="allow-forms allow-scripts allow-same-origin allow-popups"
-                  className="w-full h-full border-0 block bg-white"
-                />
+                <div className="relative w-full h-full flex-1">
+                  {iframeBusy && (
+                    <div className="absolute top-2.5 right-3 z-10 pointer-events-none inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/85 text-white text-xs font-medium shadow-md">
+                      <RotateCw className="w-3.5 h-3.5 animate-spin text-cyan-400" aria-hidden="true" />
+                      <span>Loading live site...</span>
+                    </div>
+                  )}
+                  <iframe
+                    key={`server-${iframeTargetUrl}-${reloadNonce}`}
+                    src={`/api/proxy?url=${encodeURIComponent(iframeTargetUrl)}`}
+                    title="Custom Proxied Viewport"
+                    onLoad={() => setIframeBusy(false)}
+                    onError={() => setIframeBusy(false)}
+                    allow="fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; microphone"
+                    allowFullScreen
+                    sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-pointer-lock allow-modals allow-downloads allow-presentation"
+                    className="w-full h-full border-0 block bg-white"
+                  />
+                </div>
               ) : null}
             </motion.div>
           )}

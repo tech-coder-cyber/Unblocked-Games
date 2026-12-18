@@ -561,7 +561,7 @@ service cloud.firestore {
     // Unique username handle lock & owner-only directory listing
     match /usernames/{handleKey} {
       allow get: if isValidId(handleKey);
-      allow list: if isSiteOwner() && resource.data.handleKey is string;
+      allow list: if isSiteOwner() && request.query.limit != null && request.query.limit <= 200;
 
       allow create: if isSignedIn()
         && isValidId(handleKey)
@@ -597,7 +597,7 @@ service cloud.firestore {
     // Persistent owner-added catalog games
     match /customGames/{gameId} {
       allow get: if isValidId(gameId);
-      allow list: if resource.data.id is string;
+      allow list: if request.query.limit != null && request.query.limit <= 200;
 
       allow create: if isSiteOwner()
         && isValidId(gameId)
@@ -619,7 +619,7 @@ service cloud.firestore {
     // Soft-removed catalog games (supports confirmation + undo restore)
     match /removedGames/{gameId} {
       allow get: if isValidId(gameId);
-      allow list: if resource.data.gameId is string;
+      allow list: if request.query.limit != null && request.query.limit <= 300;
 
       allow create, update: if isSiteOwner()
         && isValidId(gameId)
@@ -632,7 +632,7 @@ service cloud.firestore {
     // Owner-published News & Updates posts
     match /newsPosts/{postId} {
       allow get: if isValidId(postId);
-      allow list: if resource.data.id is string;
+      allow list: if request.query.limit != null && request.query.limit <= 50;
 
       allow create: if isSiteOwner()
         && isValidId(postId)
@@ -654,7 +654,7 @@ service cloud.firestore {
     // Public global game likes, dislikes, and comment counters
     match /games/{gameId} {
       allow get: if isValidId(gameId);
-      allow list: if resource.data.gameId is string;
+      allow list: if request.query.limit != null && request.query.limit <= 500;
 
       allow create: if isSignedIn()
         && isValidId(gameId)
@@ -738,7 +738,7 @@ service cloud.firestore {
       // Public shared comments visible to everyone (delete allowed for author or site owner)
       match /comments/{commentId} {
         allow get: if isValidId(gameId) && isValidId(commentId);
-        allow list: if isValidId(gameId) && resource.data.gameId == gameId;
+        allow list: if isValidId(gameId) && request.query.limit != null && request.query.limit <= 100;
 
         allow create: if isSignedIn()
           && isValidId(gameId)
@@ -775,7 +775,7 @@ service cloud.firestore {
     // Broken game & mirror issue reports (player create, owner triage)
     match /gameReports/{reportId} {
       allow get: if isSiteOwner() && isValidId(reportId);
-      allow list: if isSiteOwner() && resource.data.id is string;
+      allow list: if isSiteOwner() && request.query.limit != null && request.query.limit <= 100;
 
       allow create: if isSignedIn()
         && isValidId(reportId)
@@ -800,7 +800,7 @@ service cloud.firestore {
     // Player game requests queue (player submit, owner approve/dismiss)
     match /gameRequests/{requestId} {
       allow get: if isSiteOwner() && isValidId(requestId);
-      allow list: if isSiteOwner() && resource.data.id is string;
+      allow list: if isSiteOwner() && request.query.limit != null && request.query.limit <= 100;
 
       allow create: if isSignedIn()
         && isValidId(requestId)
@@ -825,7 +825,7 @@ service cloud.firestore {
     // Lightweight live presence heartbeat for online players counter
     match /presence/{sessionId} {
       allow get: if isValidId(sessionId);
-      allow list: if resource.data.sessionId is string;
+      allow list: if request.query.limit != null && request.query.limit <= 100;
 
       allow create, update: if isOwner(sessionId)
         && isValidId(sessionId)

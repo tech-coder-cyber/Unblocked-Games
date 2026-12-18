@@ -120,6 +120,43 @@
         altUrl: NOWGG_PROXY,
         readyNote: 'Both CloudMoon and now.gg proxy gateways are ready.',
       });
+
+      // On static hosts without the Express /api/proxy backend, route seamlessly to Proxy Browser Live Viewport
+      fetch('/api/health', { method: 'GET' })
+        .then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || !ct.includes('application/json')) throw new Error('static');
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data || data.ok !== true) throw new Error('static');
+        })
+        .catch(function () {
+          var statusEl = document.getElementById('statusNote');
+          if (statusEl) {
+            statusEl.textContent = 'Static host detected — buttons open CloudMoon & now.gg via Live Viewport Proxy.';
+          }
+          var newTab = document.getElementById('openNewTabLink');
+          if (newTab) newTab.href = CLOUDMOON_RAW;
+          ['playPrimaryInline', 'playPrimaryFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openTargetInProxyBrowser(CLOUDMOON_RAW, CLOUDMOON_RAW);
+            });
+          });
+          ['playAltInline', 'playAltFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openTargetInProxyBrowser(NOWGG_RAW, NOWGG_RAW);
+            });
+          });
+        });
     </script>
   </body>
 </html>

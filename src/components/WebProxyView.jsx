@@ -220,12 +220,13 @@ function parseJinaReader(markdownText, targetUrl) {
 }
 
 function isBotChallengeClient(html) {
-  return /just a moment|cf-browser-verification|attention required! \| cloudflare|enable javascript and cookies/i.test(
-    String(html || '').slice(0, 6000)
+  return /just a moment|cf-browser-verification|attention required! \| cloudflare|enable javascript and cookies|unfortunately, bots use duckduckgo|anomaly-modal/i.test(
+    String(html || '').slice(0, 10000)
   );
 }
 
 function buildStaticViewportSrcDoc(html, finalUrl) {
+  const safeBaseUrl = String(finalUrl || '').replace(/"/g, '&quot;');
   const cleaned = String(html || '')
     .replace(/<meta[^>]+http-equiv=["']?(?:content-security-policy|x-frame-options)["']?[^>]*>/gi, '')
     .replace(/\s+integrity=(["'])[^"']*\1/gi, '')
@@ -234,52 +235,41 @@ function buildStaticViewportSrcDoc(html, finalUrl) {
     .replace(/\b(?:window\.)?top\.location(?:\.href)?\s*=/g, 'window.self.location.href=')
     .replace(/\b(?:window\.)?parent\.location(?:\.href)?\s*=/g, 'window.self.location.href=');
 
-  const hook = `<base href="${finalUrl.replace(/"/g, '&quot;')}" />
+  const hook = `<base href="${safeBaseUrl}" />
 <script>
 (function(){
   if (window.__RECESS_STATIC_HOOK__) return;
   window.__RECESS_STATIC_HOOK__ = true;
   var BASE = ${JSON.stringify(finalUrl)};
-  var CORS_PREFIX = 'https://corsproxy.io/?url=';
+
+  function makeMemoryStorage() {
+    var store = Object.create(null);
+    return {
+      getItem: function(k) { return Object.prototype.hasOwnProperty.call(store, String(k)) ? store[String(k)] : null; },
+      setItem: function(k, v) { store[String(k)] = String(v); },
+      removeItem: function(k) { delete store[String(k)]; },
+      clear: function() { store = Object.create(null); },
+      key: function(i) { var keys = Object.keys(store); return i >= 0 && i < keys.length ? keys[i] : null; },
+      get length() { return Object.keys(store).length; }
+    };
+  }
+
+  ['localStorage', 'sessionStorage'].forEach(function(prop) {
+    try {
+      var test = window[prop];
+      var k = '__recess_test__';
+      test.setItem(k, '1');
+      test.removeItem(k);
+    } catch (e) {
+      try {
+        Object.defineProperty(window, prop, { value: makeMemoryStorage(), configurable: true });
+      } catch (err) {}
+    }
+  });
 
   function toAbs(raw) {
     try { return new URL(raw, BASE).href; } catch(e) { return null; }
   }
-  function isSkippable(raw) {
-    if (!raw || typeof raw !== 'string') return true;
-    var s = raw.trim();
-    return !s || s.startsWith('#') || s.startsWith(CORS_PREFIX) || /^(?:javascript|data|blob|mailto|tel|about):/i.test(s);
-  }
-  function toCors(raw) {
-    if (isSkippable(raw)) return raw;
-    var abs = toAbs(raw);
-    if (!abs || !/^https?:/i.test(abs)) return raw;
-    if (abs.indexOf('corsproxy.io') !== -1 || abs.indexOf('allorigins.win') !== -1) return abs;
-    return CORS_PREFIX + encodeURIComponent(abs);
-  }
-
-  var origFetch = window.fetch;
-  if (origFetch) {
-    window.fetch = function(input, init) {
-      try {
-        if (typeof input === 'string') input = toCors(input);
-        else if (input instanceof URL) input = toCors(input.href);
-        else if (input && typeof input.url === 'string') input = new Request(toCors(input.url), input);
-      } catch(e) {}
-      return origFetch.call(this, input, init);
-    };
-  }
-
-  try {
-    var origOpen = XMLHttpRequest.prototype.open;
-    XMLHttpRequest.prototype.open = function(method, url) {
-      try {
-        if (typeof url === 'string') url = toCors(url);
-        else if (url instanceof URL) url = toCors(url.href);
-      } catch(e) {}
-      return origOpen.apply(this, [method, url].concat(Array.prototype.slice.call(arguments, 2)));
-    };
-  } catch(e) {}
 
   try {
     var origPush = history.pushState;
@@ -348,7 +338,7 @@ function buildStaticViewportSrcDoc(html, finalUrl) {
 </script>`;
 
   if (/<head[^>]*>/i.test(cleaned)) {
-    return cleaned.replace(/<head([^>]*)>/i, `<head$1>${hook}`);
+    return cleaned.replace(/<head([^>]*)>/i, (_match, attrs) => `<head${attrs}>${hook}`);
   }
   return `<!doctype html><html><head>${hook}</head><body>${cleaned}</body></html>`;
 }
@@ -372,7 +362,7 @@ async function fetchJsonSafely(url, signal) {
   return { ok: res.ok, status: res.status, data, rawText, isJson };
 }
 
-async function fetchWithTimeout(url, parentSignal, ms = 6500) {
+async function fetchWithTimeout(url, parentSignal, ms = 6500, options = {}) {
   const local = new AbortController();
   const timer = setTimeout(() => local.abort(), ms);
   const onParentAbort = () => local.abort();
@@ -384,51 +374,68 @@ async function fetchWithTimeout(url, parentSignal, ms = 6500) {
     parentSignal.addEventListener('abort', onParentAbort, { once: true });
   }
   try {
-    return await fetch(url, { signal: local.signal });
+    return await fetch(url, { ...options, signal: local.signal });
   } finally {
     clearTimeout(timer);
     if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
   }
 }
 
-async function fetchRawHtmlViaCorsFallback(targetUrl, parentSignal) {
-  // Race all public CORS relays in parallel with independent 6s timeouts so one dead relay never hangs the proxy
+function isUsableHtmlPayload(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('{') && /"error"\s*:/.test(trimmed.slice(0, 200))) return false;
+  return /<html|<head|<body|<!doctype|<div|<main|<section|<p\b/i.test(trimmed.slice(0, 2000));
+}
+
+async function fetchRawHtmlViaCorsFallback(targetUrl, parentSignal, { allowBotChallenge = true } = {}) {
+  const validateHtml = (text, provider) => {
+    if (!isUsableHtmlPayload(text)) {
+      throw new Error(`Invalid HTML from ${provider}`);
+    }
+    if (!allowBotChallenge && isBotChallengeClient(text)) {
+      throw new Error(`Bot check from ${provider}`);
+    }
+    return text;
+  };
+
+  // Race live HTML relays in parallel (Jina HTML returns real rendered DOM + permissive CORS headers)
   const candidates = [
     async () => {
       const res = await fetchWithTimeout(
-        `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`,
+        `https://r.jina.ai/${targetUrl}`,
         parentSignal,
-        6000
+        12000,
+        { headers: { 'X-Return-Format': 'html' } }
       );
-      if (!res.ok) throw new Error(`CorsProxy ${res.status}`);
-      const text = await res.text();
-      if (!text.trim()) throw new Error('Empty CorsProxy body');
-      return { html: text, finalUrl: targetUrl, status: res.status, provider: 'CorsProxy' };
+      if (!res.ok) throw new Error(`Jina HTML ${res.status}`);
+      const text = validateHtml(await res.text(), 'Jina HTML');
+      return { html: text, finalUrl: targetUrl, status: res.status, provider: 'Jina Live HTML' };
     },
     async () => {
       const res = await fetchWithTimeout(
         `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
         parentSignal,
-        6000
+        6500
       );
       if (!res.ok) throw new Error(`AllOrigins Raw ${res.status}`);
-      const text = await res.text();
-      if (!text.trim()) throw new Error('Empty AllOrigins body');
+      const text = validateHtml(await res.text(), 'AllOrigins Raw');
       return { html: text, finalUrl: targetUrl, status: res.status, provider: 'AllOrigins Raw' };
     },
     async () => {
       const res = await fetchWithTimeout(
         `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
         parentSignal,
-        6000
+        6500
       );
       if (!res.ok) throw new Error(`AllOrigins ${res.status}`);
       const data = await res.json();
-      if (typeof data?.contents !== 'string' || !data.contents.trim()) {
+      if (typeof data?.contents !== 'string') {
         throw new Error('Empty AllOrigins JSON');
       }
+      const text = validateHtml(data.contents, 'AllOrigins');
       return {
-        html: data.contents,
+        html: text,
         finalUrl: data?.status?.url || targetUrl,
         status: data?.status?.http_code || 200,
         provider: 'AllOrigins',
@@ -438,11 +445,10 @@ async function fetchRawHtmlViaCorsFallback(targetUrl, parentSignal) {
       const res = await fetchWithTimeout(
         `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
         parentSignal,
-        6000
+        6500
       );
       if (!res.ok) throw new Error(`CodeTabs ${res.status}`);
-      const text = await res.text();
-      if (!text.trim()) throw new Error('Empty CodeTabs body');
+      const text = validateHtml(await res.text(), 'CodeTabs');
       return { html: text, finalUrl: targetUrl, status: res.status, provider: 'CodeTabs' };
     },
   ];
@@ -473,8 +479,12 @@ export default function WebProxyView({
 }) {
   const initialUrl = initialTarget?.url || HOME_URL;
   const initialMode = initialTarget?.viewMode || 'reader';
-  const [tabs, setTabs] = useState(() => [createProxyTab(initialUrl, initialMode)]);
-  const [activeTabId, setActiveTabId] = useState(() => tabs[0]?.id || 'tab-initial');
+  const initialTabRef = useRef(null);
+  if (!initialTabRef.current) {
+    initialTabRef.current = createProxyTab(initialUrl, initialMode);
+  }
+  const [tabs, setTabs] = useState(() => [initialTabRef.current]);
+  const [activeTabId, setActiveTabId] = useState(() => initialTabRef.current.id);
 
   const [addressInput, setAddressInput] = useState(initialUrl);
   const [navState, setNavState] = useState({ items: [], index: -1 });
@@ -500,6 +510,8 @@ export default function WebProxyView({
   const [viewportLoading, setViewportLoading] = useState(false);
   const [viewportError, setViewportError] = useState('');
   const [viewportSrcDoc, setViewportSrcDoc] = useState('');
+  const [viewportProvider, setViewportProvider] = useState('');
+  const [staticViewportMode, setStaticViewportMode] = useState('relay'); // 'relay' | 'direct'
   const [iframeBusy, setIframeBusy] = useState(false);
 
   const activeUrl = navState.index >= 0 ? navState.items[navState.index] : '';
@@ -642,12 +654,22 @@ export default function WebProxyView({
       .then((res) => {
         if (res.ok && res.isJson && res.data?.ok === true) {
           updateBackendStatus('server');
-        } else if (res.status === 404 || (!res.isJson && res.rawText.includes('<!doctype'))) {
+        } else if (
+          res.status === 404 ||
+          res.status === 405 ||
+          res.status === 501 ||
+          !res.isJson ||
+          /<!doctype|<html/i.test(res.rawText)
+        ) {
+          updateBackendStatus('static');
+        } else {
           updateBackendStatus('static');
         }
       })
       .catch(() => {
-        // Keep 'unknown' so loadReaderPage still attempts Express Proxy first
+        if (!controller.signal.aborted) {
+          updateBackendStatus('static');
+        }
       })
       .finally(() => clearTimeout(timer));
 
@@ -832,11 +854,27 @@ export default function WebProxyView({
       setIframeBusy(false);
       return;
     }
-    if (backendStatus !== 'static') {
+    if (backendStatus === 'unknown') {
+      setViewportLoading(true);
+      setViewportError('');
+      return;
+    }
+    if (backendStatus === 'server') {
+      setViewportLoading(false);
       setViewportError('');
       setViewportSrcDoc('');
+      setViewportProvider('Express Proxy');
       setIframeBusy(true);
       const autoClear = setTimeout(() => setIframeBusy(false), 9000);
+      return () => clearTimeout(autoClear);
+    }
+    if (staticViewportMode === 'direct') {
+      setViewportLoading(false);
+      setViewportError('');
+      setViewportSrcDoc('');
+      setViewportProvider('Direct Embed');
+      setIframeBusy(true);
+      const autoClear = setTimeout(() => setIframeBusy(false), 8000);
       return () => clearTimeout(autoClear);
     }
 
@@ -848,18 +886,24 @@ export default function WebProxyView({
       try {
         setViewportLoading(true);
         setViewportError('');
-        const rawHtmlResult = await fetchRawHtmlViaCorsFallback(activeUrl, controller.signal);
+        setViewportSrcDoc('');
+        const rawHtmlResult = await fetchRawHtmlViaCorsFallback(activeUrl, controller.signal, {
+          allowBotChallenge: false,
+        });
         if (!rawHtmlResult) {
-          throw new Error('This page could not be rendered inside Live Viewport on static hosting.');
+          throw new Error(
+            'This site blocked relay retrieval or showed a bot check. Try Direct Embed, switch to Direct Reader, or open the source site.'
+          );
         }
         if (!cancelled) {
+          setViewportProvider(rawHtmlResult.provider || 'Static Relay');
           setViewportSrcDoc(buildStaticViewportSrcDoc(rawHtmlResult.html, rawHtmlResult.finalUrl));
         }
       } catch (err) {
         if (!cancelled) {
           setViewportError(
             err?.name === 'AbortError'
-              ? 'Live Viewport timed out loading the page.'
+              ? 'Live Viewport timed out loading the page. Try Direct Embed or Retry.'
               : err?.message || 'Unable to load Live Viewport.'
           );
         }
@@ -877,7 +921,7 @@ export default function WebProxyView({
       clearTimeout(timeoutId);
       controller.abort();
     };
-  }, [activeUrl, viewMode, reloadNonce, backendStatus]);
+  }, [activeUrl, viewMode, reloadNonce, backendStatus, staticViewportMode]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -1566,46 +1610,120 @@ export default function WebProxyView({
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               className="bg-white dark:bg-slate-950 h-[64vh] min-h-[360px] sm:h-[660px] flex flex-col"
             >
-              {backendStatus === 'static' ? (
-                viewportLoading ? (
-                  <div className="flex-1 p-6 space-y-4 bg-white dark:bg-slate-900">
-                    <div className="h-8 w-1/3 rounded-lg bg-slate-200 dark:bg-slate-800 skeleton-shimmer" />
-                    <div className="h-full min-h-[480px] rounded-xl bg-slate-100 dark:bg-slate-800/60 skeleton-shimmer" />
-                  </div>
-                ) : viewportError ? (
-                  <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto space-y-3">
-                    <AlertTriangle className="w-8 h-8 text-rose-500" aria-hidden="true" />
-                    <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                      Live Viewport unavailable for this page
-                    </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">{viewportError}</p>
-                    <div className="flex items-center gap-2 pt-2">
+              {backendStatus === 'unknown' ? (
+                <div className="flex-1 p-6 space-y-4 bg-white dark:bg-slate-900">
+                  <div className="h-8 w-1/3 rounded-lg bg-slate-200 dark:bg-slate-800 skeleton-shimmer" />
+                  <div className="h-full min-h-[420px] rounded-xl bg-slate-100 dark:bg-slate-800/60 skeleton-shimmer" />
+                </div>
+              ) : backendStatus === 'static' ? (
+                <div className="flex flex-col flex-1 min-h-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-[11px]">
+                    <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-medium">
+                      <span className="font-semibold text-slate-800 dark:text-slate-100">
+                        Static Host Live Viewport
+                      </span>
+                      {viewportProvider && !viewportLoading && !viewportError && (
+                        <span className="text-slate-500 dark:text-slate-400">
+                          · {viewportProvider}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => setViewMode('reader')}
-                        className="px-4 py-2 min-h-[38px] rounded-xl accent-solid-btn text-xs font-bold cursor-pointer"
+                        onClick={() => setStaticViewportMode('relay')}
+                        aria-pressed={staticViewportMode === 'relay'}
+                        className={`px-2 py-1 rounded-md font-semibold cursor-pointer transition-colors ${
+                          staticViewportMode === 'relay'
+                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                        }`}
                       >
-                        Switch to Direct Reader
+                        Relay View
                       </button>
                       <button
                         type="button"
-                        onClick={handleReload}
-                        className="px-4 py-2 min-h-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                        onClick={() => setStaticViewportMode('direct')}
+                        aria-pressed={staticViewportMode === 'direct'}
+                        className={`px-2 py-1 rounded-md font-semibold cursor-pointer transition-colors ${
+                          staticViewportMode === 'direct'
+                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                        }`}
                       >
-                        Retry
+                        Direct Embed
                       </button>
                     </div>
                   </div>
-                ) : viewportSrcDoc ? (
-                  <iframe
-                    key={`srcdoc-${iframeTargetUrl}-${reloadNonce}`}
-                    srcDoc={viewportSrcDoc}
-                    title="Proxied Static Viewport"
-                    allow="fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; microphone"
-                    sandbox="allow-forms allow-scripts allow-popups allow-pointer-lock allow-modals allow-downloads"
-                    className="w-full h-full border-0 block bg-white"
-                  />
-                ) : null
+
+                  {staticViewportMode === 'direct' && iframeTargetUrl ? (
+                    <div className="relative w-full h-full flex-1">
+                      {iframeBusy && (
+                        <div className="absolute top-2.5 right-3 z-10 pointer-events-none inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/85 text-white text-xs font-medium shadow-md">
+                          <RotateCw className="w-3.5 h-3.5 animate-spin text-cyan-400" aria-hidden="true" />
+                          <span>Loading site...</span>
+                        </div>
+                      )}
+                      <iframe
+                        key={`direct-${iframeTargetUrl}-${reloadNonce}`}
+                        src={iframeTargetUrl}
+                        title="Direct Site Embed"
+                        onLoad={() => setIframeBusy(false)}
+                        onError={() => setIframeBusy(false)}
+                        allow="fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; microphone"
+                        allowFullScreen
+                        referrerPolicy="no-referrer"
+                        sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-pointer-lock allow-modals allow-downloads allow-presentation"
+                        className="w-full h-full border-0 block bg-white"
+                      />
+                    </div>
+                  ) : viewportLoading ? (
+                    <div className="flex-1 p-6 space-y-4 bg-white dark:bg-slate-900">
+                      <div className="h-8 w-1/3 rounded-lg bg-slate-200 dark:bg-slate-800 skeleton-shimmer" />
+                      <div className="h-full min-h-[420px] rounded-xl bg-slate-100 dark:bg-slate-800/60 skeleton-shimmer" />
+                    </div>
+                  ) : viewportError ? (
+                    <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto space-y-3">
+                      <AlertTriangle className="w-8 h-8 text-rose-500" aria-hidden="true" />
+                      <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                        Relay View blocked for this page
+                      </p>
+                      <p className="text-sm text-slate-600 dark:text-slate-400">{viewportError}</p>
+                      <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setStaticViewportMode('direct')}
+                          className="px-4 py-2 min-h-[38px] rounded-xl accent-solid-btn text-xs font-bold cursor-pointer"
+                        >
+                          Try Direct Embed
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setViewMode('reader')}
+                          className="px-4 py-2 min-h-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                        >
+                          Direct Reader
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleReload}
+                          className="px-4 py-2 min-h-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    </div>
+                  ) : viewportSrcDoc ? (
+                    <iframe
+                      key={`srcdoc-${iframeTargetUrl}-${reloadNonce}`}
+                      srcDoc={viewportSrcDoc}
+                      title="Proxied Static Viewport"
+                      allow="fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; microphone"
+                      sandbox="allow-forms allow-scripts allow-popups allow-pointer-lock allow-modals allow-downloads"
+                      className="w-full h-full border-0 block bg-white flex-1"
+                    />
+                  ) : null}
+                </div>
               ) : iframeTargetUrl ? (
                 <div className="relative w-full h-full flex-1">
                   {iframeBusy && (

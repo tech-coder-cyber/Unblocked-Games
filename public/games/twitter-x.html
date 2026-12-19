@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Twitter (X)</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="https://play-lh.googleusercontent.com/IsLsCD4eLC2CYvlkgTI6Z5TROj0BJIBgUF7BZ5eliTzyyTjqG_mbofeG4kw2s7oG_JZMSi5ErLz_qsDi169C8w=s0-br30"
+          referrerpolicy="no-referrer"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Twitter (X) launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="https://play-lh.googleusercontent.com/IsLsCD4eLC2CYvlkgTI6Z5TROj0BJIBgUF7BZ5eliTzyyTjqG_mbofeG4kw2s7oG_JZMSi5ErLz_qsDi169C8w=s0-br30"
+                referrerpolicy="no-referrer"
+                alt="Twitter (X) icon"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Social · Posts &amp; News · Web Proxy Gateway</div>
+              <h1>Twitter (X)</h1>
+              <p class="desc">Check trending posts, live news, sports updates, and replies on Twitter (X) through the proxy gateway.</p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">
+              ▶ Open Twitter / X (Proxy)
+            </button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">
+              Twitter / X (Proxy) Fullscreen
+            </button>
+            <button id="playAltInline" class="btn btn-secondary" type="button">
+              ▶ Open Mobile X (Backup)
+            </button>
+            <button id="playAltFullscreen" class="btn btn-secondary" type="button">
+              Mobile X (Backup) Fullscreen
+            </button>
+            <button id="openPrimaryProxyBtn" class="btn btn-secondary" type="button">
+              Open Twitter / X (Proxy) in Proxy Browser
+            </button>
+            <button id="openAltProxyBtn" class="btn btn-secondary" type="button">
+              Open Mobile X (Backup) in Proxy Browser
+            </button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary btn-full"
+              href="/api/proxy?url=https%3A%2F%2Fx.com%2F"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Proxied App in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Quick Controls</div>
+              <p>Neither now.gg nor CloudMoon hosts Twitter/X natively, so this routes directly to x.com through the Proxy Browser.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Proxy &amp; Static Hosts</div>
+              <p>Includes mobile.x.com as a lightweight backup mirror.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Twitter (X) is ready to launch.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      var PRIMARY_RAW = "https://x.com/";
+      var ALT_RAW = "https://mobile.x.com/";
+      var PRIMARY_PROXY = '/api/proxy?url=' + encodeURIComponent(PRIMARY_RAW);
+      var ALT_PROXY = ALT_RAW ? '/api/proxy?url=' + encodeURIComponent(ALT_RAW) : '';
+
+      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport' },
+              '*'
+            );
+            return;
+          }
+        } catch (e) {}
+        window.open(fallbackProxyUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      document.getElementById('openPrimaryProxyBtn')?.addEventListener('click', function () {
+        openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_PROXY);
+      });
+      document.getElementById('openAltProxyBtn')?.addEventListener('click', function () {
+        if (ALT_RAW) openTargetInProxyBrowser(ALT_RAW, ALT_PROXY);
+      });
+
+      window.initGameLauncher({
+        title: "Twitter (X)",
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: 'fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad',
+        allowScroll: true,
+        googleScriptUrl: PRIMARY_PROXY,
+        altUrl: ALT_PROXY,
+        readyNote: "Twitter (X) is ready to launch.",
+      });
+
+      // On static hosts without the Express /api/proxy backend, route seamlessly to Proxy Browser Live Viewport
+      fetch('/api/health', { method: 'GET' })
+        .then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || !ct.includes('application/json')) throw new Error('static');
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data || data.ok !== true) throw new Error('static');
+        })
+        .catch(function () {
+          var statusEl = document.getElementById('statusNote');
+          if (statusEl) {
+            statusEl.textContent = 'Static host detected — buttons open via Live Viewport Proxy.';
+          }
+          var newTab = document.getElementById('openNewTabLink');
+          if (newTab) newTab.href = PRIMARY_RAW;
+          ['playPrimaryInline', 'playPrimaryFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_RAW);
+            });
+          });
+          if (ALT_RAW) {
+            ['playAltInline', 'playAltFullscreen'].forEach(function (id) {
+              var btn = document.getElementById(id);
+              if (!btn) return;
+              var clone = btn.cloneNode(true);
+              btn.parentNode.replaceChild(clone, btn);
+              clone.addEventListener('click', function () {
+                openTargetInProxyBrowser(ALT_RAW, ALT_RAW);
+              });
+            });
+          }
+        });
+    </script>
+  </body>
+</html>

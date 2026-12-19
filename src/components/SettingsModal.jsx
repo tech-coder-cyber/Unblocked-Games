@@ -844,7 +844,7 @@ export default function SettingsModal({
                       <div className="space-y-3">
                         <ToggleRow
                           title="Enable Panic Shortcut (Shift + P)"
-                          description="Press Shift + P anywhere outside text boxes to quickly redirect the tab."
+                          description="Works everywhere — even while typing in search bars, forms, proxy pages, or playing games. Also shows a discreet quick-escape button during play."
                           checked={prefs.panicEnabled}
                           onChange={(val) => onUpdatePrefs({ panicEnabled: val })}
                         />

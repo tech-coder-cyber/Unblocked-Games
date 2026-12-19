@@ -1,11 +1,8 @@
-import { useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   LayoutGrid,
   Grid3x3,
-  Download,
-  HardDriveDownload,
-  ArrowRight,
   Shuffle,
   ArrowUpDown,
   FolderPlus,
@@ -30,175 +27,8 @@ const SORT_OPTIONS = [
   { id: 'newest', label: 'Newest' },
 ];
 
-function DownloadGridCard({
-  item,
-  index = 0,
-  isCompact,
-  showDescriptions,
-  visualQuality,
-  spotlightGlow,
-  reducedMotion,
-  onOpenDownloads,
-}) {
-  const cardRef = useRef(null);
-  const isLowQuality = visualQuality === 'low';
-  const isInstant = isLowQuality || reducedMotion;
-  const enable3D = !isLowQuality && spotlightGlow && !reducedMotion;
-  const maxTilt = visualQuality === 'ultra' ? 5.5 : visualQuality === 'high' ? 4.5 : 3.5;
-
-  const pointerX = useMotionValue(0.5);
-  const pointerY = useMotionValue(0.5);
-  const smoothX = useSpring(pointerX, { stiffness: 260, damping: 24 });
-  const smoothY = useSpring(pointerY, { stiffness: 260, damping: 24 });
-
-  const rotateX = useTransform(smoothY, [0, 1], [maxTilt, -maxTilt]);
-  const rotateY = useTransform(smoothX, [0, 1], [-maxTilt, maxTilt]);
-  const glowLeft = useTransform(smoothX, (v) => `${(v * 100).toFixed(1)}%`);
-  const glowTop = useTransform(smoothY, (v) => `${(v * 100).toFixed(1)}%`);
-  const glowBackground = useMotionTemplate`radial-gradient(280px circle at ${glowLeft} ${glowTop}, rgba(16, 185, 129, 0.24), transparent 68%)`;
-
-  const handlePointerMove = (e) => {
-    if (!enable3D || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    pointerX.set(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)));
-    pointerY.set(Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)));
-  };
-
-  const handlePointerLeave = () => {
-    pointerX.set(0.5);
-    pointerY.set(0.5);
-  };
-
-  return (
-    <motion.div
-      initial={isInstant ? false : { opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={
-        isInstant
-          ? { duration: 0 }
-          : {
-              duration: 0.24,
-              delay: Math.min(index, 8) * 0.03,
-              ease: [0.16, 1, 0.3, 1],
-            }
-      }
-      className="card-3d-wrap h-full"
-    >
-      <motion.article
-        ref={cardRef}
-        onPointerMove={enable3D ? handlePointerMove : undefined}
-        onPointerLeave={enable3D ? handlePointerLeave : undefined}
-        style={enable3D ? { rotateX, rotateY, transformStyle: 'preserve-3d' } : undefined}
-        whileHover={isInstant ? undefined : { y: -4 }}
-        transition={isInstant ? { duration: 0 } : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="card-cinema relative group h-full flex flex-col bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 hover:border-emerald-400/50 rounded-2xl overflow-hidden transition-colors duration-200"
-      >
-        {enable3D && (
-          <motion.div
-            aria-hidden="true"
-            style={{ background: glowBackground }}
-            className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-250 z-30"
-          />
-        )}
-
-        <a
-          href={item.downloadUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Download ${item.title}`}
-          className="card-media-box relative aspect-video w-full overflow-hidden bg-slate-950 cursor-pointer block"
-        >
-          {item.thumbnail &&
-            (item.imageFit === 'cover' ? (
-              <img
-                src={item.thumbnail}
-                alt={item.title}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]"
-              />
-            ) : (
-              <>
-                {!isLowQuality && (
-                  <img
-                    src={item.thumbnail}
-                    alt=""
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    className="cinema-blur-backdrop absolute inset-0 w-full h-full object-cover opacity-50 scale-115 transition-transform duration-300 group-hover:scale-120"
-                  />
-                )}
-                <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
-                <div className={`${item.imageFit === 'portrait' ? 'card-portrait-frame' : 'card-square-frame'} p-2`}>
-                  <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950 ring-1 ring-white/20 shadow-lg flex items-center justify-center">
-                    <img
-                      src={item.thumbnail}
-                      alt={item.title}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      className={`w-full h-full ${item.imageFit === 'portrait' ? 'object-cover' : 'object-contain'} transition-transform duration-300 ease-out group-hover:scale-[1.05]`}
-                    />
-                  </div>
-                </div>
-              </>
-            ))}
-        </a>
-
-        <div className={`relative z-10 flex flex-col flex-1 ${isCompact ? 'p-3 sm:p-4 gap-2 sm:gap-2.5' : 'p-4 sm:p-5 gap-2.5 sm:gap-3'}`}>
-          <div>
-            <h3 className={`font-display ${isCompact ? 'text-sm sm:text-base line-clamp-1' : 'text-base sm:text-[17px]'} font-semibold text-slate-900 dark:text-slate-50 leading-snug tracking-tight`}>
-              {item.title}
-            </h3>
-            <div className="mt-1 flex flex-wrap items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
-              <span className="accent-fg font-semibold">{item.category}</span>
-              <span aria-hidden="true">·</span>
-              <span>Download</span>
-              <span className={isCompact ? 'hidden sm:inline' : ''} aria-hidden="true">·</span>
-              <span className={isCompact ? 'hidden sm:inline' : ''}>{item.hostLabel || 'Drive'}</span>
-            </div>
-          </div>
-
-          {showDescriptions && (
-            <p className={`${isCompact ? 'hidden sm:line-clamp-2' : 'line-clamp-2'} text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1`}>
-              {item.description}
-            </p>
-          )}
-
-          <div className="mt-auto pt-2.5 sm:pt-3 flex items-center gap-2 border-t border-slate-100 dark:border-slate-800/80">
-            <motion.a
-              whileTap={{ scale: 0.97 }}
-              href={item.downloadUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`flex-1 inline-flex items-center justify-center gap-1.5 sm:gap-2 ${
-                isCompact ? 'px-2.5 sm:px-4 text-xs sm:text-sm' : 'px-4 text-sm'
-              } py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition-colors whitespace-nowrap`}
-            >
-              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{isCompact ? 'Get' : 'Download'}</span>
-            </motion.a>
-
-            {onOpenDownloads && (
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                onClick={() => onOpenDownloads(item.id)}
-                className="px-3 sm:px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
-              >
-                Details
-              </motion.button>
-            )}
-          </div>
-        </div>
-      </motion.article>
-    </motion.div>
-  );
-}
-
 export default function GameGrid({
   games,
-  downloads = [],
   categories,
   activeCategory,
   activeView,
@@ -227,10 +57,9 @@ export default function GameGrid({
   onResetFilters,
   onPlayGame,
   onToggleFavorite,
-  onOpenDownloads,
 }) {
   const isCompact = gridDensity === 'compact';
-  const totalCount = games.length + downloads.length;
+  const totalCount = games.length;
   const sortLabel = SORT_OPTIONS.find((opt) => opt.id === sortBy)?.label || 'A–Z';
 
   const [creatingPlaylist, setCreatingPlaylist] = useState(false);
@@ -612,58 +441,6 @@ export default function GameGrid({
                       onCreatePlaylist={onCreatePlaylist}
                     />
                   ))}
-                </div>
-              )}
-
-              {/* Downloadable Games Section */}
-              {downloads.length > 0 && (
-                <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200 dark:border-slate-800/90">
-                  <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-                    <div className="flex items-center gap-2.5">
-                      <HardDriveDownload className="w-5 h-5 accent-fg shrink-0" aria-hidden="true" />
-                      <div>
-                        <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
-                          Downloadable Games
-                        </h2>
-                        <p className="text-xs text-slate-600 dark:text-slate-400">
-                          Full desktop releases packaged for local download.
-                        </p>
-                      </div>
-                    </div>
-
-                    {onOpenDownloads && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenDownloads()}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold accent-fg hover:underline cursor-pointer"
-                      >
-                        <span>Open Downloadable Spotlight</span>
-                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-
-                  <div
-                    className={`grid ${
-                      isCompact
-                        ? 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4'
-                        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6'
-                    }`}
-                  >
-                    {downloads.map((item, idx) => (
-                      <DownloadGridCard
-                        key={item.id}
-                        item={item}
-                        index={idx}
-                        isCompact={isCompact}
-                        showDescriptions={showDescriptions}
-                        visualQuality={visualQuality}
-                        spotlightGlow={spotlightGlow}
-                        reducedMotion={reducedMotion}
-                        onOpenDownloads={onOpenDownloads}
-                      />
-                    ))}
-                  </div>
                 </div>
               )}
             </>

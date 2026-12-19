@@ -1,4 +1,4 @@
-// Subtle Web Audio API synthesized arcade UI sound effects (no external audio files)
+// Smooth Web Audio API synthesized UI sound effects (no external audio files)
 
 const DEFAULT_CONFIG = {
   enabled: true,
@@ -6,27 +6,62 @@ const DEFAULT_CONFIG = {
 };
 
 let audioCtx = null;
+let masterFilter = null;
+let masterBus = null;
 let config = { ...DEFAULT_CONFIG };
 let lastSfxTime = 0;
 let lastExplicitTime = 0;
+let clickStep = 0;
+let navStep = 0;
 
-function getAudioContext() {
+// Gentle warm pentatonic pitches for subtle variation when clicked repeatedly
+const CLICK_NOTES = [493.88, 523.25, 587.33, 523.25];
+const NAV_INTERVALS = [
+  [392.0, 523.25],
+  [440.0, 587.33],
+];
+
+function getAudioChain() {
   if (typeof window === 'undefined') return null;
   const AudioCtor = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtor) return null;
+
   if (!audioCtx) {
     try {
       audioCtx = new AudioCtor();
+
+      // Shared warm low-pass filter rolls off harsh upper partials
+      masterFilter = audioCtx.createBiquadFilter();
+      masterFilter.type = 'lowpass';
+      masterFilter.frequency.value = 1750;
+      masterFilter.Q.value = 0.6;
+
+      // Soft compressor keeps overlapping rapid clicks silky and even
+      if (typeof audioCtx.createDynamicsCompressor === 'function') {
+        masterBus = audioCtx.createDynamicsCompressor();
+        masterBus.threshold.value = -20;
+        masterBus.knee.value = 18;
+        masterBus.ratio.value = 4;
+        masterBus.attack.value = 0.008;
+        masterBus.release.value = 0.14;
+        masterFilter.connect(masterBus);
+        masterBus.connect(audioCtx.destination);
+      } else {
+        masterBus = masterFilter;
+        masterFilter.connect(audioCtx.destination);
+      }
     } catch {
       return null;
     }
   }
+
   if (audioCtx.state === 'suspended') {
     audioCtx.resume().catch(() => {
       // Autoplay policies may keep context suspended until a direct gesture
     });
   }
-  return audioCtx;
+
+  return masterFilter ? { ctx: audioCtx, dest: masterFilter } : null;
 }
 
 export function setSoundFxConfig(next = {}) {
@@ -43,90 +78,145 @@ export function getSoundFxConfig() {
   return { ...config };
 }
 
-function scheduleTone(ctx, { type = 'triangle', startFreq, endFreq, startOffset = 0, duration = 0.055, gain = 0.06 }) {
+function scheduleTone(
+  chain,
+  {
+    type = 'sine',
+    startFreq,
+    endFreq,
+    startOffset = 0,
+    attack = 0.012,
+    duration = 0.095,
+    gain = 0.45,
+    cutoff,
+  }
+) {
+  const { ctx, dest } = chain;
   const now = ctx.currentTime + startOffset;
   const osc = ctx.createOscillator();
   const amp = ctx.createGain();
 
   osc.type = type;
-  osc.frequency.setValueAtTime(Math.max(40, startFreq), now);
+  const safeStart = Math.max(60, startFreq);
+  osc.frequency.setValueAtTime(safeStart, now);
   if (endFreq && endFreq !== startFreq) {
-    osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(60, endFreq), now + duration * 0.85);
   }
 
-  const peak = Math.max(0.0005, gain * config.volume * 0.22);
+  // Smooth rounded envelope prevents clicks and harsh transients
+  const safeAttack = Math.min(attack, duration * 0.4);
+  const peak = Math.max(0.0004, gain * config.volume * 0.19);
   amp.gain.setValueAtTime(0.0001, now);
-  amp.gain.exponentialRampToValueAtTime(peak, now + 0.006);
+  amp.gain.linearRampToValueAtTime(peak, now + safeAttack);
+  amp.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * 0.35), now + safeAttack + (duration - safeAttack) * 0.42);
   amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-  osc.connect(amp);
-  amp.connect(ctx.destination);
+  let node = osc;
+  if (cutoff) {
+    const toneFilter = ctx.createBiquadFilter();
+    toneFilter.type = 'lowpass';
+    toneFilter.frequency.setValueAtTime(cutoff, now);
+    toneFilter.Q.value = 0.55;
+    node.connect(toneFilter);
+    node = toneFilter;
+  }
+
+  node.connect(amp);
+  amp.connect(dest);
 
   osc.start(now);
-  osc.stop(now + duration + 0.015);
+  osc.stop(now + duration + 0.03);
 }
 
 const SFX_RECIPES = {
-  // Subtle tactile blip for standard button clicks
-  click(ctx) {
-    scheduleTone(ctx, {
-      type: 'triangle',
-      startFreq: 540,
-      endFreq: 700,
-      duration: 0.042,
-      gain: 0.52,
-    });
-  },
+  // Soft water-drop tap with subtle melodic variation on repeated clicks
+  click(chain) {
+    const base = CLICK_NOTES[clickStep % CLICK_NOTES.length];
+    clickStep += 1;
+    const microShift = (Math.random() - 0.5) * 6;
+    const freq = base + microShift;
 
-  // Gentle upward 2-note chirp for navigation, tabs, and menu items
-  nav(ctx) {
-    scheduleTone(ctx, {
+    scheduleTone(chain, {
       type: 'sine',
-      startFreq: 440,
-      endFreq: 460,
+      startFreq: freq * 0.94,
+      endFreq: freq * 1.06,
+      attack: 0.01,
+      duration: 0.088,
+      gain: 0.46,
+      cutoff: 1600,
+    });
+    scheduleTone(chain, {
+      type: 'sine',
+      startFreq: freq * 0.5,
+      endFreq: freq * 0.52,
+      attack: 0.012,
+      duration: 0.075,
+      gain: 0.16,
+    });
+  },
+
+  // Warm airy 2-note fifth for navigation, tabs, and menu items
+  nav(chain) {
+    const [low, high] = NAV_INTERVALS[navStep % NAV_INTERVALS.length];
+    navStep += 1;
+    scheduleTone(chain, {
+      type: 'sine',
+      startFreq: low,
+      endFreq: low * 1.015,
       startOffset: 0,
-      duration: 0.045,
-      gain: 0.45,
+      attack: 0.012,
+      duration: 0.09,
+      gain: 0.34,
     });
-    scheduleTone(ctx, {
-      type: 'triangle',
-      startFreq: 660,
-      endFreq: 680,
-      startOffset: 0.036,
-      duration: 0.052,
-      gain: 0.36,
+    scheduleTone(chain, {
+      type: 'sine',
+      startFreq: high,
+      endFreq: high * 1.01,
+      startOffset: 0.048,
+      attack: 0.014,
+      duration: 0.115,
+      gain: 0.3,
     });
   },
 
-  // Light rising triad for opening modals, dropdowns, and drawers
-  open(ctx) {
-    scheduleTone(ctx, { type: 'sine', startFreq: 392, startOffset: 0, duration: 0.05, gain: 0.38 });
-    scheduleTone(ctx, { type: 'sine', startFreq: 523.25, startOffset: 0.032, duration: 0.055, gain: 0.4 });
-    scheduleTone(ctx, { type: 'triangle', startFreq: 659.25, startOffset: 0.064, duration: 0.075, gain: 0.34 });
+  // Velvety rising triad for opening modals, dropdowns, and drawers
+  open(chain) {
+    scheduleTone(chain, { type: 'sine', startFreq: 392.0, startOffset: 0, attack: 0.014, duration: 0.1, gain: 0.3 });
+    scheduleTone(chain, { type: 'sine', startFreq: 493.88, startOffset: 0.044, attack: 0.014, duration: 0.11, gain: 0.32 });
+    scheduleTone(chain, { type: 'sine', startFreq: 659.25, startOffset: 0.088, attack: 0.016, duration: 0.14, gain: 0.28 });
   },
 
-  // Soft falling chime for closing overlays, cancelling, or going back
-  close(ctx) {
-    scheduleTone(ctx, { type: 'sine', startFreq: 523.25, startOffset: 0, duration: 0.048, gain: 0.38 });
-    scheduleTone(ctx, { type: 'sine', startFreq: 349.23, startOffset: 0.038, duration: 0.062, gain: 0.34 });
+  // Calm falling interval for closing overlays, cancelling, or going back
+  close(chain) {
+    scheduleTone(chain, { type: 'sine', startFreq: 493.88, endFreq: 470, startOffset: 0, attack: 0.012, duration: 0.095, gain: 0.3 });
+    scheduleTone(chain, { type: 'sine', startFreq: 349.23, endFreq: 330, startOffset: 0.048, attack: 0.014, duration: 0.125, gain: 0.26 });
   },
 
-  // Bright confirmation chime when enabling toggles or saving favorites
-  toggleOn(ctx) {
-    scheduleTone(ctx, { type: 'triangle', startFreq: 587.33, startOffset: 0, duration: 0.048, gain: 0.44 });
-    scheduleTone(ctx, { type: 'sine', startFreq: 880, startOffset: 0.036, duration: 0.068, gain: 0.46 });
+  // Gentle glassy chime when enabling toggles or saving favorites
+  toggleOn(chain) {
+    scheduleTone(chain, { type: 'sine', startFreq: 523.25, startOffset: 0, attack: 0.012, duration: 0.095, gain: 0.36 });
+    scheduleTone(chain, { type: 'sine', startFreq: 783.99, startOffset: 0.046, attack: 0.014, duration: 0.135, gain: 0.32 });
   },
 
-  // Low subtle tick when disabling toggles or removing favorites
-  toggleOff(ctx) {
-    scheduleTone(ctx, { type: 'triangle', startFreq: 420, endFreq: 300, duration: 0.06, gain: 0.4 });
+  // Soft muted drop when disabling toggles or removing favorites
+  toggleOff(chain) {
+    scheduleTone(chain, {
+      type: 'sine',
+      startFreq: 392.0,
+      endFreq: 293.66,
+      attack: 0.012,
+      duration: 0.11,
+      gain: 0.34,
+      cutoff: 1200,
+    });
   },
 
-  // Subtle classic arcade coin/start flourish when launching a game
-  launch(ctx) {
-    scheduleTone(ctx, { type: 'triangle', startFreq: 523.25, startOffset: 0, duration: 0.055, gain: 0.46 });
-    scheduleTone(ctx, { type: 'triangle', startFreq: 659.25, startOffset: 0.05, duration: 0.06, gain: 0.5 });
-    scheduleTone(ctx, { type: 'sine', startFreq: 1046.5, startOffset: 0.1, duration: 0.14, gain: 0.52 });
+  // Smooth warm arcade chime when launching a game
+  launch(chain) {
+    scheduleTone(chain, { type: 'sine', startFreq: 440.0, startOffset: 0, attack: 0.014, duration: 0.11, gain: 0.34 });
+    scheduleTone(chain, { type: 'sine', startFreq: 554.37, startOffset: 0.06, attack: 0.014, duration: 0.12, gain: 0.36 });
+    scheduleTone(chain, { type: 'sine', startFreq: 880.0, startOffset: 0.12, attack: 0.018, duration: 0.22, gain: 0.32 });
+    scheduleTone(chain, { type: 'sine', startFreq: 659.25, startOffset: 0.12, attack: 0.018, duration: 0.2, gain: 0.18 });
   },
 };
 
@@ -137,17 +227,17 @@ export function playArcadeSfx(name = 'click', options = {}) {
   const recipe = SFX_RECIPES[name] || SFX_RECIPES.click;
   const nowMs = performance.now();
 
-  // Prevent double-firing when an explicit action triggers right before/after delegated click
+  // Prevent double-firing or harsh stacking when clicked rapidly
   if (!force) {
-    if (!explicit && nowMs - lastExplicitTime < 120) return;
-    if (nowMs - lastSfxTime < 32) return;
+    if (!explicit && nowMs - lastExplicitTime < 130) return;
+    if (nowMs - lastSfxTime < 48) return;
   }
 
-  const ctx = getAudioContext();
-  if (!ctx) return;
+  const chain = getAudioChain();
+  if (!chain) return;
 
   try {
-    recipe(ctx);
+    recipe(chain);
     lastSfxTime = nowMs;
     if (explicit) lastExplicitTime = nowMs;
   } catch {

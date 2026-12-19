@@ -80,6 +80,8 @@ export default function GamePlayer({
   onChangeStageResolution,
   onOpenAccount,
   onStatsChange,
+  panicEnabled = false,
+  onTriggerPanic,
 }) {
   const stageRef = useRef(null);
   const iframeRef = useRef(null);
@@ -651,18 +653,34 @@ export default function GamePlayer({
           }
         >
           {pseudoFullscreen && (
-            <button
-              type="button"
-              onClick={() => setPseudoFullscreen(false)}
+            <div
               style={{
                 top: 'max(12px, env(safe-area-inset-top))',
                 right: 'max(12px, env(safe-area-inset-right))',
               }}
-              className="fixed z-[10000] inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-950/85 hover:bg-slate-900 text-white border border-white/25 text-xs font-bold shadow-2xl backdrop-blur-md cursor-pointer"
+              className="fixed z-[10000] flex items-center gap-2"
             >
-              <Minimize2 className="w-4 h-4" aria-hidden="true" />
-              <span>Exit Fullscreen</span>
-            </button>
+              {panicEnabled && onTriggerPanic && (
+                <button
+                  type="button"
+                  data-sfx="none"
+                  onClick={onTriggerPanic}
+                  title="Panic Escape (Shift + P)"
+                  aria-label="Panic Escape"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-300/40 text-xs font-bold shadow-2xl backdrop-blur-md cursor-pointer"
+                >
+                  <span>Esc</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setPseudoFullscreen(false)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-950/85 hover:bg-slate-900 text-white border border-white/25 text-xs font-bold shadow-2xl backdrop-blur-md cursor-pointer"
+              >
+                <Minimize2 className="w-4 h-4" aria-hidden="true" />
+                <span>Exit Fullscreen</span>
+              </button>
+            </div>
           )}
           <AnimatePresence>
             {isLoading && (

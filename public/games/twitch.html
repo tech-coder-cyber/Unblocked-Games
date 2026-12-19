@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Twitch</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="https://play-lh.googleusercontent.com/ii5k3zcHiswGTgLkaQJDUm_nVBR_mo8u_M2M7oPWYuQWm8aviaSLd_ldf8PO_U1-lOdVLzZ6DARs_UxMG9sL=s0-br30"
+          referrerpolicy="no-referrer"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Twitch launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="https://play-lh.googleusercontent.com/ii5k3zcHiswGTgLkaQJDUm_nVBR_mo8u_M2M7oPWYuQWm8aviaSLd_ldf8PO_U1-lOdVLzZ6DARs_UxMG9sL=s0-br30"
+                referrerpolicy="no-referrer"
+                alt="Twitch icon"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Social · Live Streaming · Web Proxy Gateway</div>
+              <h1>Twitch</h1>
+              <p class="desc">Watch live gaming streams, esports tournaments, and creators with chat via the proxy browser gateway.</p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">
+              ▶ Open Twitch (Proxy)
+            </button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">
+              Twitch (Proxy) Fullscreen
+            </button>
+            <button id="playAltInline" class="btn btn-secondary" type="button">
+              ▶ Open Twitch Mobile (Fast Mirror)
+            </button>
+            <button id="playAltFullscreen" class="btn btn-secondary" type="button">
+              Twitch Mobile (Fast Mirror) Fullscreen
+            </button>
+            <button id="openPrimaryProxyBtn" class="btn btn-secondary" type="button">
+              Open Twitch (Proxy) in Proxy Browser
+            </button>
+            <button id="openAltProxyBtn" class="btn btn-secondary" type="button">
+              Open Twitch Mobile (Fast Mirror) in Proxy Browser
+            </button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary btn-full"
+              href="/api/proxy?url=https%3A%2F%2Fwww.twitch.tv%2F"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Proxied App in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Quick Controls</div>
+              <p>Twitch is not hosted natively on now.gg or CloudMoon, so this opens the mobile/desktop web player through the proxy gateway.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Proxy &amp; Static Hosts</div>
+              <p>Includes m.twitch.tv as a lighter backup mirror for slower connections.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Twitch is ready to launch.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      var PRIMARY_RAW = "https://www.twitch.tv/";
+      var ALT_RAW = "https://m.twitch.tv/";
+      var PRIMARY_PROXY = '/api/proxy?url=' + encodeURIComponent(PRIMARY_RAW);
+      var ALT_PROXY = ALT_RAW ? '/api/proxy?url=' + encodeURIComponent(ALT_RAW) : '';
+
+      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport' },
+              '*'
+            );
+            return;
+          }
+        } catch (e) {}
+        window.open(fallbackProxyUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      document.getElementById('openPrimaryProxyBtn')?.addEventListener('click', function () {
+        openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_PROXY);
+      });
+      document.getElementById('openAltProxyBtn')?.addEventListener('click', function () {
+        if (ALT_RAW) openTargetInProxyBrowser(ALT_RAW, ALT_PROXY);
+      });
+
+      window.initGameLauncher({
+        title: "Twitch",
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: 'fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad',
+        allowScroll: true,
+        googleScriptUrl: PRIMARY_PROXY,
+        altUrl: ALT_PROXY,
+        readyNote: "Twitch is ready to launch.",
+      });
+
+      // On static hosts without the Express /api/proxy backend, route seamlessly to Proxy Browser Live Viewport
+      fetch('/api/health', { method: 'GET' })
+        .then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || !ct.includes('application/json')) throw new Error('static');
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data || data.ok !== true) throw new Error('static');
+        })
+        .catch(function () {
+          var statusEl = document.getElementById('statusNote');
+          if (statusEl) {
+            statusEl.textContent = 'Static host detected — buttons open via Live Viewport Proxy.';
+          }
+          var newTab = document.getElementById('openNewTabLink');
+          if (newTab) newTab.href = PRIMARY_RAW;
+          ['playPrimaryInline', 'playPrimaryFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_RAW);
+            });
+          });
+          if (ALT_RAW) {
+            ['playAltInline', 'playAltFullscreen'].forEach(function (id) {
+              var btn = document.getElementById(id);
+              if (!btn) return;
+              var clone = btn.cloneNode(true);
+              btn.parentNode.replaceChild(clone, btn);
+              clone.addEventListener('click', function () {
+                openTargetInProxyBrowser(ALT_RAW, ALT_RAW);
+              });
+            });
+          }
+        });
+    </script>
+  </body>
+</html>

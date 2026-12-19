@@ -7,8 +7,8 @@ import {
   Crown,
   Gamepad2,
   Globe,
-  HardDriveDownload,
   Layers,
+  Smartphone,
   MonitorDown,
   Music2,
   Newspaper,
@@ -37,14 +37,14 @@ export default function Header({
   authUser = null,
   isSiteOwner = false,
   totalGames = 0,
-  totalDownloads = 0,
+  totalApps = 0,
   totalCategories = 0,
   favoritesCount = 0,
   onlineCount = 0,
   onSearchChange,
   onSelectLanding,
   onSelectAllGames,
-  onSelectDownloads,
+  onSelectApps,
   onSelectView,
   onSelectProxy,
   onSelectMiscTools,
@@ -62,7 +62,7 @@ export default function Header({
   const mobileInputRef = useRef(null);
 
   const inCatalog = currentScreen === 'catalog' && !activeGameId;
-  const inDownloads = currentScreen === 'downloads' && !activeGameId;
+  const inApps = currentScreen === 'apps' && !activeGameId;
   const inMisc = !activeGameId && (currentScreen === 'proxy' || currentScreen === 'misc-tools');
 
   useEffect(() => {
@@ -209,13 +209,13 @@ export default function Header({
                   type="button"
                   onClick={() => {
                     setMiscOpen(false);
-                    onSelectDownloads();
+                    onSelectApps?.();
                   }}
                   className="hidden sm:inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-                  title="View downloadable games"
+                  title="Browse social media apps"
                 >
-                  <HardDriveDownload className="w-3 h-3 text-emerald-500 shrink-0" aria-hidden="true" />
-                  <span>{totalDownloads} Downloadable</span>
+                  <Smartphone className="w-3 h-3 text-cyan-500 shrink-0" aria-hidden="true" />
+                  <span>{totalApps} Apps</span>
                 </button>
 
                 <span className="hidden md:inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">
@@ -286,12 +286,12 @@ export default function Header({
             type="button"
             onClick={() => {
               setMiscOpen(false);
-              onSelectDownloads();
+              onSelectApps?.();
             }}
-            className={`hidden sm:inline-flex items-center gap-1.5 ${navLinkClass(inDownloads)}`}
+            className={`hidden sm:inline-flex items-center gap-1.5 ${navLinkClass(inApps)}`}
           >
-            <span>Downloadable Games</span>
-            {renderActiveBar(inDownloads)}
+            <span>Apps</span>
+            {renderActiveBar(inApps)}
           </button>
 
           <button
@@ -352,16 +352,16 @@ export default function Header({
                       role="menuitem"
                       onClick={() => {
                         setMiscOpen(false);
-                        onSelectDownloads();
+                        onSelectApps?.();
                       }}
                       className={`sm:hidden w-full px-3.5 py-2 flex items-center gap-3 text-left text-sm transition-colors cursor-pointer ${
-                        inDownloads
+                        inApps
                           ? 'accent-soft-box font-semibold'
                           : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
-                      <HardDriveDownload className="w-4 h-4 shrink-0 text-emerald-500" aria-hidden="true" />
-                      <span>Downloadable Games ({totalDownloads})</span>
+                      <Smartphone className="w-4 h-4 shrink-0 text-cyan-500" aria-hidden="true" />
+                      <span>Apps ({totalApps})</span>
                     </button>
                     <button
                       type="button"

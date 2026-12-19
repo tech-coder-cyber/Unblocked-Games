@@ -334,6 +334,24 @@ function buildStaticViewportSrcDoc(html, finalUrl) {
       window.parent.postMessage({ type: 'RECESS_PROXY_NAV', url: target.href }, '*');
     } catch(err) {}
   }, true);
+
+  function forwardPanic(e) {
+    if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = String(e.key || '');
+    if (k !== 'P' && k !== 'p' && e.code !== 'KeyP') return;
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'RECESS_PANIC' }, '*');
+      }
+      if (window.top && window.top !== window && window.top !== window.parent) {
+        window.top.postMessage({ type: 'RECESS_PANIC' }, '*');
+      }
+    } catch(err) {}
+  }
+  window.addEventListener('keydown', forwardPanic, true);
+  document.addEventListener('keydown', forwardPanic, true);
 })();
 </script>`;
 

@@ -513,16 +513,46 @@ const gamesCatalog = {
       }
     },
     {
+      "id": "bloons-td-4",
+      "title": "Bloons TD 4",
+      "category": "Strategy",
+      "players": "1 Player",
+      "difficulty": "Tower Defense",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Defend classic tracks with dart monkeys, tack shooters, boomerang throwers, and super monkeys across escalating waves of bloons.",
+      "tip": "Place tack shooters inside tight loops and save up for banana farms early to afford late-game super monkeys.",
+      "note": "Launches classic Bloons TD 4 via CrazyGames proxy with Bloons TD Battles 2 on now.gg as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fwww.crazygames.com%2Fgame%2Fbloons-tower-defense-4",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Place & Upgrade Towers"
+        },
+        {
+          "key": "Space",
+          "action": "Start Next Wave"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQHXcPvh8mOBqloaqTmUL7SHhkkLhQ-JozgSSI8WKpzGA&s=10",
+      "iframeHtml": "<iframe src=\"./games/bloons-td-4.html\" title=\"Bloons TD 4\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/bloons-td-4.html",
+        "title": "Bloons TD 4",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "bloons-td-6",
-      "title": "Bloons TD 6",
+      "title": "Bloons TD Battles 2",
       "category": "Strategy",
       "players": "1-2 Players",
       "difficulty": "Tower Defense",
       "featured": false,
       "imageFit": "cover",
-      "description": "Build monkey defenses, unlock upgrades, and pop waves of incoming bloons before they break through your track.",
-      "tip": "Place dart monkeys at track bends for maximum popping coverage, then invest early in camo detection.",
-      "note": "Since paid BTD6 is not hosted free in-browser, this launches Bloons TD Battles 2 via now.gg proxy with a Bloons TD 4 backup mirror.",
+      "description": "Go head-to-head in real-time tower defense arenas, build upgraded monkey defenses, and send bloon rushes to overwhelm your opponent.",
+      "tip": "Balance eco bloon sends with early camo and lead defense so you stay ahead in cash without leaking lives.",
+      "note": "Launches Bloons TD Battles 2 via now.gg proxy with Bloons TD 4 as a backup mirror.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fninja-kiwi%2F1403%2Fbloons-td-battles-2.html",
       "controls": [
         {
@@ -534,11 +564,11 @@ const gamesCatalog = {
           "action": "Send Next Round"
         }
       ],
-      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTj64gVxXcPBtO56xby4I5X2-gIvxioKEFoaH3Gj8E7Op32Ud03K6F4yR4y&s=10",
-      "iframeHtml": "<iframe src=\"./games/bloons-td-6.html\" title=\"Bloons TD 6\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "thumbnail": "https://play-lh.googleusercontent.com/3ahFD2gy5v5MjJO0G2DaWxxs_g_T4UPSv4fltB-IVX7R6Mg2CsN6RSjJ5MV_G3cLuTnP5h3kA_g_oohVz8Lgpd0",
+      "iframeHtml": "<iframe src=\"./games/bloons-td-6.html\" title=\"Bloons TD Battles 2\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
       "iframe": {
         "src": "./games/bloons-td-6.html",
-        "title": "Bloons TD 6",
+        "title": "Bloons TD Battles 2",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -904,6 +934,36 @@ const gamesCatalog = {
       }
     },
     {
+      "id": "discord",
+      "title": "Discord",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Chat, join servers, message friends, and hang out in voice channels through now.gg cloud streaming with CloudMoon as a backup mirror.",
+      "tip": "Click inside the cloud screen once loaded to focus keyboard typing, or switch to the CloudMoon backup mirror if now.gg is busy.",
+      "note": "Launches Discord via now.gg proxy with CloudMoon (com.discord) as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fdiscord-inc-%2F1430%2Fdiscord-talk-chat-hang-out.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Browse Servers & Chats"
+        },
+        {
+          "key": "Keyboard",
+          "action": "Type Messages"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/w2DdjDHGSj3DQElQQM0_J3PsNsALS-WD3CBeH0aXOYceR-F3aT02gFonhoFzz-Tc9ec8Dx9cLqh48-tzIFcP=w240-h480-rw",
+      "iframeHtml": "<iframe src=\"./games/discord.html\" title=\"Discord\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/discord.html",
+        "title": "Discord",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "drift-boss",
       "title": "Drift Boss",
       "category": "Racing",
@@ -1050,6 +1110,36 @@ const gamesCatalog = {
         "src": "./games/elastic-man.html",
         "title": "Elastic Man",
         "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "facebook",
+      "title": "Facebook",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Scroll your feed, check groups, watch Reels, and message friends via now.gg cloud streaming with a CloudMoon backup mirror.",
+      "tip": "Use Fullscreen for a comfortable mobile or desktop viewport, and try the CloudMoon backup if the first mirror times out.",
+      "note": "Launches Facebook via now.gg proxy with CloudMoon (com.facebook.katana) as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fmeta-platforms-inc%2F1226%2Ffacebook.html",
+      "controls": [
+        {
+          "key": "Scroll / Swipe",
+          "action": "Browse Feed & Reels"
+        },
+        {
+          "key": "Click / Tap",
+          "action": "Open Posts & Groups"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/12KEJDhgk6oyE1VgmfCuFzFrQripZ_endElbvEhU1rZawQgV3RI-v3II8fDslI1sdC_WKBkmtxS3jxuIihk33Q=w240-h480-rw",
+      "iframeHtml": "<iframe src=\"./games/facebook.html\" title=\"Facebook\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/facebook.html",
+        "title": "Facebook",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
       }
     },
     {
@@ -1515,6 +1605,45 @@ const gamesCatalog = {
       }
     },
     {
+      "id": "grand-theft-auto-san-andreas",
+      "title": "Grand Theft Auto: San Andreas",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Open World",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Return to Grove Street and explore Los Santos, San Fierro, and Las Venturas in this browser-compiled open-world port. Bypasses Pizza Edition to load the game engine host directly.",
+      "tip": "If the embedded player reports a SharedArrayBuffer or cross-origin isolation error, use Open in New Tab inside the launcher for full WebAssembly thread support.",
+      "note": "Because this port streams 4.68 GB across 415 game files plus a 95 MB WebAssembly binary CORS-locked to ported2browser.pages.dev, it cannot be bundled locally—so the launcher loads that host directly with mirror and proxy fallbacks.",
+      "warning": "This game is intended for mature audiences and contains crude or violent themes. Play at your own discretion.",
+      "externalUrl": "https://ported2browser.pages.dev/games/san-andreas/",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move & Steer"
+        },
+        {
+          "key": "Mouse",
+          "action": "Camera & Aim (Pointer Lock)"
+        },
+        {
+          "key": "Space / Shift",
+          "action": "Jump / Sprint"
+        },
+        {
+          "key": "F / Enter",
+          "action": "Enter / Exit Vehicle"
+        }
+      ],
+      "thumbnail": "./games/covers/gta-san-andreas.jpg",
+      "iframeHtml": "<iframe src=\"./games/gta-san-andreas.html\" title=\"Grand Theft Auto: San Andreas\" allow=\"autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; accelerometer; gyroscope; cross-origin-isolated; pointer-lock\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gta-san-andreas.html",
+        "title": "Grand Theft Auto: San Andreas",
+        "allow": "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; accelerometer; gyroscope; cross-origin-isolated; pointer-lock"
+      }
+    },
+    {
       "id": "grand-theft-auto-vice-city",
       "title": "Grand Theft Auto: Vice City",
       "category": "Action",
@@ -1818,6 +1947,36 @@ const gamesCatalog = {
       }
     },
     {
+      "id": "instagram",
+      "title": "Instagram",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Browse Stories, swipe through Reels, explore photos, and message friends using now.gg cloud streaming with a CloudMoon backup mirror.",
+      "tip": "Tap Fullscreen on phones or tablets for the cleanest vertical feed experience.",
+      "note": "Launches Instagram via now.gg proxy with CloudMoon (com.instagram.android) as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Finstagram%2F1228%2Finstagram.html",
+      "controls": [
+        {
+          "key": "Scroll / Swipe",
+          "action": "Feed, Stories & Reels"
+        },
+        {
+          "key": "Click / Tap",
+          "action": "Like, Comment & DMs"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/yHi59jmO_lVamcyJ1i3rM1_E8bAiAspShnGjjURq05ipQQSUksO3QVEsXTegRSqul038-4YNA7O644XAcx251Q=w240-h480-rw",
+      "iframeHtml": "<iframe src=\"./games/instagram.html\" title=\"Instagram\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/instagram.html",
+        "title": "Instagram",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "krunker",
       "title": "Krunker",
       "category": "Shooter",
@@ -1881,14 +2040,14 @@ const gamesCatalog = {
     },
     {
       "id": "minecraft",
-      "title": "Minecraft",
+      "title": "Minecraft Education",
       "category": "Sandbox",
       "players": "Multiplayer",
       "difficulty": "Sandbox Classic",
       "featured": false,
       "imageFit": "cover",
-      "description": "Mine blocks, craft gear, and build sprawling worlds through the cloud proxy. Note: Eaglercraft 1.5.2 (Java-style browser edition) is also available separately in the catalog.",
-      "tip": "Try Eaglercraft 1.5.2 in the catalog for classic offline Java-style gameplay, or CloudMoon here for modern cloud Minecraft.",
+      "description": "Explore blocky worlds, build creative projects, and experiment with chemistry and coding in Minecraft Education via cloud proxy. Note: Eaglercraft 1.5.2 is also available separately in the catalog.",
+      "tip": "Try Eaglercraft 1.5.2 in the catalog for classic offline Java-style gameplay, or CloudMoon here for Minecraft Education.",
       "note": "Launches Minecraft Education via CloudMoon proxy with now.gg Paper Minecraft as backup.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.mojang.minecraftedu%2F",
       "controls": [
@@ -1901,11 +2060,11 @@ const gamesCatalog = {
           "action": "Mine, Place & Inventory"
         }
       ],
-      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTS-LUj-6uIsitRDel5kHcP2fEU3seXCn8mUGEDzblZIw&s=10",
-      "iframeHtml": "<iframe src=\"./games/minecraft.html\" title=\"Minecraft\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiTvfquFdJSji9GwZ_QVvGrauLtEOtNenZp2sw6zgC4_UpuGzE8OLnx1U&s=10",
+      "iframeHtml": "<iframe src=\"./games/minecraft.html\" title=\"Minecraft Education\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
       "iframe": {
         "src": "./games/minecraft.html",
-        "title": "Minecraft",
+        "title": "Minecraft Education",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -2032,6 +2191,36 @@ const gamesCatalog = {
         "src": "./games/paper-minecraft.html",
         "title": "Paper Minecraft",
         "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "pinterest",
+      "title": "Pinterest",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "CloudMoon",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Discover inspiration, outfits, wallpapers, art references, and DIY ideas via CloudMoon cloud streaming or the Pinterest web proxy mirror.",
+      "tip": "Pinterest is hosted on CloudMoon (not now.gg). If cloud streaming is busy, switch to the Web Proxy backup.",
+      "note": "Launches Pinterest via CloudMoon (com.pinterest) with the official Pinterest web site as a proxied backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.pinterest%2F",
+      "controls": [
+        {
+          "key": "Scroll / Swipe",
+          "action": "Browse Pins & Boards"
+        },
+        {
+          "key": "Search Bar",
+          "action": "Find Ideas & Art"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/VExMwhu9Fe5kz72YnPWP6mHrNA5WfgZ-PJMnBnQmXFpLncTAOaaHtK4b8w7b2xxGxtqycDatYslVyNSLucl9QA=w240-h480-rw",
+      "iframeHtml": "<iframe src=\"./games/pinterest.html\" title=\"Pinterest\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/pinterest.html",
+        "title": "Pinterest",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
       }
     },
     {
@@ -2192,6 +2381,36 @@ const gamesCatalog = {
         "src": "./games/rage.html",
         "title": "Rage",
         "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "reddit",
+      "title": "Reddit",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "Proxy Gateway",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Browse communities, memes, gaming threads, and discussions directly through the web proxy browser.",
+      "tip": "Reddit is not hosted natively on now.gg or CloudMoon, so this opens Reddit through the proxy gateway or Proxy Browser Live Viewport.",
+      "note": "Uses old.reddit.com as a lightweight backup mirror that loads faster over proxies.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fwww.reddit.com%2F",
+      "controls": [
+        {
+          "key": "Scroll",
+          "action": "Browse Subreddits"
+        },
+        {
+          "key": "Click / Tap",
+          "action": "Open Threads & Comments"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/8FVS0kvM60JwqZWRNzBIlwrZZxJa8vpli8IWaaTo8QXRe1PHmCNJ8UpWoXkGPV3jKEaTY2OVAeYoisOnGJXY=s0-br30",
+      "iframeHtml": "<iframe src=\"./games/reddit.html\" title=\"Reddit\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/reddit.html",
+        "title": "Reddit",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
       }
     },
     {
@@ -2485,6 +2704,36 @@ const gamesCatalog = {
       }
     },
     {
+      "id": "snapchat",
+      "title": "Snapchat",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "Proxy Gateway",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Chat with friends, check Stories, and send Snaps on desktop or mobile via Snapchat Web through the proxy gateway.",
+      "tip": "now.gg’s old Snapchat link redirects to Aptoide, so this routes to Snapchat Web via the proxy gateway and Proxy Browser.",
+      "note": "Launches web.snapchat.com via proxy; on static hosts it opens seamlessly in the Live Viewport Proxy Browser.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.snapchat.com%2F",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Chat & View Stories"
+        },
+        {
+          "key": "Keyboard",
+          "action": "Send Messages"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/pcsb/AEecphatba67TG6R9zz09NhNZYaAV7jg38VqeYBg6Rnp0LpyVzr27DgoU3Sdle99_8Od_g6hxRkO9bvW5PkzPjeWKU6Gh6CaOGL1=s0-br30",
+      "iframeHtml": "<iframe src=\"./games/snapchat.html\" title=\"Snapchat\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/snapchat.html",
+        "title": "Snapchat",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "snow-rider-3d",
       "title": "Snow Rider 3D",
       "category": "Racing",
@@ -2695,6 +2944,36 @@ const gamesCatalog = {
         "src": "./games/speed-per-click.html",
         "title": "Speed Per Click",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "spotify",
+      "title": "Spotify",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "CloudMoon",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Stream playlists, albums, and podcasts via CloudMoon cloud streaming or open Spotify Web Player through the proxy backup.",
+      "tip": "Spotify is hosted on CloudMoon (not now.gg). If you want direct audio playback without stream lag, try the Web Player backup.",
+      "note": "Launches Spotify via CloudMoon (com.spotify.music) with open.spotify.com as a proxied backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.spotify.music%2F",
+      "controls": [
+        {
+          "key": "Click / Tap",
+          "action": "Play Songs & Playlists"
+        },
+        {
+          "key": "Search",
+          "action": "Find Artists & Podcasts"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/IzQgYCcnCFCD08GR-3bdtcT8xzOvrNkC84avGT5CwTX2VIqmTmKKJcP_Cd4JoBOdmCMlTndlOzV6hrthg2fOWA=w240-h480-rw",
+      "iframeHtml": "<iframe src=\"./games/spotify.html\" title=\"Spotify\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/spotify.html",
+        "title": "Spotify",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
       }
     },
     {
@@ -2996,6 +3275,36 @@ const gamesCatalog = {
       }
     },
     {
+      "id": "tiktok",
+      "title": "TikTok",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Watch trending short videos, browse your For You feed, and explore creators through now.gg cloud streaming with a CloudMoon backup.",
+      "tip": "Swipe up or use the Down Arrow key to move to the next video once the stream loads.",
+      "note": "Launches TikTok via now.gg proxy with CloudMoon (com.zhiliaoapp.musically) as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Ftiktok%2F4478%2Ftiktok.html",
+      "controls": [
+        {
+          "key": "Swipe / Arrow Down",
+          "action": "Next Video"
+        },
+        {
+          "key": "Click / Tap",
+          "action": "Pause, Like & Comments"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/2o7iuqPe-0msP3DvNhzoOgNo4eZ6GkL_RtGVeKyBn5UBQAW5cw-GW5V3wDOHB1yTQuqWzrFLFOv2u4_5ea1uhg=w240-h480-rw",
+      "iframeHtml": "<iframe src=\"./games/tiktok.html\" title=\"TikTok\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/tiktok.html",
+        "title": "TikTok",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "time-shooter-2",
       "title": "Time Shooter 2",
       "category": "Action",
@@ -3070,6 +3379,66 @@ const gamesCatalog = {
       }
     },
     {
+      "id": "twitch",
+      "title": "Twitch",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "Proxy Gateway",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Watch live gaming streams, esports tournaments, and creators with chat via the proxy browser gateway.",
+      "tip": "Twitch is not hosted natively on now.gg or CloudMoon, so this opens the mobile/desktop web player through the proxy gateway.",
+      "note": "Includes m.twitch.tv as a lighter backup mirror for slower connections.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fwww.twitch.tv%2F",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Pick Streams & Categories"
+        },
+        {
+          "key": "Keyboard",
+          "action": "Chat in Live Channels"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/ii5k3zcHiswGTgLkaQJDUm_nVBR_mo8u_M2M7oPWYuQWm8aviaSLd_ldf8PO_U1-lOdVLzZ6DARs_UxMG9sL=s0-br30",
+      "iframeHtml": "<iframe src=\"./games/twitch.html\" title=\"Twitch\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/twitch.html",
+        "title": "Twitch",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "twitter-x",
+      "title": "Twitter (X)",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "Proxy Gateway",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Check trending posts, live news, sports updates, and replies on Twitter (X) through the proxy gateway.",
+      "tip": "Neither now.gg nor CloudMoon hosts Twitter/X natively, so this routes directly to x.com through the Proxy Browser.",
+      "note": "Includes mobile.x.com as a lightweight backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fx.com%2F",
+      "controls": [
+        {
+          "key": "Scroll / Swipe",
+          "action": "Browse Timeline & Trends"
+        },
+        {
+          "key": "Click / Tap",
+          "action": "Open Replies & Media"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/IsLsCD4eLC2CYvlkgTI6Z5TROj0BJIBgUF7BZ5eliTzyyTjqG_mbofeG4kw2s7oG_JZMSi5ErLz_qsDi169C8w=s0-br30",
+      "iframeHtml": "<iframe src=\"./games/twitter-x.html\" title=\"Twitter (X)\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/twitter-x.html",
+        "title": "Twitter (X)",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "volley-random",
       "title": "Volley Random",
       "category": "Sports",
@@ -3130,6 +3499,66 @@ const gamesCatalog = {
         "src": "./games/wbwwb.html",
         "title": "WBWWB",
         "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "whatsapp",
+      "title": "WhatsApp",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "CloudMoon",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Message friends and keep up with group chats through CloudMoon cloud streaming or WhatsApp Web via the proxy backup.",
+      "tip": "WhatsApp is hosted on CloudMoon (not now.gg). Try the WhatsApp Web backup if you prefer scanning a QR code in-browser.",
+      "note": "Launches WhatsApp via CloudMoon (com.whatsapp) with web.whatsapp.com as a proxied backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.whatsapp%2F",
+      "controls": [
+        {
+          "key": "Click / Tap",
+          "action": "Open Chats & Groups"
+        },
+        {
+          "key": "Keyboard",
+          "action": "Type Messages"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/Gqxk4T0uZsDwFp07DE-508hkyvcNmgFuRwPiwTEfF7D7OzGv1FdHDzEyMxNsSBZLOJlGpe3ULvVM2RgrRAlBqA=w240-h480-rw",
+      "iframeHtml": "<iframe src=\"./games/whatsapp.html\" title=\"WhatsApp\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/whatsapp.html",
+        "title": "WhatsApp",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "youtube",
+      "title": "YouTube",
+      "category": "Social",
+      "players": "Social App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Watch videos, music, livestreams, and Shorts via now.gg cloud streaming with a CloudMoon backup mirror.",
+      "tip": "Use Fullscreen for widescreen videos, or try the CloudMoon backup if now.gg hits a queue.",
+      "note": "Launches YouTube via now.gg proxy with CloudMoon (com.google.android.youtube) as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fgoogle-llc%2F1395%2Fyoutube.html",
+      "controls": [
+        {
+          "key": "Click / Tap",
+          "action": "Search & Play Videos"
+        },
+        {
+          "key": "Fullscreen",
+          "action": "Expand Video Player"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/QNmuZQc9I6Zbe3mWnSr0hycnENqGFCI5p3yE29Hkxtf22T0IWS6zTrpxULLyyjWpB7ONAXDsDQXnXcVWokl3eg=w240-h480-rw",
+      "iframeHtml": "<iframe src=\"./games/youtube.html\" title=\"YouTube\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/youtube.html",
+        "title": "YouTube",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
       }
     },
     {

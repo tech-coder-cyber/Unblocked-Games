@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grand Theft Auto: San Andreas</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="./covers/gta-san-andreas.jpg"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Grand Theft Auto: San Andreas launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="./covers/gta-san-andreas.jpg"
+                alt="Grand Theft Auto: San Andreas cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Action · 1 Player · Open World</div>
+              <h1>Grand Theft Auto: San Andreas</h1>
+              <p class="desc">
+                Return to Grove Street and explore all of Los Santos, San Fierro, and Las Venturas in this browser-compiled open-world port. Launches directly from the underlying game engine host so it bypasses Pizza Edition.
+              </p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">
+              ▶ Play Direct (Bypass Pizza Edition)
+            </button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">
+              Fullscreen
+            </button>
+            <button id="playAltInline" class="btn btn-secondary" type="button">
+              ▶ Play Mirror (Ported2Browser)
+            </button>
+            <button id="playAltFullscreen" class="btn btn-secondary" type="button">
+              Mirror Fullscreen
+            </button>
+            <button id="openProxyBtn" class="btn btn-secondary" type="button">
+              Open in Proxy Browser
+            </button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary"
+              href="https://ported2browser.pages.dev/games/san-andreas/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Best Performance</div>
+              <p>If the embedded player reports a SharedArrayBuffer or isolation error, click <strong>Open in New Tab</strong> so the browser can enable full cross-origin isolation for the game engine.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Why Not Downloaded Locally?</div>
+              <p>This port streams <strong>4.68 GB</strong> across 415 game files plus a <strong>95 MB</strong> WebAssembly binary locked to <code>ported2browser.pages.dev</code>, so it cannot be bundled inside the site. It bypasses <code>pizzaedition.io</code> and caches the cover locally.</p>
+            </div>
+            <div class="card-mini card-mini--full">
+              <div class="card-hd"><span class="chip chip--warn">WARNING</span> Maturity Notice</div>
+              <p>This game is intended for mature audiences and contains crude or violent themes. Play at your own discretion.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Ready to launch GTA San Andreas directly from the game engine host.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      var DIRECT_ENGINE_URL = 'https://ported2browser.pages.dev/games/san-andreas/';
+      var ALT_EMBED_URL = 'https://ported2browser.app/embed/gta-san-andreas/';
+
+      document.getElementById('openProxyBtn')?.addEventListener('click', function () {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'RECESS_OPEN_IN_PROXY', url: DIRECT_ENGINE_URL, viewMode: 'viewport' },
+              '*'
+            );
+            return;
+          }
+        } catch (e) {}
+        window.open('/api/proxy?url=' + encodeURIComponent(DIRECT_ENGINE_URL), '_blank', 'noopener,noreferrer');
+      });
+
+      window.initGameLauncher({
+        title: 'Grand Theft Auto: San Andreas',
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow:
+          'autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; accelerometer; gyroscope; cross-origin-isolated; pointer-lock',
+        credentialless: true,
+        referrerPolicy: 'strict-origin-when-cross-origin',
+        googleScriptUrl: DIRECT_ENGINE_URL,
+        altUrl: ALT_EMBED_URL,
+        readyNote: 'Ready to launch GTA San Andreas directly from the game engine host.',
+      });
+    </script>
+  </body>
+</html>

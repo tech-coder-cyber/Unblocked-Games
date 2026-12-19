@@ -117,6 +117,45 @@
     }
   });
 
+  // Forward global Panic shortcut (Shift + P) even inside search bars, inputs, and embedded games
+  (function installLauncherPanicForwarder() {
+    function handlePanicKey(e) {
+      if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+      var k = String(e.key || '');
+      if (k !== 'P' && k !== 'p' && e.code !== 'KeyP') return;
+      var isEnabled = false;
+      var panicUrl = 'https://classroom.google.com';
+      try {
+        var raw = localStorage.getItem('recess_prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          isEnabled = Boolean(parsed && parsed.panicEnabled);
+          if (parsed && typeof parsed.panicUrl === 'string' && /^https?:\/\//i.test(parsed.panicUrl)) {
+            panicUrl = parsed.panicUrl;
+          }
+        }
+      } catch (err) {}
+      if (!isEnabled && window.self === window.top) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'RECESS_PANIC' }, '*');
+        }
+        if (window.top && window.top !== window && window.top !== window.parent) {
+          window.top.postMessage({ type: 'RECESS_PANIC' }, '*');
+        }
+      } catch (err) {}
+      if (window.self === window.top && isEnabled) {
+        try { window.onbeforeunload = null; } catch (err) {}
+        window.location.replace(panicUrl);
+      }
+    }
+    window.addEventListener('keydown', handlePanicKey, true);
+    document.addEventListener('keydown', handlePanicKey, true);
+  })();
+
   window.initGameLauncher = function initGameLauncher(config) {
     var gameContainer = document.getElementById('gameContainer');
     var playPrimaryInlineBtn = document.getElementById('playPrimaryInline');
@@ -201,6 +240,9 @@
       }
       if (config.sandbox) {
         frame.setAttribute('sandbox', config.sandbox);
+      }
+      if (config.credentialless) {
+        frame.setAttribute('credentialless', '');
       }
       if (config.referrerPolicy) {
         frame.referrerPolicy = config.referrerPolicy;

@@ -4,7 +4,7 @@ import {
   Crown,
   Gamepad2,
   Globe,
-  HardDriveDownload,
+  Smartphone,
   History,
   Home,
   Menu,
@@ -29,11 +29,11 @@ export default function MobileNavBar({
   userProfile = null,
   favoritesCount = 0,
   recentCount = 0,
-  totalDownloads = 0,
+  totalApps = 0,
   reducedMotion = false,
   onSelectLanding,
   onSelectAllGames,
-  onSelectDownloads,
+  onSelectApps,
   onSelectView,
   onSelectProxy,
   onSelectMiscTools,
@@ -56,7 +56,7 @@ export default function MobileNavBar({
   const inHome = currentScreen === 'home' && !activeGameId;
   const inCatalog = (currentScreen === 'catalog' && activeView === 'catalog') || Boolean(activeGameId);
   const inProxy = currentScreen === 'proxy' && !activeGameId;
-  const inDownloads = currentScreen === 'downloads' && !activeGameId;
+  const inApps = currentScreen === 'apps' && !activeGameId;
   const inMoreActive =
     !activeGameId &&
     (currentScreen === 'misc-tools' ||
@@ -299,13 +299,13 @@ export default function MobileNavBar({
 
           <button
             type="button"
-            onClick={() => triggerAndClose(() => onSelectDownloads())}
-            aria-current={inDownloads ? 'page' : undefined}
-            className={tabClass(inDownloads)}
+            onClick={() => triggerAndClose(() => onSelectApps?.())}
+            aria-current={inApps ? 'page' : undefined}
+            className={tabClass(inApps)}
           >
-            <HardDriveDownload className="w-5 h-5" aria-hidden="true" />
+            <Smartphone className="w-5 h-5" aria-hidden="true" />
             <span className="text-[10px] leading-none">
-              {totalDownloads > 0 ? `Apps (${totalDownloads})` : 'Apps'}
+              {totalApps > 0 ? `Apps (${totalApps})` : 'Apps'}
             </span>
           </button>
 

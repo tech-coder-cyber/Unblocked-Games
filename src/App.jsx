@@ -20,7 +20,7 @@ import HomeLanding from './components/HomeLanding.jsx';
 import HeroSpotlight from './components/HeroSpotlight.jsx';
 import GameGrid from './components/GameGrid.jsx';
 import GamePlayer from './components/GamePlayer.jsx';
-import DownloadsView from './components/DownloadsView.jsx';
+import AppsView from './components/AppsView.jsx';
 import WebProxyView from './components/WebProxyView.jsx';
 import MiscToolsView from './components/MiscToolsView.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
@@ -102,11 +102,10 @@ import {
   setSoundFxConfig,
 } from './utils/soundFx.js';
 import gamesCatalog from './catalog/gamesCatalog.js';
-import downloadsCatalog from './catalog/downloadsCatalog.js';
 
 const SPOTLIGHT_PREFERRED_IDS = ['infinite-craft', 'super-mario-64', 'gta-3', 'drift-boss'];
 const BUNDLED_GAMES = Array.isArray(gamesCatalog?.games) ? gamesCatalog.games : [];
-const BUNDLED_DOWNLOADS = Array.isArray(downloadsCatalog?.downloads) ? downloadsCatalog.downloads : [];
+const isAppEntry = (item) => String(item?.category || '').trim().toLowerCase() === 'social';
 
 const DEFAULT_SITE_CONFIG = {
   ownerUid: '',
@@ -120,7 +119,6 @@ const DEFAULT_SITE_CONFIG = {
 };
 
 export default function App() {
-  const [downloads] = useState(BUNDLED_DOWNLOADS);
   const [customGames, setCustomGames] = useState([]);
   const [removedGames, setRemovedGames] = useState([]);
   const [customNewsPosts, setCustomNewsPosts] = useState([]);
@@ -137,10 +135,12 @@ export default function App() {
   const [playerProgress, setPlayerProgress] = useState(() => getPlayerProgress());
   const [onlineCount, setOnlineCount] = useState(0);
 
-  const [currentScreen, setCurrentScreen] = useState(() => prefs.startScreen); // 'home' | 'catalog' | 'downloads' | 'proxy' | 'misc-tools'
+  const [currentScreen, setCurrentScreen] = useState(() =>
+    prefs.startScreen === 'downloads' ? 'apps' : prefs.startScreen
+  ); // 'home' | 'catalog' | 'apps' | 'proxy' | 'misc-tools'
   const [miscTab, setMiscTab] = useState('music'); // 'music' | 'ai' | 'request' | 'news' | 'tools'
   const [activeGameId, setActiveGameId] = useState(null);
-  const [selectedDownloadId, setSelectedDownloadId] = useState(null);
+  const [selectedAppId, setSelectedAppId] = useState(null);
   const [activeView, setActiveView] = useState('catalog'); // 'catalog' | 'favorites' | 'recent'
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -261,29 +261,68 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Global Panic Key shortcut (Shift + P outside text inputs)
+  const triggerPanicRedirect = useRef(() => {});
+  triggerPanicRedirect.current = () => {
+    const safeUrl = normalizePanicUrl(prefs.panicUrl);
+    try {
+      window.onbeforeunload = null;
+    } catch {
+      // ignore
+    }
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+        document.webkitExitFullscreen?.();
+      }
+    } catch {
+      // ignore
+    }
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.replace(safeUrl);
+        return;
+      }
+    } catch {
+      // ignore cross-origin top access
+    }
+    window.location.replace(safeUrl);
+  };
+
+  // Bulletproof Global Panic Key shortcut (Shift + P) — works even in search bars, forms, and inside games
   useEffect(() => {
     if (!prefs.panicEnabled) return undefined;
 
+    let fired = false;
     function handlePanicKey(e) {
+      if (fired) return;
       if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key !== 'P' && e.key !== 'p') return;
-      const target = e.target;
-      const tag = target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
-        return;
-      }
+      const key = String(e.key || '');
+      const isP = key === 'P' || key === 'p' || e.code === 'KeyP';
+      if (!isP) return;
+      fired = true;
       e.preventDefault();
-      window.location.replace(normalizePanicUrl(prefs.panicUrl));
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') {
+        e.stopImmediatePropagation();
+      }
+      triggerPanicRedirect.current();
     }
 
-    window.addEventListener('keydown', handlePanicKey);
-    return () => window.removeEventListener('keydown', handlePanicKey);
+    window.addEventListener('keydown', handlePanicKey, true);
+    document.addEventListener('keydown', handlePanicKey, true);
+    return () => {
+      window.removeEventListener('keydown', handlePanicKey, true);
+      document.removeEventListener('keydown', handlePanicKey, true);
+    };
   }, [prefs.panicEnabled, prefs.panicUrl]);
 
-  // Listen for launcher frames requesting to open a URL inside the interactive Proxy Browser
+  // Listen for launcher/proxy frames requesting proxy navigation or Panic Escape
   useEffect(() => {
     function handleLauncherProxyMessage(event) {
+      if (event?.data?.type === 'RECESS_PANIC' && prefs.panicEnabled) {
+        triggerPanicRedirect.current();
+        return;
+      }
       if (event?.data?.type === 'RECESS_OPEN_IN_PROXY' && typeof event.data.url === 'string') {
         setProxyLaunchTarget({
           url: event.data.url,
@@ -297,7 +336,7 @@ export default function App() {
     }
     window.addEventListener('message', handleLauncherProxyMessage);
     return () => window.removeEventListener('message', handleLauncherProxyMessage);
-  }, []);
+  }, [prefs.panicEnabled]);
 
   // Firebase Auth listener + initial profile fetch
   useEffect(() => {
@@ -537,7 +576,7 @@ export default function App() {
     [removedGames]
   );
 
-  const games = useMemo(() => {
+  const allCatalogEntries = useMemo(() => {
     const merged = [];
     const seen = new Set();
     for (const g of [...BUNDLED_GAMES, ...customGames]) {
@@ -547,6 +586,16 @@ export default function App() {
     }
     return merged;
   }, [customGames, removedGameIdsSet]);
+
+  const games = useMemo(
+    () => allCatalogEntries.filter((g) => !isAppEntry(g)),
+    [allCatalogEntries]
+  );
+
+  const apps = useMemo(
+    () => allCatalogEntries.filter((g) => isAppEntry(g)),
+    [allCatalogEntries]
+  );
 
   const isSiteOwner = Boolean(
     authUser?.uid &&
@@ -689,24 +738,9 @@ export default function App() {
     gameStatsMap,
   ]);
 
-  const filteredDownloads = useMemo(() => {
-    let list = [...downloads];
-    if (activeView !== 'catalog') {
-      return [];
-    }
-    if (activeCategory !== 'All') {
-      list = list.filter((d) => d.category === activeCategory);
-    }
-    if (searchQuery.trim()) {
-      list = list.filter((d) => matchesGameSearch(d, searchQuery));
-    }
-    list.sort((a, b) => a.title.localeCompare(b.title));
-    return list;
-  }, [downloads, activeView, activeCategory, searchQuery]);
-
   const activeGame = useMemo(
-    () => games.find((g) => g.id === activeGameId) || null,
-    [games, activeGameId]
+    () => allCatalogEntries.find((g) => g.id === activeGameId) || null,
+    [allCatalogEntries, activeGameId]
   );
 
   const handleUpdatePrefs = (patch) => {
@@ -826,13 +860,13 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSelectDownloads = (downloadId = null) => {
+  const handleSelectApps = (appId = null) => {
     playArcadeSfx('nav', { explicit: true });
     setActiveGameId(null);
-    if (typeof downloadId === 'string' && downloadId) {
-      setSelectedDownloadId(downloadId);
+    if (typeof appId === 'string' && appId) {
+      setSelectedAppId(appId);
     }
-    setCurrentScreen('downloads');
+    setCurrentScreen('apps');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -1330,14 +1364,14 @@ export default function App() {
           authUser={authUser}
           isSiteOwner={isSiteOwner}
           totalGames={totalGamesCount}
-          totalDownloads={downloads.length}
+          totalApps={apps.length}
           totalCategories={Math.max(0, categories.length - 1)}
           favoritesCount={favorites.length}
           onlineCount={onlineCount}
           onSearchChange={handleHeaderSearchChange}
           onSelectLanding={handleSelectLanding}
           onSelectAllGames={handleSelectAllGames}
-          onSelectDownloads={() => handleSelectDownloads()}
+          onSelectApps={() => handleSelectApps()}
           onSelectView={handleSelectView}
           onSelectProxy={handleSelectProxy}
           onSelectMiscTools={handleSelectMiscTools}
@@ -1464,11 +1498,13 @@ export default function App() {
                     onChangeStageResolution={(stageResolution) => handleUpdatePrefs({ stageResolution })}
                     onOpenAccount={() => setAccountModalOpen(true)}
                     onStatsChange={handleGameStatsChange}
+                    panicEnabled={prefs.panicEnabled}
+                    onTriggerPanic={() => triggerPanicRedirect.current()}
                   />
                 ) : currentScreen === 'home' ? (
                   <HomeLanding
                     games={games}
-                    downloads={downloads}
+                    apps={apps}
                     recentGames={recentGames}
                     showTopStrip={prefs.showTopStrip}
                     isDesktopMode={installState.isDesktopMode}
@@ -1476,19 +1512,18 @@ export default function App() {
                     reducedMotion={effectiveReducedMotion}
                     visualQuality={prefs.visualQuality}
                     onEnterCatalog={handleSelectAllGames}
-                    onEnterDownloads={handleSelectDownloads}
+                    onEnterApps={handleSelectApps}
                     onOpenDesktopApp={() => setDesktopModalOpen(true)}
                     onPlayGame={handlePlayGame}
                   />
-                ) : currentScreen === 'downloads' ? (
-                  <DownloadsView
-                    downloads={downloads}
-                    selectedDownloadId={selectedDownloadId}
-                    onSelectDownload={setSelectedDownloadId}
-                    visualQuality={prefs.visualQuality}
-                    spotlightGlow={prefs.spotlightGlow}
-                    isDesktopMode={installState.isDesktopMode}
-                    onOpenDesktopApp={() => setDesktopModalOpen(true)}
+                ) : currentScreen === 'apps' ? (
+                  <AppsView
+                    apps={apps}
+                    favorites={favorites}
+                    selectedAppId={selectedAppId}
+                    reducedMotion={effectiveReducedMotion}
+                    onSelectApp={handlePlayGame}
+                    onToggleFavorite={handleToggleFavorite}
                     onBackToCatalog={handleSelectAllGames}
                   />
                 ) : currentScreen === 'proxy' ? (
@@ -1509,7 +1544,7 @@ export default function App() {
                     onBackToCatalog={handleSelectAllGames}
                     onNavigate={(target) => {
                       if (target === 'catalog') handleSelectAllGames();
-                      else if (target === 'downloads') handleSelectDownloads();
+                      else if (target === 'apps' || target === 'downloads') handleSelectApps();
                       else if (target === 'proxy') handleSelectProxy();
                       else if (target === 'install') setDesktopModalOpen(true);
                       else if (target === 'account') setAccountModalOpen(true);
@@ -1530,15 +1565,14 @@ export default function App() {
                         visualQuality={prefs.visualQuality}
                         spotlightGlow={prefs.spotlightGlow}
                         reducedMotion={effectiveReducedMotion}
-                        downloadsCount={downloads.length}
+                        appsCount={apps.length}
                         onPlayGame={handlePlayGame}
                         onBrowseAll={scrollToCatalog}
-                        onOpenDownloads={() => handleSelectDownloads()}
+                        onOpenApps={() => handleSelectApps()}
                       />
                     )}
                     <GameGrid
                       games={filteredGames}
-                      downloads={filteredDownloads}
                       categories={categories}
                       activeCategory={activeCategory}
                       activeView={activeView}
@@ -1567,7 +1601,6 @@ export default function App() {
                       onResetFilters={handleResetFilters}
                       onPlayGame={handlePlayGame}
                       onToggleFavorite={handleToggleFavorite}
-                      onOpenDownloads={handleSelectDownloads}
                     />
                   </div>
                 )}
@@ -1576,8 +1609,22 @@ export default function App() {
           )}
         </main>
 
+        {prefs.panicEnabled && (
+          <button
+            type="button"
+            data-sfx="none"
+            onClick={() => triggerPanicRedirect.current()}
+            aria-label="Panic Escape (Shift + P)"
+            title="Panic Escape (Shift + P)"
+            className="fixed bottom-20 md:bottom-5 left-3.5 md:left-5 z-[9998] inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-full bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-300/40 text-xs font-bold shadow-lg backdrop-blur-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400"
+          >
+            <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Panic</span>
+          </button>
+        )}
+
         <AnimatePresence>
-          {showScrollTop && (currentScreen === 'catalog' || currentScreen === 'downloads') && !activeGame && (
+          {showScrollTop && (currentScreen === 'catalog' || currentScreen === 'apps') && !activeGame && (
             <motion.button
               key="scroll-to-top"
               type="button"
@@ -1818,11 +1865,11 @@ export default function App() {
             userProfile={userProfile}
             favoritesCount={favorites.length}
             recentCount={recentList.length}
-            totalDownloads={downloads.length}
+            totalApps={apps.length}
             reducedMotion={effectiveReducedMotion}
             onSelectLanding={handleSelectLanding}
             onSelectAllGames={handleSelectAllGames}
-            onSelectDownloads={() => handleSelectDownloads()}
+            onSelectApps={() => handleSelectApps()}
             onSelectView={handleSelectView}
             onSelectProxy={handleSelectProxy}
             onSelectMiscTools={handleSelectMiscTools}

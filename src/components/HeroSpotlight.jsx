@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react';
-import { Play, Gamepad2, ChevronLeft, ChevronRight, HardDriveDownload } from 'lucide-react';
+import { Play, Gamepad2, ChevronLeft, ChevronRight, Smartphone } from 'lucide-react';
 
 const slideInfoVariants = {
   enter: (dir) => ({ opacity: 0, x: dir >= 0 ? 18 : -18 }),
@@ -20,10 +20,10 @@ export default function HeroSpotlight({
   visualQuality = 'balanced',
   spotlightGlow = true,
   reducedMotion = false,
-  downloadsCount = 0,
+  appsCount = 0,
   onPlayGame,
   onBrowseAll,
-  onOpenDownloads,
+  onOpenApps,
 }) {
   const pool =
     Array.isArray(spotlightGames) && spotlightGames.length > 0
@@ -187,15 +187,15 @@ export default function HeroSpotlight({
               >
                 Browse All
               </motion.button>
-              {downloadsCount > 0 && onOpenDownloads && (
+              {appsCount > 0 && onOpenApps && (
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.97 }}
-                  onClick={onOpenDownloads}
+                  onClick={onOpenApps}
                   className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <HardDriveDownload className="w-4 h-4 accent-fg shrink-0" aria-hidden="true" />
-                  <span>Downloads ({downloadsCount})</span>
+                  <Smartphone className="w-4 h-4 accent-fg shrink-0" aria-hidden="true" />
+                  <span>Apps ({appsCount})</span>
                 </motion.button>
               )}
             </div>

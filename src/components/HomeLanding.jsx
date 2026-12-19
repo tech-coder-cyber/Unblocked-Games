@@ -5,8 +5,7 @@ import {
   ArrowRight,
   Search,
   X,
-  Download,
-  HardDriveDownload,
+  Smartphone,
   History,
   Gamepad2,
   MonitorDown,
@@ -41,7 +40,7 @@ function LauncherThumb({ src, title, imageFit }) {
 
 export default function HomeLanding({
   games,
-  downloads = [],
+  apps = [],
   recentGames = [],
   showTopStrip = true,
   isDesktopMode = false,
@@ -49,14 +48,14 @@ export default function HomeLanding({
   reducedMotion = false,
   visualQuality = 'balanced',
   onEnterCatalog,
-  onEnterDownloads,
+  onEnterApps,
   onOpenDesktopApp,
   onPlayGame,
 }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const [homeSearch, setHomeSearch] = useState('');
-  const [directoryScope, setDirectoryScope] = useState('all'); // 'all' | 'browser' | 'downloads'
+  const [directoryScope, setDirectoryScope] = useState('all'); // 'all' | 'games' | 'apps'
   const [logoFailed, setLogoFailed] = useState(false);
   const [clockLabel, setClockLabel] = useState(() =>
     new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
@@ -69,24 +68,23 @@ export default function HomeLanding({
     return () => window.clearInterval(timer);
   }, []);
 
-  const totalLibraryCount = games.length + downloads.length;
   const latestRecent = recentGames[0] || null;
 
   const sortedDirectory = useMemo(() => {
     const q = homeSearch.trim();
-    const browserEntries =
-      directoryScope === 'downloads'
+    const gameEntries =
+      directoryScope === 'apps'
         ? []
-        : games.map((g) => ({ ...g, isDownloadable: false }));
-    const downloadEntries =
-      directoryScope === 'browser'
+        : games.map((g) => ({ ...g, isApp: false }));
+    const appEntries =
+      directoryScope === 'games'
         ? []
-        : downloads.map((d) => ({ ...d, isDownloadable: true }));
-    const combined = [...browserEntries, ...downloadEntries];
+        : apps.map((a) => ({ ...a, isApp: true }));
+    const combined = [...gameEntries, ...appEntries];
     const list = q ? combined.filter((g) => matchesGameSearch(g, q)) : combined;
     list.sort((a, b) => a.title.localeCompare(b.title));
     return list;
-  }, [games, downloads, homeSearch, directoryScope]);
+  }, [games, apps, homeSearch, directoryScope]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -351,7 +349,7 @@ export default function HomeLanding({
             className="lg:col-span-6 text-center lg:text-left"
           >
             <p className="text-[11px] sm:text-xs font-medium text-sky-300/90 tabular-nums tracking-wide">
-              {clockLabel} · {totalLibraryCount} Titles{onlineCount > 0 ? ` · ${onlineCount} Online` : ''} · Instant Play &amp; Desktop Releases
+              {clockLabel} · {games.length} Games &amp; {apps.length} Apps{onlineCount > 0 ? ` · ${onlineCount} Online` : ''} · Instant Play
             </p>
 
             <div className="mt-3 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
@@ -373,7 +371,7 @@ export default function HomeLanding({
               </h1>
             </div>
             <p className="mt-3 sm:mt-4 text-sm sm:text-lg text-slate-300 leading-relaxed max-w-md mx-auto lg:mx-0">
-              Unblocked browser games and standalone downloadable releases ready to launch from one storefront.
+              Unblocked browser games and social media apps ready to launch from one storefront.
             </p>
 
             <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
@@ -391,18 +389,18 @@ export default function HomeLanding({
                 />
               </motion.button>
 
-              {(downloads.length > 0 && onEnterDownloads) || (!isDesktopMode && onOpenDesktopApp) ? (
+              {(apps.length > 0 && onEnterApps) || (!isDesktopMode && onOpenDesktopApp) ? (
                 <div className="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3">
-                  {downloads.length > 0 && onEnterDownloads && (
+                  {apps.length > 0 && onEnterApps && (
                     <motion.button
                       type="button"
                       whileHover={reducedMotion ? undefined : { y: -2 }}
                       whileTap={{ scale: 0.97 }}
-                      onClick={() => onEnterDownloads()}
+                      onClick={() => onEnterApps()}
                       className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 min-h-[48px] rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <HardDriveDownload className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
-                      <span>Downloads ({downloads.length})</span>
+                      <Smartphone className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
+                      <span>Apps ({apps.length})</span>
                     </motion.button>
                   )}
 
@@ -488,8 +486,8 @@ export default function HomeLanding({
                   >
                     {[
                       { id: 'all', label: 'All' },
-                      { id: 'browser', label: 'Browser' },
-                      { id: 'downloads', label: 'Downloads' },
+                      { id: 'games', label: 'Games' },
+                      { id: 'apps', label: 'Apps' },
                     ].map((scope) => {
                       const active = directoryScope === scope.id;
                       return (
@@ -558,32 +556,30 @@ export default function HomeLanding({
                     </li>
                   ) : (
                     sortedDirectory.map((game) => (
-                      <li key={`${game.isDownloadable ? 'dl' : 'web'}-${game.id}`}>
-                        {game.isDownloadable ? (
+                      <li key={`${game.isApp ? 'app' : 'web'}-${game.id}`}>
+                        {game.isApp ? (
                           <button
                             type="button"
-                            onClick={() => onEnterDownloads(game.id)}
+                            onClick={() => onPlayGame(game)}
                             className="w-full px-3.5 sm:px-5 py-2.5 min-h-[58px] text-left flex items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/7 transition-colors duration-150 group cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-sky-300"
                           >
                             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                               <LauncherThumb src={game.thumbnail} title={game.title} imageFit={game.imageFit} />
                               <div className="min-w-0 transition-transform duration-150 group-hover:translate-x-0.5">
-                                <div className="font-display text-sm sm:text-[15px] font-semibold text-white group-hover:text-emerald-300 transition-colors truncate">
+                                <div className="font-display text-sm sm:text-[15px] font-semibold text-white group-hover:text-cyan-300 transition-colors truncate">
                                   {game.title}
                                 </div>
                                 <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs text-slate-400">
-                                  <span>{game.category}</span>
+                                  <span className="text-cyan-300">App</span>
                                   <span aria-hidden="true">·</span>
-                                  <span className="text-emerald-300">Download</span>
-                                  <span className="hidden sm:inline" aria-hidden="true">·</span>
-                                  <span className="hidden sm:inline">{game.hostLabel || 'Google Drive'}</span>
+                                  <span>{game.difficulty || 'Social'}</span>
                                 </div>
                               </div>
                             </div>
 
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg bg-emerald-500/18 group-hover:bg-emerald-400 group-hover:text-slate-950 text-xs font-semibold text-emerald-200 transition-colors duration-150 shrink-0">
-                              <Download className="w-3 h-3" aria-hidden="true" />
-                              <span>Inspect</span>
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg bg-cyan-500/18 group-hover:bg-cyan-400 group-hover:text-slate-950 text-xs font-semibold text-cyan-200 transition-colors duration-150 shrink-0">
+                              <Smartphone className="w-3 h-3" aria-hidden="true" />
+                              <span>Open</span>
                             </span>
                           </button>
                         ) : (

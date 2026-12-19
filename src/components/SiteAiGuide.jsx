@@ -368,7 +368,7 @@ export default function SiteAiGuide({
     { label: 'All Games', icon: Gamepad2, action: () => onNavigate?.('catalog') },
     { label: 'Web Proxy', icon: Globe, action: () => onNavigate?.('proxy') },
     { label: 'Music Player', icon: Music2, action: () => onChangeTab?.('music') },
-    { label: 'Downloads', icon: HardDriveDownload, action: () => onNavigate?.('downloads') },
+    { label: 'Apps', icon: HardDriveDownload, action: () => onNavigate?.('apps') },
     { label: 'Tab Cloak', icon: SlidersHorizontal, action: () => onChangeTab?.('tools') },
     { label: 'Install App', icon: MonitorDown, action: () => onNavigate?.('install') },
     { label: 'Account', icon: UserCircle2, action: () => onNavigate?.('account') },

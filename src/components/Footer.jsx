@@ -1,5 +1,5 @@
 import { MonitorDown, ShieldCheck, UserCircle2 } from 'lucide-react';
-import recessLogo from '../assets/images/recess_arcade_logo_1797455966411.jpg';
+import AnimatedRecessLogo from './AnimatedRecessLogo.jsx';
 
 export default function Footer({
   isDesktopMode = false,
@@ -12,11 +12,12 @@ export default function Footer({
     <footer className="border-t border-slate-200 dark:border-slate-800/80 bg-white/75 dark:bg-slate-950/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-2.5">
-          <img
-            src={recessLogo}
+          <AnimatedRecessLogo
+            sizeClass="w-6 h-6"
+            radiusClass="rounded-md"
+            innerRadiusClass="rounded-[4.5px]"
+            iconClass="w-3.5 h-3.5"
             alt="Recess Arcade"
-            referrerPolicy="no-referrer"
-            className="w-6 h-6 rounded-md object-cover border border-slate-200 dark:border-white/15 shrink-0"
           />
           <span className="font-display font-semibold text-slate-800 dark:text-slate-200">
             Recess Arcade

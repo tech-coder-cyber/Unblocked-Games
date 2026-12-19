@@ -11,7 +11,7 @@ import {
   MonitorDown,
 } from 'lucide-react';
 import { matchesGameSearch } from '../utils/search.js';
-import recessLogo from '../assets/images/recess_arcade_logo_1797455966411.jpg';
+import AnimatedRecessLogo from './AnimatedRecessLogo.jsx';
 
 function LauncherThumb({ src, title, imageFit }) {
   const [failed, setFailed] = useState(false);
@@ -56,7 +56,6 @@ export default function HomeLanding({
   const canvasRef = useRef(null);
   const [homeSearch, setHomeSearch] = useState('');
   const [directoryScope, setDirectoryScope] = useState('all'); // 'all' | 'games' | 'apps'
-  const [logoFailed, setLogoFailed] = useState(false);
   const [clockLabel, setClockLabel] = useState(() =>
     new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
   );
@@ -353,19 +352,14 @@ export default function HomeLanding({
             </p>
 
             <div className="mt-3 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
-              {logoFailed ? (
-                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-slate-800 border border-white/15 flex items-center justify-center shadow-lg shrink-0">
-                  <Gamepad2 className="w-6 h-6 sm:w-7 sm:h-7 text-sky-400" aria-hidden="true" />
-                </div>
-              ) : (
-                <img
-                  src={recessLogo}
-                  alt="Recess Arcade logo"
-                  referrerPolicy="no-referrer"
-                  onError={() => setLogoFailed(true)}
-                  className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl object-cover border border-white/15 shadow-lg shrink-0"
-                />
-              )}
+              <AnimatedRecessLogo
+                sizeClass="w-12 h-12 sm:w-16 sm:h-16"
+                radiusClass="rounded-2xl"
+                innerRadiusClass="rounded-[14px]"
+                iconClass="w-6 h-6 sm:w-7 sm:h-7"
+                alt="Recess Arcade logo"
+                hero
+              />
               <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight text-white leading-[1.06] text-balance">
                 Recess Arcade
               </h1>

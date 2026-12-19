@@ -23,7 +23,7 @@ import {
   PlusCircle,
   X,
 } from 'lucide-react';
-import recessLogo from '../assets/images/recess_arcade_logo_1797455966411.jpg';
+import AnimatedRecessLogo from './AnimatedRecessLogo.jsx';
 import { AVATAR_PRESETS } from '../utils/firebase.js';
 
 export default function Header({
@@ -55,7 +55,6 @@ export default function Header({
 }) {
   const [miscOpen, setMiscOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [logoFailed, setLogoFailed] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const dropdownRef = useRef(null);
   const desktopInputRef = useRef(null);
@@ -252,19 +251,13 @@ export default function Header({
           }}
           className="inline-flex items-center gap-2 sm:gap-2.5 font-display text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-500 rounded-lg"
         >
-          {logoFailed ? (
-            <span className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0">
-              <Gamepad2 className="w-4 h-4 accent-fg" aria-hidden="true" />
-            </span>
-          ) : (
-            <img
-              src={recessLogo}
-              alt="Recess Arcade emblem"
-              referrerPolicy="no-referrer"
-              onError={() => setLogoFailed(true)}
-              className="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-white/15 shadow-xs shrink-0"
-            />
-          )}
+          <AnimatedRecessLogo
+            sizeClass="w-8 h-8"
+            radiusClass="rounded-lg"
+            innerRadiusClass="rounded-[6px]"
+            iconClass="w-4 h-4"
+            alt="Recess Arcade emblem"
+          />
           <span>Recess Arcade</span>
         </motion.button>
 

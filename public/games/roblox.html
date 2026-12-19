@@ -50,10 +50,10 @@
               now.gg Fullscreen
             </button>
             <button id="openCloudMoonProxyBtn" class="btn btn-secondary" type="button">
-              Open CloudMoon in Proxy Browser
+              Open CloudMoon in Live Stage
             </button>
             <button id="openNowGgProxyBtn" class="btn btn-secondary" type="button">
-              Open now.gg in Proxy Browser
+              Open now.gg in Live Stage
             </button>
             <a
               id="openNewTabLink"
@@ -89,11 +89,11 @@
       var CLOUDMOON_PROXY = '/api/proxy?url=' + encodeURIComponent(CLOUDMOON_RAW);
       var NOWGG_PROXY = '/api/proxy?url=' + encodeURIComponent(NOWGG_RAW);
 
-      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl) {
+      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl, fullscreen) {
         try {
           if (window.parent && window.parent !== window) {
             window.parent.postMessage(
-              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport' },
+              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport', fullscreen: Boolean(fullscreen) },
               '*'
             );
             return;

@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import recessLogo from '../assets/images/recess_arcade_logo_1797455966411.jpg';
+import AnimatedRecessLogo from './AnimatedRecessLogo.jsx';
 import { LEGAL_SECTIONS, LEGAL_VERSION } from '../utils/legal.js';
 
 const TAB_ICONS = {
@@ -83,11 +83,12 @@ export default function LegalModal({
             {/* Header */}
             <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/75 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <img
-                  src={recessLogo}
+                <AnimatedRecessLogo
+                  sizeClass="w-9 h-9"
+                  radiusClass="rounded-xl"
+                  innerRadiusClass="rounded-[10px]"
+                  iconClass="w-4 h-4"
                   alt="Recess Arcade"
-                  referrerPolicy="no-referrer"
-                  className="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-white/15 shrink-0"
                 />
                 <div className="min-w-0">
                   <h2

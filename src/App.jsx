@@ -316,27 +316,30 @@ export default function App() {
     };
   }, [prefs.panicEnabled, prefs.panicUrl]);
 
-  // Listen for launcher/proxy frames requesting proxy navigation or Panic Escape
+  // Listen for launcher/proxy frames requesting Panic Escape (game/app stage handles its own inline embeds)
   useEffect(() => {
     function handleLauncherProxyMessage(event) {
       if (event?.data?.type === 'RECESS_PANIC' && prefs.panicEnabled) {
         triggerPanicRedirect.current();
         return;
       }
-      if (event?.data?.type === 'RECESS_OPEN_IN_PROXY' && typeof event.data.url === 'string') {
+      if (
+        event?.data?.type === 'RECESS_OPEN_IN_PROXY' &&
+        typeof event.data.url === 'string' &&
+        !activeGameId
+      ) {
         setProxyLaunchTarget({
           url: event.data.url,
           viewMode: event.data.viewMode || 'viewport',
           nonce: Date.now(),
         });
-        setActiveGameId(null);
         setCurrentScreen('proxy');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
     window.addEventListener('message', handleLauncherProxyMessage);
     return () => window.removeEventListener('message', handleLauncherProxyMessage);
-  }, [prefs.panicEnabled]);
+  }, [prefs.panicEnabled, activeGameId]);
 
   // Firebase Auth listener + initial profile fetch
   useEffect(() => {
@@ -749,7 +752,7 @@ export default function App() {
 
   const handlePlayGame = (game) => {
     playArcadeSfx('launch', { explicit: true });
-    setCurrentScreen('catalog');
+    setCurrentScreen(isAppEntry(game) ? 'apps' : 'catalog');
     setActiveGameId(game.id);
     setRecentList(recordRecentGame(game.id));
     setPlayerProgress(recordPlayProgress(15));
@@ -1475,7 +1478,8 @@ export default function App() {
                 {activeGame ? (
                   <GamePlayer
                     game={activeGame}
-                    allGames={games}
+                    isApp={isAppEntry(activeGame)}
+                    allGames={isAppEntry(activeGame) ? apps : games}
                     theme={theme}
                     stageResolution={prefs.stageResolution}
                     spotlightGlow={prefs.spotlightGlow}

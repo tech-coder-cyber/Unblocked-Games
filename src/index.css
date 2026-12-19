@@ -443,6 +443,158 @@ html.dark .glitch-title-red {
   color: #ef4444;
 }
 
+@keyframes recessLogoRingSpin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes recessLogoMotion {
+  0%, 100% {
+    transform: scale(1.04) rotate(0deg);
+    filter: hue-rotate(-10deg) saturate(1.12) brightness(1.02);
+  }
+  25% {
+    transform: scale(1.12) rotate(-2.4deg);
+    filter: hue-rotate(18deg) saturate(1.36) brightness(1.18);
+  }
+  50% {
+    transform: scale(1.07) rotate(0deg);
+    filter: hue-rotate(38deg) saturate(1.42) brightness(1.14);
+  }
+  75% {
+    transform: scale(1.13) rotate(2.4deg);
+    filter: hue-rotate(-22deg) saturate(1.32) brightness(1.2);
+  }
+}
+
+@keyframes recessLogoSheen {
+  0%, 18% {
+    transform: translateX(-145%) skewX(-22deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.78;
+  }
+  52% {
+    transform: translateX(155%) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(155%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes recessLogoGlow {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(34, 211, 238, 0.35), 0 0 16px rgba(16, 185, 129, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.48), 0 0 26px rgba(34, 211, 238, 0.34);
+  }
+}
+
+@keyframes recessLogoOverlayPulse {
+  0%, 100% {
+    opacity: 0.08;
+    background-position: 0% 50%;
+  }
+  50% {
+    opacity: 0.24;
+    background-position: 100% 50%;
+  }
+}
+
+.recess-logo-frame {
+  background-color: rgba(15, 23, 42, 0.9);
+  animation: recessLogoGlow 3.2s ease-in-out infinite;
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.recess-logo-frame:hover {
+  transform: scale(1.06);
+}
+
+.recess-logo-hero {
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.38), 0 10px 28px rgba(2, 6, 23, 0.55);
+}
+
+.recess-logo-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  height: 220%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(34, 211, 238, 0.95),
+    rgba(52, 211, 153, 0.9),
+    rgba(56, 189, 248, 0.15) 38%,
+    transparent 55%,
+    rgba(34, 211, 238, 0.95)
+  );
+  animation: recessLogoRingSpin 2.8s linear infinite;
+  pointer-events: none;
+}
+
+.recess-logo-media {
+  animation: recessLogoMotion 3.8s ease-in-out infinite;
+  transform-origin: center center;
+  will-change: transform, filter;
+}
+
+.recess-logo-frame:hover .recess-logo-media {
+  animation-duration: 2s;
+}
+
+.recess-logo-sheen {
+  position: absolute;
+  inset: -15% auto -15% -25%;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.72),
+    rgba(167, 243, 208, 0.45),
+    transparent
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: recessLogoSheen 3.2s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+
+.recess-logo-pulse-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    130deg,
+    rgba(34, 211, 238, 0.35),
+    transparent 45%,
+    rgba(16, 185, 129, 0.38)
+  );
+  background-size: 200% 200%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: recessLogoOverlayPulse 3.6s ease-in-out infinite;
+}
+
+html[data-quality="low"] .recess-logo-frame,
+html[data-quality="low"] .recess-logo-ring,
+html[data-quality="low"] .recess-logo-media,
+html[data-quality="low"] .recess-logo-sheen,
+html[data-quality="low"] .recess-logo-pulse-overlay,
+html.reduce-motion .recess-logo-frame,
+html.reduce-motion .recess-logo-ring,
+html.reduce-motion .recess-logo-media,
+html.reduce-motion .recess-logo-sheen,
+html.reduce-motion .recess-logo-pulse-overlay {
+  animation: none !important;
+}
+
 html.reduce-motion .btn-enter-stream,
 html.reduce-motion .glitch-title-red {
   animation: none;
@@ -464,7 +616,12 @@ html.reduce-motion *::after {
     background-position: 50% 50%;
   }
 
-  .glitch-title-red {
+  .glitch-title-red,
+  .recess-logo-frame,
+  .recess-logo-ring,
+  .recess-logo-media,
+  .recess-logo-sheen,
+  .recess-logo-pulse-overlay {
     animation: none;
   }
 

@@ -16,10 +16,19 @@ import {
   Check,
   Plus,
   X,
+  Smartphone,
+  AlertTriangle,
+  Globe,
 } from 'lucide-react';
 import { resolveGameIframe } from '../utils/iframeParser.js';
 import { STAGE_RESOLUTION_PRESETS } from '../utils/storage.js';
 import { submitGameReport } from '../utils/firebase.js';
+import {
+  buildStaticViewportSrcDoc,
+  fetchRawHtmlViaCorsFallback,
+  probeProxyBackend,
+  safeHttpNavUrl,
+} from '../utils/proxyViewport.js';
 import GameCommunitySection from './GameCommunitySection.jsx';
 
 const REPORT_REASONS = [
@@ -66,6 +75,7 @@ export default function GamePlayer({
   spotlightGlow = true,
   reducedMotion = false,
   isFavorite,
+  isApp = false,
   playlists = [],
   reloadSignal,
   authUser,
@@ -106,7 +116,20 @@ export default function GamePlayer({
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportFeedback, setReportFeedback] = useState(null);
 
+  // Embedded live-viewport state so proxied games & apps stay inside this dedicated page
+  const [embeddedTargetUrl, setEmbeddedTargetUrl] = useState(null);
+  const [embeddedBackend, setEmbeddedBackend] = useState('unknown'); // 'unknown' | 'server' | 'static'
+  const [embeddedStaticMode, setEmbeddedStaticMode] = useState('relay'); // 'relay' | 'direct'
+  const [embeddedSrcDoc, setEmbeddedSrcDoc] = useState('');
+  const [embeddedLoading, setEmbeddedLoading] = useState(false);
+  const [embeddedError, setEmbeddedError] = useState('');
+  const [embeddedProvider, setEmbeddedProvider] = useState('');
+  const [embeddedReloadNonce, setEmbeddedReloadNonce] = useState(0);
+
   const iframeConfig = resolveGameIframe(game);
+  const effectiveIsApp = Boolean(
+    isApp || String(game?.category || '').trim().toLowerCase() === 'social'
+  );
   const relatedGames = [
     ...allGames.filter((g) => g.id !== game.id && g.category === game.category),
     ...allGames.filter((g) => g.id !== game.id && g.category !== game.category),
@@ -114,8 +137,107 @@ export default function GamePlayer({
 
   useEffect(() => {
     setIsLoading(true);
+    setEmbeddedTargetUrl(null);
+    setEmbeddedSrcDoc('');
+    setEmbeddedError('');
+    setEmbeddedLoading(false);
+    setEmbeddedStaticMode('relay');
     setFrameKey((k) => k + 1);
   }, [game.id, reloadSignal]);
+
+  // Probe once whether /api/proxy backend is available
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    probeProxyBackend(controller.signal).then((status) => {
+      if (active) setEmbeddedBackend(status);
+    });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
+
+  // Load embedded target URL directly inside the GamePlayer stage (Express proxy or static live relay)
+  useEffect(() => {
+    if (!embeddedTargetUrl) {
+      setEmbeddedLoading(false);
+      setEmbeddedError('');
+      setEmbeddedSrcDoc('');
+      return undefined;
+    }
+
+    if (embeddedBackend === 'unknown') {
+      setEmbeddedLoading(true);
+      setEmbeddedError('');
+      return undefined;
+    }
+
+    if (embeddedBackend === 'server') {
+      setEmbeddedLoading(false);
+      setEmbeddedError('');
+      setEmbeddedSrcDoc('');
+      setEmbeddedProvider('Express Proxy');
+      setIsLoading(true);
+      const timer = window.setTimeout(() => setIsLoading(false), 9500);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (embeddedStaticMode === 'direct') {
+      setEmbeddedLoading(false);
+      setEmbeddedError('');
+      setEmbeddedSrcDoc('');
+      setEmbeddedProvider('Direct Embed');
+      setIsLoading(true);
+      const timer = window.setTimeout(() => setIsLoading(false), 8000);
+      return () => window.clearTimeout(timer);
+    }
+
+    let cancelled = false;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 16000);
+
+    async function loadEmbeddedRelay() {
+      try {
+        setEmbeddedLoading(true);
+        setEmbeddedError('');
+        setEmbeddedSrcDoc('');
+        setIsLoading(false);
+        const result = await fetchRawHtmlViaCorsFallback(embeddedTargetUrl, controller.signal, {
+          allowBotChallenge: false,
+        });
+        if (!result) {
+          throw new Error(
+            'This host blocked live relay retrieval. Switch to Direct Embed, open in a new tab, or return to Launcher mirrors.'
+          );
+        }
+        if (!cancelled) {
+          setEmbeddedProvider(result.provider || 'Live Relay');
+          setEmbeddedSrcDoc(buildStaticViewportSrcDoc(result.html, result.finalUrl));
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setEmbeddedError(
+            err?.name === 'AbortError'
+              ? 'Loading timed out. Try Direct Embed, Retry, or switch mirrors in the Launcher.'
+              : err?.message || 'Could not load this page inside the stage.'
+          );
+        }
+      } finally {
+        window.clearTimeout(timeoutId);
+        if (!cancelled) {
+          setEmbeddedLoading(false);
+        }
+      }
+    }
+
+    loadEmbeddedRelay();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [embeddedTargetUrl, embeddedBackend, embeddedStaticMode, embeddedReloadNonce]);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -187,6 +309,27 @@ export default function GamePlayer({
           document.webkitExitFullscreen?.();
         }
         setPseudoFullscreen(false);
+      } else if (data.type === 'RECESS_OPEN_IN_PROXY' && typeof data.url === 'string') {
+        const nextUrl = safeHttpNavUrl(data.url);
+        if (nextUrl) {
+          setEmbeddedStaticMode('relay');
+          setEmbeddedError('');
+          setEmbeddedTargetUrl(nextUrl);
+          setEmbeddedReloadNonce((n) => n + 1);
+          if (data.fullscreen && !isFullscreen) {
+            handleFullscreen();
+          }
+        }
+      } else if (
+        data.type === 'RECESS_PROXY_NAV' &&
+        typeof data.url === 'string' &&
+        embeddedTargetUrl
+      ) {
+        const nextUrl = safeHttpNavUrl(data.url, embeddedTargetUrl);
+        if (nextUrl) {
+          setEmbeddedTargetUrl(nextUrl);
+          setEmbeddedReloadNonce((n) => n + 1);
+        }
       }
     };
     window.addEventListener('message', onMessage);
@@ -242,6 +385,22 @@ export default function GamePlayer({
   };
 
   const handleReload = () => {
+    if (embeddedTargetUrl) {
+      setEmbeddedError('');
+      setEmbeddedReloadNonce((n) => n + 1);
+      setFrameKey((k) => k + 1);
+      return;
+    }
+    setIsLoading(true);
+    setFrameKey((k) => k + 1);
+  };
+
+  const handleBackToLauncher = () => {
+    setEmbeddedTargetUrl(null);
+    setEmbeddedSrcDoc('');
+    setEmbeddedError('');
+    setEmbeddedLoading(false);
+    setEmbeddedStaticMode('relay');
     setIsLoading(true);
     setFrameKey((k) => k + 1);
   };
@@ -390,7 +549,7 @@ export default function GamePlayer({
               }`}
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Library</span>
+              <span>{effectiveIsApp ? 'Apps' : 'Library'}</span>
             </motion.button>
             <div className="min-w-0">
               <h1 className={`font-display text-base sm:text-xl font-bold leading-tight truncate ${dimLights ? 'text-white' : 'text-slate-900 dark:text-slate-50'}`}>
@@ -570,6 +729,23 @@ export default function GamePlayer({
               <span>Report</span>
             </motion.button>
 
+            {embeddedTargetUrl && (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                onClick={handleBackToLauncher}
+                title="Return to mirror picker & launch options"
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  dimLights
+                    ? 'bg-slate-950 border-slate-700 text-slate-200 hover:bg-slate-800'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <span>Mirrors</span>
+              </motion.button>
+            )}
+
             <motion.button
               type="button"
               whileTap={{ scale: 0.96 }}
@@ -581,7 +757,7 @@ export default function GamePlayer({
               }`}
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              <span>Restart</span>
+              <span>{embeddedTargetUrl ? 'Reload' : 'Restart'}</span>
             </motion.button>
 
             <motion.button
@@ -601,9 +777,9 @@ export default function GamePlayer({
               <span>{isTheater ? 'Standard' : 'Wide View'}</span>
             </motion.button>
 
-            {game.externalUrl && (
+            {(embeddedTargetUrl || game.externalUrl) && (
               <a
-                href={game.externalUrl}
+                href={embeddedTargetUrl || game.externalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
@@ -683,7 +859,7 @@ export default function GamePlayer({
             </div>
           )}
           <AnimatePresence>
-            {isLoading && (
+            {(isLoading || embeddedLoading) && (
               <motion.div
                 key="stage-loader"
                 initial={{ opacity: 1 }}
@@ -696,14 +872,22 @@ export default function GamePlayer({
                     className="w-12 h-12 rounded-full border-2 border-slate-300 dark:border-slate-800 border-t-cyan-500 animate-spin"
                     aria-hidden="true"
                   />
-                  <Gamepad2 className="w-4 h-4 accent-fg absolute" aria-hidden="true" />
+                  {effectiveIsApp ? (
+                    <Smartphone className="w-4 h-4 accent-fg absolute" aria-hidden="true" />
+                  ) : (
+                    <Gamepad2 className="w-4 h-4 accent-fg absolute" aria-hidden="true" />
+                  )}
                 </div>
                 <div className="text-center max-w-md w-full px-4">
                   <p className="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100">
-                    Preparing {game.title}
+                    {embeddedTargetUrl ? `Loading ${game.title}` : `Preparing ${game.title}`}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    Initializing launcher frame...
+                    {embeddedTargetUrl
+                      ? embeddedBackend === 'server'
+                        ? 'Connecting live stage frame...'
+                        : 'Connecting live viewport inside this stage...'
+                      : 'Initializing launcher frame...'}
                   </p>
                   <div
                     role="progressbar"
@@ -722,7 +906,96 @@ export default function GamePlayer({
             )}
           </AnimatePresence>
 
-          {iframeConfig.src ? (
+          {embeddedTargetUrl ? (
+            embeddedError ? (
+              <div className="w-full h-full flex flex-col items-center justify-center p-6 sm:p-8 text-center bg-slate-50 dark:bg-slate-950">
+                <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-500 mb-3">
+                  <AlertTriangle className="w-6 h-6" aria-hidden="true" />
+                </div>
+                <p className="text-base font-bold text-slate-900 dark:text-slate-50">
+                  Couldn&apos;t load {game.title} in Live Relay
+                </p>
+                <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md">
+                  {embeddedError}
+                </p>
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEmbeddedStaticMode('direct');
+                      setEmbeddedError('');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl accent-solid-btn text-xs font-bold cursor-pointer"
+                  >
+                    <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Try Direct Embed</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEmbeddedStaticMode('relay');
+                      setEmbeddedError('');
+                      setEmbeddedReloadNonce((n) => n + 1);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Retry Relay</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleBackToLauncher}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Back to Mirrors</span>
+                  </button>
+                  <a
+                    href={embeddedTargetUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Open New Tab</span>
+                  </a>
+                </div>
+              </div>
+            ) : embeddedBackend === 'server' ? (
+              <iframe
+                ref={iframeRef}
+                key={`embedded-srv-${game.id}-${embeddedTargetUrl}-${embeddedReloadNonce}-${frameKey}`}
+                src={`/api/proxy?url=${encodeURIComponent(embeddedTargetUrl)}`}
+                title={`${game.title} — ${embeddedProvider || 'Live Stage'}`}
+                allow="fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad; accelerometer; gyroscope"
+                onLoad={handleIframeLoad}
+                style={iframeStyle}
+                className={iframeStyle ? 'border-0 block bg-black' : 'w-full h-full border-0 block bg-black'}
+              />
+            ) : embeddedBackend === 'static' && embeddedStaticMode === 'direct' ? (
+              <iframe
+                ref={iframeRef}
+                key={`embedded-dir-${game.id}-${embeddedTargetUrl}-${embeddedReloadNonce}-${frameKey}`}
+                src={embeddedTargetUrl}
+                title={`${game.title} — Direct Embed`}
+                allow="fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad; accelerometer; gyroscope"
+                onLoad={handleIframeLoad}
+                style={iframeStyle}
+                className={iframeStyle ? 'border-0 block bg-black' : 'w-full h-full border-0 block bg-black'}
+              />
+            ) : embeddedSrcDoc ? (
+              <iframe
+                ref={iframeRef}
+                key={`embedded-relay-${game.id}-${embeddedTargetUrl}-${embeddedReloadNonce}-${frameKey}`}
+                srcDoc={embeddedSrcDoc}
+                title={`${game.title} — ${embeddedProvider || 'Live Relay'}`}
+                allow="fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad; accelerometer; gyroscope"
+                onLoad={handleIframeLoad}
+                style={iframeStyle}
+                className={iframeStyle ? 'border-0 block bg-white dark:bg-slate-950' : 'w-full h-full border-0 block bg-white dark:bg-slate-950'}
+              />
+            ) : null
+          ) : iframeConfig.src ? (
             <iframe
               ref={iframeRef}
               key={`${game.id}-${frameKey}`}
@@ -737,7 +1010,7 @@ export default function GamePlayer({
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center">
               <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Game frame unavailable
+                {effectiveIsApp ? 'App frame unavailable' : 'Game frame unavailable'}
               </p>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 This entry in the catalog is missing a valid iframe source.
@@ -829,7 +1102,7 @@ export default function GamePlayer({
       {relatedGames.length > 0 && (
         <div className="mt-2 pt-6 border-t border-slate-200 dark:border-slate-800 pb-8">
           <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-50 mb-4">
-            More Games
+            {effectiveIsApp ? 'More Apps' : 'More Games'}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {relatedGames.map((item, idx) => (

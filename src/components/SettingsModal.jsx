@@ -19,7 +19,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import recessLogo from '../assets/images/recess_arcade_logo_1797455966411.jpg';
+import AnimatedRecessLogo from './AnimatedRecessLogo.jsx';
 import { playArcadeSfx } from '../utils/soundFx.js';
 import {
   ACCENT_PRESETS,
@@ -91,11 +91,12 @@ function LiveVisualPreview({ theme, prefs }) {
       )}
       <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <img
-            src={recessLogo}
+          <AnimatedRecessLogo
+            sizeClass="w-11 h-11"
+            radiusClass="rounded-xl"
+            innerRadiusClass="rounded-[10px]"
+            iconClass="w-5 h-5"
             alt="Recess Arcade"
-            referrerPolicy="no-referrer"
-            className="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-white/15 shadow-sm shrink-0"
           />
           <div className="min-w-0">
             <div className="text-[11px] font-semibold accent-fg">Live Console Preview</div>
@@ -277,12 +278,12 @@ export default function SettingsModal({
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-950/60 shrink-0">
               <div className="flex items-center gap-3">
-                <img
-                  src={recessLogo}
-                  alt=""
-                  aria-hidden="true"
-                  referrerPolicy="no-referrer"
-                  className="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-white/15 shrink-0"
+                <AnimatedRecessLogo
+                  sizeClass="w-9 h-9"
+                  radiusClass="rounded-xl"
+                  innerRadiusClass="rounded-[10px]"
+                  iconClass="w-4 h-4"
+                  decorative
                 />
                 <div>
                   <h2

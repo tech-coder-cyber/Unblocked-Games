@@ -42,7 +42,7 @@
               now.gg Papa&#39;s Burgeria Fullscreen
             </button>
             <button id="openPrimaryProxyBtn" class="btn btn-secondary" type="button">
-              Open now.gg Papa&#39;s Burgeria in Proxy Browser
+              Open now.gg Papa&#39;s Burgeria in Live Stage
             </button>
             <a
               id="openNewTabLink"
@@ -78,11 +78,11 @@
       var PRIMARY_PROXY = '/api/proxy?url=' + encodeURIComponent(PRIMARY_RAW);
       var ALT_PROXY = ALT_RAW ? '/api/proxy?url=' + encodeURIComponent(ALT_RAW) : '';
 
-      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl) {
+      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl, fullscreen) {
         try {
           if (window.parent && window.parent !== window) {
             window.parent.postMessage(
-              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport' },
+              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport', fullscreen: Boolean(fullscreen) },
               '*'
             );
             return;
@@ -122,7 +122,7 @@
         .catch(function () {
           var statusEl = document.getElementById('statusNote');
           if (statusEl) {
-            statusEl.textContent = 'Static host detected — buttons open via Live Viewport Proxy.';
+            statusEl.textContent = 'Static host detected — launches right inside this page with fullscreen.';
           }
           var newTab = document.getElementById('openNewTabLink');
           if (newTab) newTab.href = PRIMARY_RAW;
@@ -132,7 +132,7 @@
             var clone = btn.cloneNode(true);
             btn.parentNode.replaceChild(clone, btn);
             clone.addEventListener('click', function () {
-              openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_RAW);
+              openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_RAW, id.toLowerCase().indexOf('fullscreen') !== -1);
             });
           });
           if (ALT_RAW) {
@@ -142,8 +142,8 @@
               var clone = btn.cloneNode(true);
               btn.parentNode.replaceChild(clone, btn);
               clone.addEventListener('click', function () {
-                openTargetInProxyBrowser(ALT_RAW, ALT_RAW);
-              });
+              openTargetInProxyBrowser(ALT_RAW, ALT_RAW, id.toLowerCase().indexOf('fullscreen') !== -1);
+            });
             });
           }
         });

@@ -9,7 +9,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
-import recessLogo from '../assets/images/recess_arcade_logo_1797455966411.jpg';
+import AnimatedRecessLogo from './AnimatedRecessLogo.jsx';
 import { downloadPlatformLauncher } from '../utils/desktopApp.js';
 
 const OS_TABS = [
@@ -98,11 +98,12 @@ export default function DesktopAppModal({
             {/* Header */}
             <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-950/65 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <img
-                  src={recessLogo}
+                <AnimatedRecessLogo
+                  sizeClass="w-10 h-10"
+                  radiusClass="rounded-xl"
+                  innerRadiusClass="rounded-[10px]"
+                  iconClass="w-5 h-5"
                   alt="Recess Arcade"
-                  referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-xl object-cover border border-slate-200 dark:border-white/15 shrink-0"
                 />
                 <div className="min-w-0">
                   <h2

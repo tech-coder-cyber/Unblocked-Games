@@ -133,6 +133,36 @@
       }
     },
     {
+      "id": "8-ball-billiards-classic",
+      "title": "8 Ball Billiards Classic",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Line up bank shots, clear solids or stripes, and sink the 8-ball solo or against a friend in 8 Ball Billiards Classic via now.gg.",
+      "tip": "Pull the cue stick back gently for soft positional leaves around the table.",
+      "note": "Launches 8 Ball Billiards Classic via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Ffamobi%2F51529%2F8-ball-billiards-classic.html",
+      "controls": [
+        {
+          "key": "Mouse",
+          "action": "Aim Cue"
+        },
+        {
+          "key": "Click & Drag",
+          "action": "Pull & Shoot"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub513.app51529/icon/8-ball-billiards-classic.png",
+      "iframeHtml": "<iframe src=\"./games/8-ball-billiards-classic.html\" title=\"8 Ball Billiards Classic\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/8-ball-billiards-classic.html",
+        "title": "8 Ball Billiards Classic",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "99-nights-in-forest",
       "title": "99 Nights in Forest",
       "category": "Horror",
@@ -212,6 +242,58 @@
         "src": "./games/among-us.html",
         "title": "Among Us",
         "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "arknights",
+      "title": "Arknights",
+      "category": "Strategy",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Deploy tactical operators, hold chokepoints, and adapt to enemy waves in Arknights via now.gg with CloudMoon backup.",
+      "tip": "Drag operators onto tiles and pick their facing direction before confirming deployment.",
+      "note": "Launches Arknights via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fyostar-limited%2F2211%2Farknights.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Deploy & Activate Skills"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.YoStarEN.Arknights/icon/arknights.png",
+      "iframeHtml": "<iframe src=\"./games/arknights.html\" title=\"Arknights\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/arknights.html",
+        "title": "Arknights",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "avatar-world",
+      "title": "Avatar World",
+      "category": "Sandbox",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Customize avatars, decorate houses, and explore bustling neighborhoods in Avatar World via now.gg with CloudMoon backup.",
+      "tip": "Tap characters and props to trigger animations, outfits, and room interactions.",
+      "note": "Launches Avatar World via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fpazu-games%2F2767%2Favatar-world-city-life.html",
+      "controls": [
+        {
+          "key": "Mouse / Drag",
+          "action": "Move Items & Characters"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.pazugames.avatarworld/icon/avatar-world-city-life.png",
+      "iframeHtml": "<iframe src=\"./games/avatar-world.html\" title=\"Avatar World\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/avatar-world.html",
+        "title": "Avatar World",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
     {
@@ -513,6 +595,36 @@
       }
     },
     {
+      "id": "blockman-go",
+      "title": "Blockman GO",
+      "category": "Multiplayer",
+      "players": "Multiplayer",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Jump into Bed Wars, Sky Block, Jailbreak, and custom blocky worlds with friends in Blockman GO via now.gg.",
+      "tip": "Use fullscreen mode for smoother WASD movement and quick hotbar switching.",
+      "note": "Launches Blockman GO via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fblockman-go-studio%2F8913%2Fblockman-go.html",
+      "controls": [
+        {
+          "key": "WASD",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse / Space",
+          "action": "Action & Jump"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.sandboxol.blockymods/icon/blockman-go.png",
+      "iframeHtml": "<iframe src=\"./games/blockman-go.html\" title=\"Blockman GO\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/blockman-go.html",
+        "title": "Blockman GO",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "bloons-td-4",
       "title": "Bloons TD 4",
       "category": "Strategy",
@@ -569,6 +681,36 @@
       "iframe": {
         "src": "./games/bloons-td-6.html",
         "title": "Bloons TD Battles 2",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "bowmasters",
+      "title": "Bowmasters",
+      "category": "Action",
+      "players": "1-2 Players",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Drag, dial in your arc, and trade trick shots across quirky characters and weapons in Bowmasters via now.gg.",
+      "tip": "Watch the distance marker and previous shot angle to nail back-to-back headshots.",
+      "note": "Launches Bowmasters via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fplaygendary-limited%2F5391%2Fbowmasters.html",
+      "controls": [
+        {
+          "key": "Mouse Drag",
+          "action": "Aim Angle & Power"
+        },
+        {
+          "key": "Release",
+          "action": "Fire Shot"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.playgendary.bowmasters/icon/bowmasters.png",
+      "iframeHtml": "<iframe src=\"./games/bowmasters.html\" title=\"Bowmasters\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/bowmasters.html",
+        "title": "Bowmasters",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -742,6 +884,92 @@
       }
     },
     {
+      "id": "car-parking-multiplayer",
+      "title": "Car Parking Multiplayer",
+      "category": "Racing",
+      "players": "Multiplayer",
+      "difficulty": "CloudMoon Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Free-roam open cities, customize rides, race friends, and master parking challenges in Car Parking Multiplayer via CloudMoon.",
+      "tip": "Switch to Fullscreen for the cleanest steering wheel, pedal, and camera controls.",
+      "note": "now.gg redirected this title to Aptoide, so this launcher uses verified CloudMoon streaming.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.olzhas.carparking.multyplayer%2F",
+      "controls": [
+        {
+          "key": "WASD / Arrows",
+          "action": "Drive & Steer"
+        },
+        {
+          "key": "Mouse / Tap",
+          "action": "Gears & Camera"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/V0ZbjwNZPHG7uPaLmKF7Jpj3PpffKj6-jn1T_Ro0xRgR37xX8ylGxjajBWOzb_DoGq4Ik4Or2U0WG-W2OWNwhA=s0-br30",
+      "iframeHtml": "<iframe src=\"./games/car-parking-multiplayer.html\" title=\"Car Parking Multiplayer\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/car-parking-multiplayer.html",
+        "title": "Car Parking Multiplayer",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "chatgpt",
+      "title": "ChatGPT",
+      "category": "Social",
+      "players": "AI App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Chat, brainstorm ideas, summarize text, and ask questions using OpenAI ChatGPT through now.gg cloud streaming with CloudMoon as a backup.",
+      "tip": "Click inside the cloud screen once loaded to focus keyboard typing, or switch to the CloudMoon backup mirror if now.gg is busy.",
+      "note": "Launches ChatGPT via now.gg proxy with CloudMoon (com.openai.chatgpt) as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fopenai%2F8750%2Fchatgpt.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Select Chats & Menus"
+        },
+        {
+          "key": "Keyboard",
+          "action": "Type Prompts"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/8750/icon/chatgpt.png",
+      "iframeHtml": "<iframe src=\"./games/chatgpt.html\" title=\"ChatGPT\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/chatgpt.html",
+        "title": "ChatGPT",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "chess",
+      "title": "Chess",
+      "category": "Strategy",
+      "players": "1-2 Players",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Play timeless chess matches against smart AI or pass-and-play with a friend right inside your browser via now.gg.",
+      "tip": "Control the center early with pawns and knights, and castle before opening files.",
+      "note": "Launches Chess via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Finternal-h5%2F52186%2Fchess.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Move Pieces"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/now-gg-store/501/com.nowgg.h5.pub501.app52186/52186/assets/en-US/1785961784/ChatGPT_Image_Aug_6,_2026,_01_58_40_AM.png",
+      "iframeHtml": "<iframe src=\"./games/chess.html\" title=\"Chess\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/chess.html",
+        "title": "Chess",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "clash-of-clans",
       "title": "Clash of Clans",
       "category": "Strategy",
@@ -794,6 +1022,36 @@
         "src": "./games/clash-royale.html",
         "title": "Clash Royale",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "claude",
+      "title": "Claude",
+      "category": "Social",
+      "players": "AI App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Write, analyze documents, code, and brainstorm with Anthropic Claude through now.gg cloud streaming.",
+      "tip": "Click inside the app screen to enable typing and clipboard shortcuts. Use Open in Proxy Browser if a popup login window needs room.",
+      "note": "Launches Claude by Anthropic via now.gg proxy with direct web proxy fallback.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fanthropicpbc%2F11295%2Fclaude-by-anthropic.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Select Chats & Tools"
+        },
+        {
+          "key": "Keyboard",
+          "action": "Type Prompts"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/11295/icon/claude-by-anthropic.png",
+      "iframeHtml": "<iframe src=\"./games/claude.html\" title=\"Claude\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/claude.html",
+        "title": "Claude",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; pointer-lock; gamepad"
       }
     },
     {
@@ -989,6 +1247,40 @@
       }
     },
     {
+      "id": "drift-hunters",
+      "title": "Drift Hunters",
+      "category": "Racing",
+      "players": "Single Player",
+      "difficulty": "Web Proxy",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Tune iconic drift cars, adjust turbo and camber, and link long smoke-filled combos in Drift Hunters.",
+      "tip": "Tap Spacebar for handbrake entries and upgrade gear ratios in the Tuning menu to hold smoother drifts.",
+      "note": "now.gg redirected this title to its homepage, so this launcher uses CrazyGames via proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fwww.crazygames.com%2Fgame%2Fdrift-hunters",
+      "controls": [
+        {
+          "key": "WASD / Arrows",
+          "action": "Drive & Drift"
+        },
+        {
+          "key": "Space",
+          "action": "Handbrake"
+        },
+        {
+          "key": "Shift / Ctrl",
+          "action": "Shift Gears"
+        }
+      ],
+      "thumbnail": "https://imgs.crazygames.com/games/drift-hunters/cover-1656950639575.png?metadata=none&quality=100&width=1200&height=630&fit=crop",
+      "iframeHtml": "<iframe src=\"./games/drift-hunters.html\" title=\"Drift Hunters\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/drift-hunters.html",
+        "title": "Drift Hunters",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "drive-mad",
       "title": "Drive Mad",
       "category": "Racing",
@@ -1015,6 +1307,36 @@
       "iframe": {
         "src": "./games/drive-mad.html",
         "title": "Drive Mad",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "ea-sports-fc-mobile",
+      "title": "EA Sports FC Mobile",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Build your Ultimate Team, compete in live leagues, and score clutch goals in EA Sports FC Mobile via now.gg with CloudMoon backup.",
+      "tip": "Use keyboard/mouse bindings or on-screen virtual buttons inside the cloud player.",
+      "note": "Launches EA Sports FC Mobile via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Felectronic-arts%2F1353%2Fea-sports-fc-mobile-24-soccer.html",
+      "controls": [
+        {
+          "key": "WASD / Drag",
+          "action": "Dribble & Move"
+        },
+        {
+          "key": "Click / Keys",
+          "action": "Pass, Sprint & Shoot"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.ea.gp.fifamobile/icon/ea-sports-fc-mobile-24-soccer.png",
+      "iframeHtml": "<iframe src=\"./games/ea-sports-fc-mobile.html\" title=\"EA Sports FC Mobile\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/ea-sports-fc-mobile.html",
+        "title": "EA Sports FC Mobile",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -1110,6 +1432,32 @@
         "src": "./games/elastic-man.html",
         "title": "Elastic Man",
         "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "epik-editor",
+      "title": "EPIK AI Photo & Video Editor",
+      "category": "Social",
+      "players": "Creative App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Edit photos, apply filters, retouch portraits, and design social clips with EPIK via now.gg cloud streaming.",
+      "tip": "Fullscreen mode gives the most workspace for fine sliders and brush tools.",
+      "note": "Launches EPIK AI Photo & Video Editor via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fsnow-corporation%2F8755%2Fepik-ai-photo-video-editor.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Tools, Filters & Sliders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/8755/icon/epik-ai-photo-video-editor.png",
+      "iframeHtml": "<iframe src=\"./games/epik-editor.html\" title=\"EPIK AI Photo &amp; Video Editor\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/epik-editor.html",
+        "title": "EPIK AI Photo & Video Editor",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; pointer-lock; gamepad"
       }
     },
     {
@@ -1306,6 +1654,36 @@
       }
     },
     {
+      "id": "free-fire",
+      "title": "Free Fire",
+      "category": "Shooter",
+      "players": "Multiplayer",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Drop onto the island, loot weapons, outlast 49 rivals, and secure the Booyah in Garena Free Fire via now.gg with CloudMoon backup.",
+      "tip": "Switch to Fullscreen and click inside the canvas to lock aiming controls.",
+      "note": "Launches Free Fire via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fgarena-international-i%2F1398%2Ffree-fire.html",
+      "controls": [
+        {
+          "key": "WASD",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse",
+          "action": "Aim & Shoot"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.dts.freefireth/icon/free-fire.png",
+      "iframeHtml": "<iframe src=\"./games/free-fire.html\" title=\"Free Fire\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/free-fire.html",
+        "title": "Free Fire",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "friday-night-funkin",
       "title": "Friday Night Funkin'",
       "category": "Arcade",
@@ -1407,6 +1785,114 @@
       "iframe": {
         "src": "./games/funny-shooter-2.html",
         "title": "Funny Shooter 2",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "gacha-club",
+      "title": "Gacha Club",
+      "category": "Sandbox",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Design characters, pick pets, build scenes, and enter mini-game battles in Gacha Club via now.gg with CloudMoon backup.",
+      "tip": "Use the Studio tab to layer up to 10 characters with custom props and pets.",
+      "note": "Launches Gacha Club via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Flunime%2F2132%2Fgacha-club.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Customize & Battle"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/air.com.lunime.gachaclub/icon/gacha-club.png",
+      "iframeHtml": "<iframe src=\"./games/gacha-club.html\" title=\"Gacha Club\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gacha-club.html",
+        "title": "Gacha Club",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "gacha-life",
+      "title": "Gacha Life",
+      "category": "Sandbox",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Create custom anime-style characters, style outfits, and stage skits in Studio Mode in Gacha Life via now.gg with CloudMoon backup.",
+      "tip": "Use Studio Mode to place backgrounds, props, and chat bubbles for custom scenes.",
+      "note": "Launches Gacha Life via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Flunime%2F5767%2Fgacha-life.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Customize & Pose Characters"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/air.com.lunime.gachalife/icon/gacha-life.png",
+      "iframeHtml": "<iframe src=\"./games/gacha-life.html\" title=\"Gacha Life\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gacha-life.html",
+        "title": "Gacha Life",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "gacha-life-2",
+      "title": "Gacha Life 2",
+      "category": "Sandbox",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Enjoy deeper color sliders, custom poses, and expanded wardrobe options in Gacha Life 2 via now.gg with CloudMoon backup.",
+      "tip": "Save character codes before switching cloud sessions if you want to back up outfits.",
+      "note": "Launches Gacha Life 2 via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Flunime%2F5691%2Fgacha-life-2.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Customize & Create Scenes"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/air.com.lunime.gachalife2/icon/gacha-life-2.png",
+      "iframeHtml": "<iframe src=\"./games/gacha-life-2.html\" title=\"Gacha Life 2\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gacha-life-2.html",
+        "title": "Gacha Life 2",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "genshin-impact",
+      "title": "Genshin Impact",
+      "category": "Action",
+      "players": "1-4 Players",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Explore the vast fantasy world of Teyvat, master elemental combos, and battle bosses in Genshin Impact via now.gg with CloudMoon backup.",
+      "tip": "Enable keyboard mapping inside the cloud toolbar or use fullscreen mode for smoother camera control.",
+      "note": "Launches Genshin Impact via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fcognosphere-pte-ltd-%2F1773%2Fgenshin-impact.html",
+      "controls": [
+        {
+          "key": "WASD / Arrows",
+          "action": "Move Character"
+        },
+        {
+          "key": "Mouse",
+          "action": "Camera & Attack"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.miHoYo.GenshinImpact/icon/genshin-impact.png",
+      "iframeHtml": "<iframe src=\"./games/genshin-impact.html\" title=\"Genshin Impact\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/genshin-impact.html",
+        "title": "Genshin Impact",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -1523,6 +2009,62 @@
       "iframe": {
         "src": "./games/getaway-shootout.html",
         "title": "Getaway Shootout",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "golf-orbit",
+      "title": "Golf Orbit",
+      "category": "Sports",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Time the power meter to blast golf balls across continents and straight into orbit in Golf Orbit via now.gg.",
+      "tip": "Upgrade Bounce and Speed together for massive extra roll distances after landing.",
+      "note": "Launches Golf Orbit via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fazerion-casual-games%2F52045%2Fgolf-orbit.html",
+      "controls": [
+        {
+          "key": "Click / Tap",
+          "action": "Launch Golf Ball"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/52045/icon/golf-orbit.png",
+      "iframeHtml": "<iframe src=\"./games/golf-orbit.html\" title=\"Golf Orbit\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/golf-orbit.html",
+        "title": "Golf Orbit",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "google-feud",
+      "title": "Google Feud",
+      "category": "Puzzle",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Guess the top autocomplete endings across culture, people, names, and questions in Google Feud via now.gg.",
+      "tip": "Think of the most common everyday phrases rather than obscure answers to stack streaks.",
+      "note": "Launches Google Feud via now.gg proxy with googlefeud.com as a backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fjustin-hook%2F51773%2Fgoogle-feud.html",
+      "controls": [
+        {
+          "key": "Keyboard",
+          "action": "Type Guesses"
+        },
+        {
+          "key": "Enter",
+          "action": "Submit Answer"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub501.app51773/icon/google-feud.png",
+      "iframeHtml": "<iframe src=\"./games/google-feud.html\" title=\"Google Feud\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/google-feud.html",
+        "title": "Google Feud",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -1680,6 +2222,36 @@
         "src": "./games/gta-vice-city.html",
         "title": "Grand Theft Auto: Vice City",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock"
+      }
+    },
+    {
+      "id": "granny",
+      "title": "Granny",
+      "category": "Horror",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Survive five days inside Granny's house, find keys and tools quietly, and escape before she hears a sound via now.gg with CloudMoon backup.",
+      "tip": "Stay crouched and avoid knocking over objects — Granny hears everything.",
+      "note": "Launches the original Granny via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fdvloper%2F4807%2Fgranny.html",
+      "controls": [
+        {
+          "key": "WASD",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse / Tap",
+          "action": "Look & Interact"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.dvloper.granny/icon/granny.png",
+      "iframeHtml": "<iframe src=\"./games/granny.html\" title=\"Granny\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/granny.html",
+        "title": "Granny",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
     {
@@ -1880,6 +2452,36 @@
       }
     },
     {
+      "id": "honkai-star-rail",
+      "title": "Honkai: Star Rail",
+      "category": "Strategy",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Board the Astral Express and lead tactical turn-based space battles across galaxies in Honkai: Star Rail via now.gg.",
+      "tip": "Click inside the game window to trigger skills and switch battle speed with mouse or touch controls.",
+      "note": "Launches Honkai: Star Rail via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fcognosphere-pte-ltd%2F1591%2Fhonkai-star-rail.html",
+      "controls": [
+        {
+          "key": "WASD",
+          "action": "Explore Areas"
+        },
+        {
+          "key": "Mouse / Tap",
+          "action": "Combat Commands"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.HoYoverse.hkrpgoversea/icon/honkai-star-rail.png",
+      "iframeHtml": "<iframe src=\"./games/honkai-star-rail.html\" title=\"Honkai: Star Rail\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/honkai-star-rail.html",
+        "title": "Honkai: Star Rail",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "idle-guy",
       "title": "Idle Guy",
       "category": "Strategy",
@@ -2007,6 +2609,66 @@
       }
     },
     {
+      "id": "madalin-cars-multiplayer",
+      "title": "Madalin Cars Multiplayer",
+      "category": "Racing",
+      "players": "Multiplayer",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Pick supercars, launch off desert ramps, and cruise open maps with other players in Madalin Cars Multiplayer via now.gg.",
+      "tip": "Press C to swap camera views and R to flip or reset your car cleanly.",
+      "note": "Launches Madalin Cars Multiplayer via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fmadalin-games%2F51752%2Fmadalin-cars-multiplayer.html",
+      "controls": [
+        {
+          "key": "WASD / Arrows",
+          "action": "Drive"
+        },
+        {
+          "key": "Shift / Space",
+          "action": "Nitro & Handbrake"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub501.app51752/icon/madalin-cars-multiplayer.png",
+      "iframeHtml": "<iframe src=\"./games/madalin-cars-multiplayer.html\" title=\"Madalin Cars Multiplayer\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/madalin-cars-multiplayer.html",
+        "title": "Madalin Cars Multiplayer",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "madden-nfl-mobile",
+      "title": "Madden NFL Mobile",
+      "category": "Sports",
+      "players": "1-2 Players",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Call plays, draft NFL stars, and drive downfield for touchdowns in Madden NFL Mobile via now.gg with CloudMoon backup.",
+      "tip": "Tap receivers carefully or use fullscreen to spot open routes downfield.",
+      "note": "Launches Madden NFL Mobile via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Felectronic-arts%2F1731%2Fmadden-nfl-24-mobile-football.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Select Plays & Pass"
+        },
+        {
+          "key": "WASD / Drag",
+          "action": "Run With Ball"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.ea.gp.maddennfl21mobile/icon/madden-nfl-24-mobile-football.png",
+      "iframeHtml": "<iframe src=\"./games/madden-nfl-mobile.html\" title=\"Madden NFL Mobile\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/madden-nfl-mobile.html",
+        "title": "Madden NFL Mobile",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "make-sure-its-closed",
       "title": "Make Sure It's Closed",
       "displayTitle": "M̷̆á̴k̷̾e̵͛ ̵͝S̸̀u̷͒r̵̿ẻ̸ ̸̔Ĩ̷t̸͆'̴̒s̵͌ ̷̄C̷̈l̸̏ȏ̴s̴̀e̷͒d̸͑",
@@ -2036,6 +2698,92 @@
         "src": "./games/make-sure-its-closed.html",
         "title": "Make Sure It's Closed",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "mathway",
+      "title": "Mathway",
+      "category": "Social",
+      "players": "Study App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Check homework and solve algebra, trig, and statistics problems with Mathway on now.gg cloud streaming.",
+      "tip": "Try the Web Proxy backup if you prefer the lightweight desktop web calculator.",
+      "note": "Launches Mathway via now.gg proxy with mathway.com as a backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fchegg-inc%2F8764%2Fmathway-scan-solve-problems.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Select Math Symbols"
+        },
+        {
+          "key": "Keyboard",
+          "action": "Type Equations"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/8_ADWSz__i0NW9ZjI40VZNovpyJmkm-ioerbDGd4XeBCjgL63YEbsSvl18CZy_JyUEjCf2UcV87Qr_tGnEtv-w=s0-br30",
+      "iframeHtml": "<iframe src=\"./games/mathway.html\" title=\"Mathway\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/mathway.html",
+        "title": "Mathway",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; camera; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "melon-sandbox",
+      "title": "Melon Sandbox",
+      "category": "Sandbox",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Experiment with ragdolls, vehicles, gadgets, and wild physics contraptions in Melon Sandbox via now.gg with CloudMoon backup.",
+      "tip": "Pause time while wiring up contraptions, then unpause to watch the physics play out.",
+      "note": "Launches Melon Sandbox via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fplayducky%2F7199%2Fmelon-sandbox.html",
+      "controls": [
+        {
+          "key": "Mouse / Drag",
+          "action": "Spawn & Move Objects"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.studio27.MelonPlayground/icon/melon-pg.png",
+      "iframeHtml": "<iframe src=\"./games/melon-sandbox.html\" title=\"Melon Sandbox\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/melon-sandbox.html",
+        "title": "Melon Sandbox",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "microsoft-copilot",
+      "title": "Microsoft Copilot",
+      "category": "Social",
+      "players": "AI App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Get answers, write drafts, and explore ideas with Microsoft Copilot via now.gg cloud streaming.",
+      "tip": "Click the cloud screen once loaded to activate typing and scrolling controls.",
+      "note": "Launches Microsoft Copilot via now.gg proxy with copilot.microsoft.com as a backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fmicrosoft-corporation%2F8765%2Fmicrosoft-copilot.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Navigate & Tap"
+        },
+        {
+          "key": "Keyboard",
+          "action": "Type Messages"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/8765/icon/microsoft-copilot.png",
+      "iframeHtml": "<iframe src=\"./games/microsoft-copilot.html\" title=\"Microsoft Copilot\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/microsoft-copilot.html",
+        "title": "Microsoft Copilot",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; pointer-lock; gamepad"
       }
     },
     {
@@ -2099,6 +2847,36 @@
       }
     },
     {
+      "id": "need-for-speed-no-limits",
+      "title": "Need for Speed No Limits",
+      "category": "Racing",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Customize street cars, chain drifts, fire nitro, and outrun rivals and cops in Need for Speed No Limits via now.gg.",
+      "tip": "Swipe up or hit your nitro key straight out of corners to keep top speed.",
+      "note": "Launches Need for Speed No Limits via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Felectronic-arts%2F2158%2Fneed-for-speed-no-limits.html",
+      "controls": [
+        {
+          "key": "A / D or Arrows",
+          "action": "Steer"
+        },
+        {
+          "key": "Up / W / Drag",
+          "action": "Nitro & Drift"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.ea.game.nfs14_row/icon/need-for-speed-no-limits.png",
+      "iframeHtml": "<iframe src=\"./games/need-for-speed-no-limits.html\" title=\"Need for Speed No Limits\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/need-for-speed-no-limits.html",
+        "title": "Need for Speed No Limits",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "nitro-car",
       "title": "Nitro Car",
       "category": "Racing",
@@ -2141,6 +2919,344 @@
         "src": "./games/nitro-car.html",
         "title": "Nitro Car",
         "allow": "autoplay; fullscreen; gamepad; clipboard-write; encrypted-media"
+      }
+    },
+    {
+      "id": "papas-bakeria",
+      "title": "Papa's Bakeria",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Fill crusts, bake golden pies, and pipe whipped toppings neatly. Play Papa's Bakeria via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Bakeria via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51685%2Fpapa-s-bakeria.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51685/icon/papa-s-bakeria.png",
+      "iframeHtml": "<iframe src=\"./games/papas-bakeria.html\" title=\"Papa&#39;s Bakeria\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-bakeria.html",
+        "title": "Papa's Bakeria",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-burgeria",
+      "title": "Papa's Burgeria",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Grill patties to order, flip on time, and stack towering burgers. Play Papa's Burgeria via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Burgeria via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51681%2Fpapa-s-burgeria.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51681/icon/papa-s-burgeria.png",
+      "iframeHtml": "<iframe src=\"./games/papas-burgeria.html\" title=\"Papa&#39;s Burgeria\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-burgeria.html",
+        "title": "Papa's Burgeria",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-cheeseria",
+      "title": "Papa's Cheeseria",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Toast crispy grilled cheese sandwiches and fry loaded sides. Play Papa's Cheeseria via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Cheeseria via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51688%2Fpapa-s-cheeseria.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51688/icon/papa-s-cheeseria.png",
+      "iframeHtml": "<iframe src=\"./games/papas-cheeseria.html\" title=\"Papa&#39;s Cheeseria\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-cheeseria.html",
+        "title": "Papa's Cheeseria",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-donuteria",
+      "title": "Papa's Donuteria",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Cut, fry, glaze, and fill fresh donuts for amusement park visitors. Play Papa's Donuteria via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Donuteria via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51701%2Fpapa-s-donuteria.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51701/icon/papa-s-donuteria.png",
+      "iframeHtml": "<iframe src=\"./games/papas-donuteria.html\" title=\"Papa&#39;s Donuteria\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-donuteria.html",
+        "title": "Papa's Donuteria",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-freezeria",
+      "title": "Papa's Freezeria",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Blend chunky sundaes, mix syrups, and top cups before the rush builds. Play Papa's Freezeria via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Freezeria via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51686%2Fpapa-s-freezeria.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51686/icon/papa-s-freezeria.png",
+      "iframeHtml": "<iframe src=\"./games/papas-freezeria.html\" title=\"Papa&#39;s Freezeria\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-freezeria.html",
+        "title": "Papa's Freezeria",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-hot-doggeria",
+      "title": "Papa's Hot Doggeria",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Grill stadium dogs, pour sodas, and pop fresh popcorn between innings. Play Papa's Hot Doggeria via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Hot Doggeria via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51687%2Fpapa-s-hot-doggeria.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51687/icon/papa-s-hot-doggeria.png",
+      "iframeHtml": "<iframe src=\"./games/papas-hot-doggeria.html\" title=\"Papa&#39;s Hot Doggeria\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-hot-doggeria.html",
+        "title": "Papa's Hot Doggeria",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-pancakeria",
+      "title": "Papa's Pancakeria",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Flip fluffy pancakes, pour maple syrup, and plate hot drinks. Play Papa's Pancakeria via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Pancakeria via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51702%2Fpapa-s-pancakeria.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51702/icon/papa-s-pancakeria.png",
+      "iframeHtml": "<iframe src=\"./games/papas-pancakeria.html\" title=\"Papa&#39;s Pancakeria\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-pancakeria.html",
+        "title": "Papa's Pancakeria",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-pastaria",
+      "title": "Papa's Pastaria",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Boil al dente pasta, ladle sauces, and bake garlic bread for dinner rush. Play Papa's Pastaria via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Pastaria via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51700%2Fpapa-s-pastaria.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51700/icon/papa-s-pastaria.png",
+      "iframeHtml": "<iframe src=\"./games/papas-pastaria.html\" title=\"Papa&#39;s Pastaria\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-pastaria.html",
+        "title": "Papa's Pastaria",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-pizzeria",
+      "title": "Papa's Pizzeria",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Bake pizzas, slice exact wedges, and pile on toppings for picky customers. Play Papa's Pizzeria via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Pizzeria via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51680%2Fpapa-s-pizzeria.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51680/icon/papa-s-pizzeria.png",
+      "iframeHtml": "<iframe src=\"./games/papas-pizzeria.html\" title=\"Papa&#39;s Pizzeria\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-pizzeria.html",
+        "title": "Papa's Pizzeria",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-scooperia",
+      "title": "Papa's Scooperia",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Bake cookies, scoop ice cream, and drizzle sundaes with precision. Play Papa's Scooperia via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Scooperia via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51682%2Fpapa-s-scooperia.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51682/icon/papa-s-scooperia.png",
+      "iframeHtml": "<iframe src=\"./games/papas-scooperia.html\" title=\"Papa&#39;s Scooperia\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-scooperia.html",
+        "title": "Papa's Scooperia",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-sushiria",
+      "title": "Papa's Sushiria",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Cook sushi rice, roll neat makis, slice evenly, and serve bubble tea. Play Papa's Sushiria via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Sushiria via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51698%2Fpapa-s-sushiria.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51698/icon/papa-s-sushiria.png",
+      "iframeHtml": "<iframe src=\"./games/papas-sushiria.html\" title=\"Papa&#39;s Sushiria\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-sushiria.html",
+        "title": "Papa's Sushiria",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-taco-mia",
+      "title": "Papa's Taco Mia",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Cook seasoned meats, spoon salsa, and fold crispy taco orders. Play Papa's Taco Mia via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Taco Mia via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51689%2Fpapa-s-taco-mia.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51689/icon/papa-s-taco-mia.png",
+      "iframeHtml": "<iframe src=\"./games/papas-taco-mia.html\" title=\"Papa&#39;s Taco Mia\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-taco-mia.html",
+        "title": "Papa's Taco Mia",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "papas-wingeria",
+      "title": "Papa's Wingeria",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Fry crispy wings, toss in signature sauces, and arrange symmetrical plates. Play Papa's Wingeria via now.gg cloud streaming.",
+      "tip": "Keep multiple stations running at once and remember ticket numbers so rush hours stay high-scoring.",
+      "note": "Launches Papa's Wingeria via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fflipline-studios%2F51695%2Fpapa-s-wingeria.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Prep, Cook & Serve Orders"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub807.app51695/icon/papa-s-wingeria.png",
+      "iframeHtml": "<iframe src=\"./games/papas-wingeria.html\" title=\"Papa&#39;s Wingeria\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/papas-wingeria.html",
+        "title": "Papa's Wingeria",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
     {
@@ -2191,6 +3307,100 @@
         "src": "./games/paper-minecraft.html",
         "title": "Paper Minecraft",
         "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "parkour-block-3d",
+      "title": "Parkour Block 3D",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Sprint, judge jumps over bubbling lava, and clear dozens of classic voxel parkour courses in Parkour Block 3D via now.gg.",
+      "tip": "Tap sprint cleanly and line up corners diagonally for longer leaps.",
+      "note": "Launches Parkour Block 3D via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fpoly-games%2F51039%2Fparkour-block-3d.html",
+      "controls": [
+        {
+          "key": "WASD",
+          "action": "Move"
+        },
+        {
+          "key": "Space",
+          "action": "Jump"
+        },
+        {
+          "key": "Mouse",
+          "action": "Look Around"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub483.app51039/icon/parkour-block-3d.png",
+      "iframeHtml": "<iframe src=\"./games/parkour-block-3d.html\" title=\"Parkour Block 3D\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/parkour-block-3d.html",
+        "title": "Parkour Block 3D",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "perplexity",
+      "title": "Perplexity",
+      "category": "Social",
+      "players": "AI App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Ask research questions and get cited web answers inside Perplexity via now.gg cloud streaming.",
+      "tip": "Click inside the viewport before typing queries. If cloud streaming is slow, switch to the Web Proxy backup.",
+      "note": "Launches Perplexity via now.gg proxy with perplexity.ai as a web proxy backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fperplexityai%2F11300%2Fperplexity.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Browse Sources"
+        },
+        {
+          "key": "Keyboard",
+          "action": "Search & Ask"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/11300/icon/perplexity.png",
+      "iframeHtml": "<iframe src=\"./games/perplexity.html\" title=\"Perplexity\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/perplexity.html",
+        "title": "Perplexity",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "photomath",
+      "title": "Photomath",
+      "category": "Social",
+      "players": "Study App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Solve algebra, calculus, and word problems step-by-step using Photomath through now.gg cloud streaming.",
+      "tip": "Use the built-in math calculator keyboard inside the app to enter equations when no camera is attached.",
+      "note": "Launches Photomath via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fgoogle-llc%2F8770%2Fphotomath.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Use Math Keypad"
+        },
+        {
+          "key": "Keyboard",
+          "action": "Enter Numbers"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/8770/icon/photomath.png",
+      "iframeHtml": "<iframe src=\"./games/photomath.html\" title=\"Photomath\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; camera; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/photomath.html",
+        "title": "Photomath",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; camera; pointer-lock; gamepad"
       }
     },
     {
@@ -2321,6 +3531,92 @@
         "src": "./games/pvz.html",
         "title": "Plants vs. Zombies",
         "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "poppy-playtime",
+      "title": "Poppy Playtime",
+      "category": "Horror",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Explore the abandoned Playtime Co. toy factory, solve GrabPack puzzles, and evade Huggy Wuggy in Poppy Playtime via now.gg.",
+      "tip": "Use headphones and fullscreen mode for the best atmosphere and tight chases.",
+      "note": "Launches Poppy Playtime via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fmob-games-studio%2F1293%2Fpoppy-playtime.html",
+      "controls": [
+        {
+          "key": "WASD",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse / Tap",
+          "action": "Look & Fire GrabPack"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.MOBGames.PoppyMobileChap1/icon/poppy-playtime.png",
+      "iframeHtml": "<iframe src=\"./games/poppy-playtime.html\" title=\"Poppy Playtime\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/poppy-playtime.html",
+        "title": "Poppy Playtime",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "pou",
+      "title": "Pou",
+      "category": "Idle",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Feed, clean, customize, and play mini-games with your classic alien virtual pet in Pou via now.gg.",
+      "tip": "Try the built-in mini-games to earn quick coins for potions, food, and outfits.",
+      "note": "Launches Pou via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fzakeh-limited%2F51060%2Fpou.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Care, Feed & Mini-Games"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub483.app51060/icon/pou.png",
+      "iframeHtml": "<iframe src=\"./games/pou.html\" title=\"Pou\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/pou.html",
+        "title": "Pou",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "pubg-mobile",
+      "title": "PUBG Mobile",
+      "category": "Shooter",
+      "players": "Multiplayer",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Parachute in, gear up with squadmates, and fight to be the last team standing in PUBG Mobile via now.gg with CloudMoon backup.",
+      "tip": "Fullscreen mode gives the cleanest HUD visibility and aiming responsiveness.",
+      "note": "Launches PUBG Mobile via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fproxima-beta%2F2609%2Fpubg-mobile-resistance.html",
+      "controls": [
+        {
+          "key": "WASD",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse",
+          "action": "Aim & Fire"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.tencent.ig/icon/pubg-mobile-resistance.png",
+      "iframeHtml": "<iframe src=\"./games/pubg-mobile.html\" title=\"PUBG Mobile\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/pubg-mobile.html",
+        "title": "PUBG Mobile",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
     {
@@ -2542,6 +3838,32 @@
       "iframe": {
         "src": "./games/run-3.html",
         "title": "Run 3",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "sandspiel",
+      "title": "Sandspiel",
+      "category": "Sandbox",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Mix sand, water, fire, acid, plants, and gunpowder in the relaxing falling-sand physics toy Sandspiel via now.gg.",
+      "tip": "Pair Water + Plant + Seed to grow forests, then test sparks or lava reactions.",
+      "note": "Launches Sandspiel via now.gg proxy with sandspiel.club as a backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fmax-bittker%2F52117%2Fsandspiel.html",
+      "controls": [
+        {
+          "key": "Mouse / Drag",
+          "action": "Paint Elements"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/now-gg-store/501/com.nowgg.h5.pub501.app52117/52117/assets/en-US/1781187282/ChatGPT_Image_Jun_11,_2026,_07_44_26_PM.png",
+      "iframeHtml": "<iframe src=\"./games/sandspiel.html\" title=\"Sandspiel\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/sandspiel.html",
+        "title": "Sandspiel",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -2914,6 +4236,36 @@
       }
     },
     {
+      "id": "solar-smash",
+      "title": "Solar Smash",
+      "category": "Sandbox",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Test meteors, lasers, black holes, and alien fleets on destructible 3D planets in Solar Smash via now.gg.",
+      "tip": "Drag outside the planet to rotate your camera angle before aiming weapons.",
+      "note": "Launches Solar Smash via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fparadyme-games%2F2629%2Fsolar-smash.html",
+      "controls": [
+        {
+          "key": "Click / Tap",
+          "action": "Fire Weapon"
+        },
+        {
+          "key": "Drag",
+          "action": "Rotate Planet"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.paradyme.solarsmash/icon/solar-smash.png",
+      "iframeHtml": "<iframe src=\"./games/solar-smash.html\" title=\"Solar Smash\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/solar-smash.html",
+        "title": "Solar Smash",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "speed-per-click",
       "title": "Speed Per Click",
       "category": "Arcade",
@@ -3052,6 +4404,32 @@
       "iframe": {
         "src": "./games/steal-a-brainrot.html",
         "title": "Steal a Brainrot",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "stickman-swing",
+      "title": "Stickman Swing",
+      "category": "Arcade",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Grapple pegs, build momentum, and launch across obstacle courses to reach the finish line in Stickman Swing via now.gg.",
+      "tip": "Release slightly before the bottom of an arc for long flat forward jumps.",
+      "note": "Launches Stickman Swing via now.gg proxy.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fmarketjs%2F51006%2Fstickman-swing.html",
+      "controls": [
+        {
+          "key": "Click / Hold Space",
+          "action": "Grapple & Swing"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.nowgg.h5.pub474.app51006/icon/stickman-swing.png",
+      "iframeHtml": "<iframe src=\"./games/stickman-swing.html\" title=\"Stickman Swing\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/stickman-swing.html",
+        "title": "Stickman Swing",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -3231,6 +4609,32 @@
         "src": "./games/temple-run-2.html",
         "title": "Temple Run 2",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "temu",
+      "title": "Temu",
+      "category": "Social",
+      "players": "Shopping App",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Browse deals, categories, and trending items in Temu via now.gg cloud streaming.",
+      "tip": "Use the scroll wheel or drag inside the screen to browse product listings.",
+      "note": "Launches Temu via now.gg proxy with temu.com as a backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Ftemu%2F2618%2Ftemu-shop-like-a-billionaire.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Browse & Search"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.einnovation.temu/icon/temu-shop-like-a-billionaire.png",
+      "iframeHtml": "<iframe src=\"./games/temu.html\" title=\"Temu\" allow=\"fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/temu.html",
+        "title": "Temu",
+        "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; pointer-lock; gamepad"
       }
     },
     {
@@ -3529,6 +4933,62 @@
         "src": "./games/whatsapp.html",
         "title": "WhatsApp",
         "allow": "fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; microphone; camera; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "worldbox",
+      "title": "WorldBox",
+      "category": "Sandbox",
+      "players": "Single Player",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Build civilizations, shape continents, spawn creatures, and unleash disasters in WorldBox via now.gg with CloudMoon backup.",
+      "tip": "Use the bottom tool tabs to toggle speeds, brushes, and kingdoms.",
+      "note": "Launches WorldBox via now.gg proxy with CloudMoon as a backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fmaxim-karpenko%2F1658%2Fworldbox.html",
+      "controls": [
+        {
+          "key": "Mouse / Drag",
+          "action": "Paint Terrain & Spawn"
+        },
+        {
+          "key": "Scroll",
+          "action": "Zoom In / Out"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/apps-content/com.mkarpenko.worldbox/icon/worldbox-sandbox-god-simulator.png",
+      "iframeHtml": "<iframe src=\"./games/worldbox.html\" title=\"WorldBox\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/worldbox.html",
+        "title": "WorldBox",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "worldguessr",
+      "title": "WorldGuessr",
+      "category": "Puzzle",
+      "players": "1+ Players",
+      "difficulty": "now.gg Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Explore free street views around the globe and drop your pin as close to the real location as possible in WorldGuessr via now.gg.",
+      "tip": "Look for road lines, script styles, utility poles, and driving side to narrow down the country.",
+      "note": "Launches WorldGuessr via now.gg proxy with worldguessr.com as a backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fcodergautam%2F52095%2Fworld-guessr.html",
+      "controls": [
+        {
+          "key": "Mouse / Drag",
+          "action": "Pan View & Drop Pin"
+        }
+      ],
+      "thumbnail": "https://cdn.now.gg/now-gg-store/501/com.nowgg.h5.pub501.app52095/52095/assets/en-US/1779115952/ChatGPT_Image_May_18,_2026,_08_21_59_PM.png",
+      "iframeHtml": "<iframe src=\"./games/worldguessr.html\" title=\"WorldGuessr\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/worldguessr.html",
+        "title": "WorldGuessr",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
     {

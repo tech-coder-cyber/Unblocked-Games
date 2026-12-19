@@ -94,7 +94,7 @@ export default function AppsView({
               Apps
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Social media, chat, video, and music apps launched through now.gg, CloudMoon, and proxy backups.
+              Social, AI, study, creative, and entertainment apps launched through now.gg, CloudMoon, and proxy backups.
             </p>
           </div>
         </div>

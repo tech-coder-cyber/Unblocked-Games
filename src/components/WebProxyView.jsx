@@ -46,6 +46,46 @@ function resolveAddressInput(rawInput) {
   return `https://html.duckduckgo.com/html/?q=${encodeURIComponent(trimmed)}`;
 }
 
+const SRCDOC_PATH_ARTIFACT_RE = /(?:^|\/)(?:about:srcdoc|t:srcdoc|srcdoc|cdoc)(?:\/|$)/i;
+
+function isBogusSrcDocUrl(rawUrl, baseUrl = '') {
+  if (!rawUrl || typeof rawUrl !== 'string') return true;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || /^about:/i.test(trimmed)) return true;
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return true;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return true;
+  const nextPath = parsed.pathname.toLowerCase();
+  if (!SRCDOC_PATH_ARTIFACT_RE.test(nextPath)) return false;
+  if (baseUrl) {
+    try {
+      const basePath = new URL(baseUrl).pathname.toLowerCase();
+      if (SRCDOC_PATH_ARTIFACT_RE.test(basePath)) return false;
+    } catch {
+      // treat as bogus artifact if base cannot be parsed
+    }
+  }
+  return true;
+}
+
+function safeHttpNavUrl(rawUrl, baseUrl = '') {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!/^https?:\/\//i.test(trimmed)) return null;
+  if (isBogusSrcDocUrl(trimmed, baseUrl)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 function getHostnameLabel(rawUrl) {
   try {
     return new URL(rawUrl).hostname.replace(/^www\./i, '');
@@ -241,6 +281,9 @@ function buildStaticViewportSrcDoc(html, finalUrl) {
   if (window.__RECESS_STATIC_HOOK__) return;
   window.__RECESS_STATIC_HOOK__ = true;
   var BASE = ${JSON.stringify(finalUrl)};
+  var INITIAL_PATH = '';
+  try { INITIAL_PATH = new URL(BASE).pathname.toLowerCase(); } catch(e) {}
+  var SRCDOC_RE = /(?:^|\\\/)(?:about:srcdoc|t:srcdoc|srcdoc|cdoc)(?:\\\/|$)/i;
 
   function makeMemoryStorage() {
     var store = Object.create(null);
@@ -267,17 +310,40 @@ function buildStaticViewportSrcDoc(html, finalUrl) {
     }
   });
 
+  function isSrcDocArtifact(raw) {
+    if (raw == null) return true;
+    var s = String(raw).trim();
+    if (!s || /^about:/i.test(s)) return true;
+    var checkPath = s;
+    try {
+      checkPath = new URL(s, BASE).pathname;
+    } catch (e) {}
+    if (SRCDOC_RE.test(String(checkPath || '').toLowerCase()) && !SRCDOC_RE.test(INITIAL_PATH)) {
+      return true;
+    }
+    return false;
+  }
+
   function toAbs(raw) {
-    try { return new URL(raw, BASE).href; } catch(e) { return null; }
+    if (raw == null) return null;
+    var s = String(raw).trim();
+    if (!s || /^about:/i.test(s)) return null;
+    try {
+      var resolved = new URL(s, BASE);
+      if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') return null;
+      return resolved.href;
+    } catch(e) {
+      return null;
+    }
   }
 
   try {
     var origPush = history.pushState;
     var origReplace = history.replaceState;
     history.pushState = function(_s, _t, url) {
-      if (url != null) {
-        var next = toAbs(String(url));
-        if (next) {
+      if (url != null && !isSrcDocArtifact(url)) {
+        var next = toAbs(url);
+        if (next && !isSrcDocArtifact(next)) {
           BASE = next;
           window.parent.postMessage({ type: 'RECESS_PROXY_NAV_SYNC', url: next }, '*');
         }
@@ -285,9 +351,9 @@ function buildStaticViewportSrcDoc(html, finalUrl) {
       return undefined;
     };
     history.replaceState = function(_s, _t, url) {
-      if (url != null) {
-        var next = toAbs(String(url));
-        if (next) {
+      if (url != null && !isSrcDocArtifact(url)) {
+        var next = toAbs(url);
+        if (next && !isSrcDocArtifact(next)) {
           BASE = next;
           window.parent.postMessage({ type: 'RECESS_PROXY_NAV_SYNC', url: next }, '*');
         }
@@ -298,9 +364,11 @@ function buildStaticViewportSrcDoc(html, finalUrl) {
 
   try {
     window.open = function(url) {
-      var resolved = toAbs(url);
-      if (resolved && /^https?:/i.test(resolved)) {
-        window.parent.postMessage({ type: 'RECESS_PROXY_NAV', url: resolved }, '*');
+      if (!isSrcDocArtifact(url)) {
+        var resolved = toAbs(url);
+        if (resolved && !isSrcDocArtifact(resolved)) {
+          window.parent.postMessage({ type: 'RECESS_PROXY_NAV', url: resolved }, '*');
+        }
       }
       return null;
     };
@@ -310,9 +378,9 @@ function buildStaticViewportSrcDoc(html, finalUrl) {
     var anchor = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!anchor) return;
     var href = anchor.getAttribute('href') || '';
-    if (!href || href.startsWith('#') || /^(?:javascript|mailto|tel|data):/i.test(href)) return;
+    if (!href || href.startsWith('#') || /^(?:javascript|mailto|tel|data|about):/i.test(href)) return;
     var resolved = toAbs(href);
-    if (resolved && /^https?:/i.test(resolved)) {
+    if (resolved && !isSrcDocArtifact(resolved)) {
       e.preventDefault();
       window.parent.postMessage({ type: 'RECESS_PROXY_NAV', url: resolved }, '*');
     }
@@ -326,12 +394,15 @@ function buildStaticViewportSrcDoc(html, finalUrl) {
     try {
       var action = form.getAttribute('action') || BASE;
       var target = new URL(action, BASE);
+      if (target.protocol !== 'http:' && target.protocol !== 'https:') return;
       var fd = new FormData(form);
       fd.forEach(function(val, key){
         if (typeof val === 'string') target.searchParams.set(key, val);
       });
-      e.preventDefault();
-      window.parent.postMessage({ type: 'RECESS_PROXY_NAV', url: target.href }, '*');
+      if (!isSrcDocArtifact(target.href)) {
+        e.preventDefault();
+        window.parent.postMessage({ type: 'RECESS_PROXY_NAV', url: target.href }, '*');
+      }
     } catch(err) {}
   }, true);
 
@@ -711,12 +782,15 @@ export default function WebProxyView({
   useEffect(() => {
     const handleMessage = (event) => {
       if (event?.data?.type === 'RECESS_PROXY_NAV' && typeof event.data.url === 'string') {
-        navigateTo(event.data.url);
+        const nextUrl = safeHttpNavUrl(event.data.url, iframeTargetUrl);
+        if (nextUrl) {
+          pushNavHistory(nextUrl, true);
+        }
       } else if (
         event?.data?.type === 'RECESS_PROXY_NAV_SYNC' &&
         typeof event.data.url === 'string'
       ) {
-        const synced = resolveAddressInput(event.data.url);
+        const synced = safeHttpNavUrl(event.data.url, iframeTargetUrl);
         if (synced) {
           pushNavHistory(synced, false);
         }
@@ -724,10 +798,10 @@ export default function WebProxyView({
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [navigateTo, pushNavHistory]);
+  }, [iframeTargetUrl, pushNavHistory]);
 
   useEffect(() => {
-    if (!activeUrl || viewMode !== 'reader') return;
+    if (!iframeTargetUrl || viewMode !== 'reader') return;
     let cancelled = false;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 24000);
@@ -744,7 +818,7 @@ export default function WebProxyView({
           for (let attempt = 0; attempt < 2; attempt++) {
             if (cancelled) return;
             try {
-              const serverUrl = `/api/proxy/inspect?url=${encodeURIComponent(activeUrl)}&engine=${encodeURIComponent(engineMode)}`;
+              const serverUrl = `/api/proxy/inspect?url=${encodeURIComponent(iframeTargetUrl)}&engine=${encodeURIComponent(engineMode)}`;
               const rawRes = await fetchWithTimeout(serverUrl, controller.signal, 13000);
               const rawText = await rawRes.text();
               const ct = rawRes.headers.get('content-type') || '';
@@ -800,7 +874,7 @@ export default function WebProxyView({
 
         // Fast parallel public CORS relay race (each relay has an independent 6s timeout)
         if (engineMode !== 'jina') {
-          const rawHtmlResult = await fetchRawHtmlViaCorsFallback(activeUrl, controller.signal);
+          const rawHtmlResult = await fetchRawHtmlViaCorsFallback(iframeTargetUrl, controller.signal);
           if (rawHtmlResult && (!isBotChallengeClient(rawHtmlResult.html) || engineMode === 'cors')) {
             const parsed = extractReadableSummaryClient(rawHtmlResult.html, rawHtmlResult.finalUrl);
             if (!cancelled) {
@@ -820,10 +894,10 @@ export default function WebProxyView({
 
         // Independent Jina Reader fallback (10s timeout)
         try {
-          const jinaRes = await fetchWithTimeout(`https://r.jina.ai/${activeUrl}`, controller.signal, 10000);
+          const jinaRes = await fetchWithTimeout(`https://r.jina.ai/${iframeTargetUrl}`, controller.signal, 10000);
           const jinaText = await jinaRes.text();
           if (jinaRes.ok && jinaText.trim()) {
-            const parsed = parseJinaReader(jinaText, activeUrl);
+            const parsed = parseJinaReader(jinaText, iframeTargetUrl);
             if (!cancelled) {
               setReaderData({
                 status: jinaRes.status,
@@ -865,10 +939,10 @@ export default function WebProxyView({
       clearTimeout(timeoutId);
       controller.abort();
     };
-  }, [activeUrl, viewMode, engineMode, reloadNonce, updateBackendStatus]);
+  }, [iframeTargetUrl, viewMode, engineMode, reloadNonce, updateBackendStatus]);
 
   useEffect(() => {
-    if (!activeUrl || viewMode !== 'viewport') {
+    if (!iframeTargetUrl || viewMode !== 'viewport') {
       setIframeBusy(false);
       return;
     }
@@ -905,7 +979,7 @@ export default function WebProxyView({
         setViewportLoading(true);
         setViewportError('');
         setViewportSrcDoc('');
-        const rawHtmlResult = await fetchRawHtmlViaCorsFallback(activeUrl, controller.signal, {
+        const rawHtmlResult = await fetchRawHtmlViaCorsFallback(iframeTargetUrl, controller.signal, {
           allowBotChallenge: false,
         });
         if (!rawHtmlResult) {
@@ -939,7 +1013,7 @@ export default function WebProxyView({
       clearTimeout(timeoutId);
       controller.abort();
     };
-  }, [activeUrl, viewMode, reloadNonce, backendStatus, staticViewportMode]);
+  }, [iframeTargetUrl, viewMode, reloadNonce, backendStatus, staticViewportMode]);
 
   const handleSubmit = (e) => {
     e.preventDefault();

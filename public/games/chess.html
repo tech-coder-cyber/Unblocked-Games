@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chess</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="https://cdn.now.gg/now-gg-store/501/com.nowgg.h5.pub501.app52186/52186/assets/en-US/1785961784/ChatGPT_Image_Aug_6,_2026,_01_58_40_AM.png"
+          referrerpolicy="no-referrer"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Chess launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="https://cdn.now.gg/now-gg-store/501/com.nowgg.h5.pub501.app52186/52186/assets/en-US/1785961784/ChatGPT_Image_Aug_6,_2026,_01_58_40_AM.png"
+                referrerpolicy="no-referrer"
+                alt="Chess cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Strategy · Classic Board · now.gg Proxy</div>
+              <h1>Chess</h1>
+              <p class="desc">Play timeless chess matches against smart AI or pass-and-play with a friend right inside your browser via now.gg.</p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">
+              ▶ Play now.gg Chess (Proxy)
+            </button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">
+              now.gg Chess Fullscreen
+            </button>
+            <button id="openPrimaryProxyBtn" class="btn btn-secondary" type="button">
+              Open now.gg Chess in Proxy Browser
+            </button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary btn-full"
+              href="/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Finternal-h5%2F52186%2Fchess.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Proxied Game in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Quick Controls</div>
+              <p>Control the center early with pawns and knights, and castle before opening files.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Proxy &amp; Static Hosts</div>
+              <p>Launches Chess via now.gg proxy.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Chess is ready to launch.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      var PRIMARY_RAW = "https://now.gg/apps/internal-h5/52186/chess.html";
+      var ALT_RAW = "";
+      var PRIMARY_PROXY = '/api/proxy?url=' + encodeURIComponent(PRIMARY_RAW);
+      var ALT_PROXY = ALT_RAW ? '/api/proxy?url=' + encodeURIComponent(ALT_RAW) : '';
+
+      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport' },
+              '*'
+            );
+            return;
+          }
+        } catch (e) {}
+        window.open(fallbackProxyUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      document.getElementById('openPrimaryProxyBtn')?.addEventListener('click', function () {
+        openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_PROXY);
+      });
+      document.getElementById('openAltProxyBtn')?.addEventListener('click', function () {
+        if (ALT_RAW) openTargetInProxyBrowser(ALT_RAW, ALT_PROXY);
+      });
+
+      window.initGameLauncher({
+        title: "Chess",
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad",
+        allowScroll: true,
+        googleScriptUrl: PRIMARY_PROXY,
+        altUrl: ALT_PROXY,
+        readyNote: "Chess is ready to launch.",
+      });
+
+      // On static hosts without the Express /api/proxy backend, route seamlessly to Proxy Browser Live Viewport
+      fetch('/api/health', { method: 'GET' })
+        .then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || !ct.includes('application/json')) throw new Error('static');
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data || data.ok !== true) throw new Error('static');
+        })
+        .catch(function () {
+          var statusEl = document.getElementById('statusNote');
+          if (statusEl) {
+            statusEl.textContent = 'Static host detected — buttons open via Live Viewport Proxy.';
+          }
+          var newTab = document.getElementById('openNewTabLink');
+          if (newTab) newTab.href = PRIMARY_RAW;
+          ['playPrimaryInline', 'playPrimaryFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_RAW);
+            });
+          });
+          if (ALT_RAW) {
+            ['playAltInline', 'playAltFullscreen'].forEach(function (id) {
+              var btn = document.getElementById(id);
+              if (!btn) return;
+              var clone = btn.cloneNode(true);
+              btn.parentNode.replaceChild(clone, btn);
+              clone.addEventListener('click', function () {
+                openTargetInProxyBrowser(ALT_RAW, ALT_RAW);
+              });
+            });
+          }
+        });
+    </script>
+  </body>
+</html>

@@ -227,10 +227,22 @@ function buildClientRuntimeHook(finalUrl) {
 
   var CURRENT_URL = ${JSON.stringify(finalUrl)};
   var PREFIX = '/api/proxy?url=';
+  var INITIAL_TARGET_PATH = '';
+  try { INITIAL_TARGET_PATH = new URL(CURRENT_URL).pathname.toLowerCase(); } catch(e) {}
+  var SRCDOC_RE = /(?:^|\\\/)(?:about:srcdoc|t:srcdoc|srcdoc|cdoc)(?:\\\/|$)/i;
+
+  function isSrcDocArtifact(raw) {
+    if (!raw || typeof raw !== 'string') return false;
+    var s = raw.trim();
+    if (/^about:/i.test(s)) return true;
+    var pathPart = s;
+    try { pathPart = new URL(s, CURRENT_URL).pathname; } catch(e) {}
+    return SRCDOC_RE.test(String(pathPart || '').toLowerCase()) && !SRCDOC_RE.test(INITIAL_TARGET_PATH);
+  }
 
   function notifyParent(url) {
     try {
-      if (window.parent && window.parent !== window && url && /^https?:/i.test(url)) {
+      if (window.parent && window.parent !== window && url && /^https?:/i.test(url) && !isSrcDocArtifact(url)) {
         window.parent.postMessage({ type: 'RECESS_PROXY_NAV_SYNC', url: url }, '*');
       }
     } catch(e) {}
@@ -311,31 +323,37 @@ function buildClientRuntimeHook(finalUrl) {
     } catch(e) {}
 
     function resolveSpaUrl(rawUrl) {
-      var s = String(rawUrl);
+      var s = String(rawUrl).trim();
+      if (!s || /^about:/i.test(s) || isSrcDocArtifact(s)) return null;
       try {
         if (s.indexOf(window.location.origin) === 0) {
           s = s.slice(window.location.origin.length) || '/';
         }
       } catch(e) {}
       var unwrapped = unwrapProxy(s);
-      if (unwrapped) s = unwrapped;
-      return toAbs(s);
+      if (unwrapped) {
+        s = unwrapped;
+      } else if (s === '/api/proxy' || /^\\/api\\/proxy(?:[?#]|$)/.test(s)) {
+        return null;
+      }
+      var abs = toAbs(s);
+      if (!abs || !/^https?:/i.test(abs) || isSrcDocArtifact(abs)) return null;
+      return abs;
     }
 
     history.pushState = function(state, title, url) {
       if (url != null) {
         var resolved = resolveSpaUrl(url);
-        if (resolved) {
-          CURRENT_URL = resolved;
-          notifyParent(CURRENT_URL);
-          try {
-            var p = new URL(resolved);
-            url = (window.location.pathname !== '/api/proxy' && !isLocalAppPath(p.pathname))
-              ? (p.pathname + p.search + p.hash)
-              : toProxy(resolved);
-          } catch(e) {
-            url = toProxy(resolved);
-          }
+        if (!resolved) return undefined;
+        CURRENT_URL = resolved;
+        notifyParent(CURRENT_URL);
+        try {
+          var p = new URL(resolved);
+          url = (window.location.pathname !== '/api/proxy' && !isLocalAppPath(p.pathname))
+            ? (p.pathname + p.search + p.hash)
+            : toProxy(resolved);
+        } catch(e) {
+          url = toProxy(resolved);
         }
       }
       return origPush.call(this, state, title, url);
@@ -343,17 +361,16 @@ function buildClientRuntimeHook(finalUrl) {
     history.replaceState = function(state, title, url) {
       if (url != null) {
         var resolved = resolveSpaUrl(url);
-        if (resolved) {
-          CURRENT_URL = resolved;
-          notifyParent(CURRENT_URL);
-          try {
-            var p = new URL(resolved);
-            url = (window.location.pathname !== '/api/proxy' && !isLocalAppPath(p.pathname))
-              ? (p.pathname + p.search + p.hash)
-              : toProxy(resolved);
-          } catch(e) {
-            url = toProxy(resolved);
-          }
+        if (!resolved) return undefined;
+        CURRENT_URL = resolved;
+        notifyParent(CURRENT_URL);
+        try {
+          var p = new URL(resolved);
+          url = (window.location.pathname !== '/api/proxy' && !isLocalAppPath(p.pathname))
+            ? (p.pathname + p.search + p.hash)
+            : toProxy(resolved);
+        } catch(e) {
+          url = toProxy(resolved);
         }
       }
       return origReplace.call(this, state, title, url);

@@ -11,7 +11,7 @@
       <div class="bg-layer" aria-hidden="true">
         <img
           class="bg-img"
-          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcST-OFaIuf0v2NJGoMLX5upQ9f3IM60yserrUaSA62L8A&s"
+          src="https://cdn.now.gg/apps-content/com.dvloper.granny/icon/granny.png"
           referrerpolicy="no-referrer"
           alt=""
         />
@@ -22,50 +22,140 @@
           <div class="top">
             <div class="icon">
               <img
-                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcST-OFaIuf0v2NJGoMLX5upQ9f3IM60yserrUaSA62L8A&s"
+                src="https://cdn.now.gg/apps-content/com.dvloper.granny/icon/granny.png"
                 referrerpolicy="no-referrer"
                 alt="Granny cover"
               />
             </div>
             <div class="title-block">
-              <div class="title-kicker">Horror · 1 Player · Survival</div>
+              <div class="title-kicker">Horror · Stealth Escape · now.gg Proxy</div>
               <h1>Granny</h1>
-              <p class="desc">
-                Select a launch option below to start sneaking through Granny's locked house directly inside this frame or expand to fullscreen.
-              </p>
+              <p class="desc">Survive five days inside Granny&#39;s house, find keys and tools quietly, and escape before she hears a sound via now.gg with CloudMoon backup.</p>
             </div>
           </div>
 
           <div class="actions-grid">
-            <button id="playPrimaryInline" class="btn btn-primary" type="button">▶ Play Here</button>
-            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">Fullscreen</button>
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">
+              ▶ Play now.gg Granny (Proxy)
+            </button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">
+              now.gg Granny Fullscreen
+            </button>
+            <button id="playAltInline" class="btn btn-secondary" type="button">
+              ▶ Play CloudMoon Backup
+            </button>
+            <button id="playAltFullscreen" class="btn btn-secondary" type="button">
+              CloudMoon Backup Fullscreen
+            </button>
+            <button id="openPrimaryProxyBtn" class="btn btn-secondary" type="button">
+              Open now.gg Granny in Proxy Browser
+            </button>
+            <button id="openAltProxyBtn" class="btn btn-secondary" type="button">
+              Open CloudMoon Backup in Proxy Browser
+            </button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary btn-full"
+              href="/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fdvloper%2F4807%2Fgranny.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Proxied Game in New Tab
+            </a>
           </div>
 
           <div class="info-row">
             <div class="card-mini">
-              <div class="card-hd"><span class="chip">TIP</span> Quick controls</div>
-              <p>Move quietly with WASD, crouch with C, interact with E, and drop held items with Space. Stay silent—Granny hears everything.</p>
+              <div class="card-hd"><span class="chip">TIP</span> Quick Controls</div>
+              <p>Stay crouched and avoid knocking over objects — Granny hears everything.</p>
             </div>
             <div class="card-mini">
-              <div class="card-hd"><span class="chip">NOTE</span> Load time</div>
-              <p>Initial Unity WebGL asset merge can take a few moments on first load. Click inside the stage once loaded to lock cursor movement.</p>
+              <div class="card-hd"><span class="chip">NOTE</span> Proxy &amp; Static Hosts</div>
+              <p>Launches the original Granny via now.gg proxy with CloudMoon as a backup mirror.</p>
             </div>
           </div>
 
-          <div id="statusNote" class="status-line">Preparing game bundle...</div>
+          <div id="statusNote" class="status-line">Granny is ready to launch.</div>
         </section>
       </div>
     </div>
 
     <script src="./launcher.js"></script>
     <script>
+      var PRIMARY_RAW = "https://now.gg/apps/dvloper/4807/granny.html";
+      var ALT_RAW = "https://web.cloudmoonapp.com/game/com.dvloper.granny/";
+      var PRIMARY_PROXY = '/api/proxy?url=' + encodeURIComponent(PRIMARY_RAW);
+      var ALT_PROXY = ALT_RAW ? '/api/proxy?url=' + encodeURIComponent(ALT_RAW) : '';
+
+      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport' },
+              '*'
+            );
+            return;
+          }
+        } catch (e) {}
+        window.open(fallbackProxyUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      document.getElementById('openPrimaryProxyBtn')?.addEventListener('click', function () {
+        openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_PROXY);
+      });
+      document.getElementById('openAltProxyBtn')?.addEventListener('click', function () {
+        if (ALT_RAW) openTargetInProxyBrowser(ALT_RAW, ALT_PROXY);
+      });
+
       window.initGameLauncher({
-        title: 'Granny',
+        title: "Granny",
         pageTitle: 'classroom.google.com',
         faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
-        allow: 'fullscreen; autoplay; encrypted-media; pointer-lock; gamepad',
-        gameXmlUrl: 'https://cdn.jsdelivr.net/gh/ftbaldana/qwez@32b0c0f/1.xml',
+        allow: "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad",
+        allowScroll: true,
+        googleScriptUrl: PRIMARY_PROXY,
+        altUrl: ALT_PROXY,
+        readyNote: "Granny is ready to launch.",
       });
+
+      // On static hosts without the Express /api/proxy backend, route seamlessly to Proxy Browser Live Viewport
+      fetch('/api/health', { method: 'GET' })
+        .then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || !ct.includes('application/json')) throw new Error('static');
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data || data.ok !== true) throw new Error('static');
+        })
+        .catch(function () {
+          var statusEl = document.getElementById('statusNote');
+          if (statusEl) {
+            statusEl.textContent = 'Static host detected — buttons open via Live Viewport Proxy.';
+          }
+          var newTab = document.getElementById('openNewTabLink');
+          if (newTab) newTab.href = PRIMARY_RAW;
+          ['playPrimaryInline', 'playPrimaryFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_RAW);
+            });
+          });
+          if (ALT_RAW) {
+            ['playAltInline', 'playAltFullscreen'].forEach(function (id) {
+              var btn = document.getElementById(id);
+              if (!btn) return;
+              var clone = btn.cloneNode(true);
+              btn.parentNode.replaceChild(clone, btn);
+              clone.addEventListener('click', function () {
+                openTargetInProxyBrowser(ALT_RAW, ALT_RAW);
+              });
+            });
+          }
+        });
     </script>
   </body>
 </html>

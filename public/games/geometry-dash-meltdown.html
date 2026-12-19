@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Geometry Dash Meltdown</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeKeYFECaEaDel0p2GkM_UBD8roRKLkVnNOQ6CPAUkPQ&amp;s=10"
+          referrerpolicy="no-referrer"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Geometry Dash Meltdown launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeKeYFECaEaDel0p2GkM_UBD8roRKLkVnNOQ6CPAUkPQ&amp;s=10"
+                referrerpolicy="no-referrer"
+                alt="Geometry Dash Meltdown cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Rhythm · Platformer · now.gg Proxy</div>
+              <h1>Geometry Dash Meltdown</h1>
+              <p class="desc">Blast through molten rhythm stages set to F-777 tracks with razor-sharp jumps, portals, and glowing hazards.</p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">
+              ▶ Play now.gg (Proxy)
+            </button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">
+              now.gg Fullscreen
+            </button>
+            <button id="openPrimaryProxyBtn" class="btn btn-secondary btn-full" type="button">
+              Open now.gg in Proxy Browser
+            </button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary btn-full"
+              href="/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fcrystalkeeper7%2F51527%2Fgeometry-dash-meltdown.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Proxied Game in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Quick Controls</div>
+              <p>Keep your eyes ahead of the cube rather than directly on it to react smoothly to speed portals.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Proxy &amp; Static Hosts</div>
+              <p>Runs Geometry Dash Meltdown via now.gg proxy. Automatically routes into Live Viewport on static hosts.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Geometry Dash Meltdown is ready to launch.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      var PRIMARY_RAW = "https://now.gg/apps/crystalkeeper7/51527/geometry-dash-meltdown.html";
+      var ALT_RAW = "";
+      var PRIMARY_PROXY = '/api/proxy?url=' + encodeURIComponent(PRIMARY_RAW);
+      var ALT_PROXY = ALT_RAW ? '/api/proxy?url=' + encodeURIComponent(ALT_RAW) : '';
+
+      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport' },
+              '*'
+            );
+            return;
+          }
+        } catch (e) {}
+        window.open(fallbackProxyUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      document.getElementById('openPrimaryProxyBtn')?.addEventListener('click', function () {
+        openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_PROXY);
+      });
+      document.getElementById('openAltProxyBtn')?.addEventListener('click', function () {
+        if (ALT_RAW) openTargetInProxyBrowser(ALT_RAW, ALT_PROXY);
+      });
+
+      window.initGameLauncher({
+        title: "Geometry Dash Meltdown",
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad",
+        allowScroll: true,
+        googleScriptUrl: PRIMARY_PROXY,
+        readyNote: "Geometry Dash Meltdown is ready to launch.",
+      });
+
+      // On static hosts without the Express /api/proxy backend, route seamlessly to Proxy Browser Live Viewport
+      fetch('/api/health', { method: 'GET' })
+        .then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || !ct.includes('application/json')) throw new Error('static');
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data || data.ok !== true) throw new Error('static');
+        })
+        .catch(function () {
+          var statusEl = document.getElementById('statusNote');
+          if (statusEl) {
+            statusEl.textContent = 'Static host detected — buttons open via Live Viewport Proxy.';
+          }
+          var newTab = document.getElementById('openNewTabLink');
+          if (newTab) newTab.href = PRIMARY_RAW;
+          ['playPrimaryInline', 'playPrimaryFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_RAW);
+            });
+          });
+          if (ALT_RAW) {
+            ['playAltInline', 'playAltFullscreen'].forEach(function (id) {
+              var btn = document.getElementById(id);
+              if (!btn) return;
+              var clone = btn.cloneNode(true);
+              btn.parentNode.replaceChild(clone, btn);
+              clone.addEventListener('click', function () {
+                openTargetInProxyBrowser(ALT_RAW, ALT_RAW);
+              });
+            });
+          }
+        });
+    </script>
+  </body>
+</html>

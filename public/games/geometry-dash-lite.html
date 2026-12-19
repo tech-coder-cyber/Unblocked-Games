@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Geometry Dash Lite</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="https://play-lh.googleusercontent.com/StEbdIF-rV4EoYfIdaP07zClA50KSs-i9o12kceyecfw8R0nwYfzqV64h3UlEzh_fCqxyNCj7Bb7ro86pfYDsSU"
+          referrerpolicy="no-referrer"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Geometry Dash Lite proxy launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="https://play-lh.googleusercontent.com/StEbdIF-rV4EoYfIdaP07zClA50KSs-i9o12kceyecfw8R0nwYfzqV64h3UlEzh_fCqxyNCj7Bb7ro86pfYDsSU"
+                referrerpolicy="no-referrer"
+                alt="Geometry Dash Lite cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Rhythm · Platformer · now.gg Proxy</div>
+              <h1>Geometry Dash Lite</h1>
+              <p class="desc">
+                Jump, fly, and flip through neon rhythm stages packed with spikes and beats. Launches through our proxy using now.gg (RobTop Geometry Dash) with a CloudMoon backup gateway for Geometry Dash Lite.
+              </p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">
+              ▶ Play now.gg (Proxy)
+            </button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">
+              now.gg Fullscreen
+            </button>
+            <button id="playAltInline" class="btn btn-secondary" type="button">
+              ▶ Play CloudMoon Lite (Proxy)
+            </button>
+            <button id="playAltFullscreen" class="btn btn-secondary" type="button">
+              CloudMoon Fullscreen
+            </button>
+            <button id="openNowGgProxyBtn" class="btn btn-secondary" type="button">
+              Open now.gg in Proxy Browser
+            </button>
+            <button id="openCloudMoonProxyBtn" class="btn btn-secondary" type="button">
+              Open CloudMoon in Proxy Browser
+            </button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary btn-full"
+              href="/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Frobtop-games%2F1400%2Fgeometry-dash.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Proxied Game in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">WAY 1</span> now.gg Proxy</div>
+              <p>Routes the official RobTop Geometry Dash page on now.gg through our proxy with click, Space, and touch jump controls.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">WAY 2</span> CloudMoon Backup</div>
+              <p>Launches Geometry Dash Lite directly via CloudMoon if now.gg is busy or blocked on your network.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">now.gg and CloudMoon proxy gateways are ready.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      var NOWGG_RAW = 'https://now.gg/apps/robtop-games/1400/geometry-dash.html';
+      var CLOUDMOON_RAW = 'https://web.cloudmoonapp.com/game/com.robtopx.geometryjumplite/';
+      var NOWGG_PROXY = '/api/proxy?url=' + encodeURIComponent(NOWGG_RAW);
+      var CLOUDMOON_PROXY = '/api/proxy?url=' + encodeURIComponent(CLOUDMOON_RAW);
+
+      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport' },
+              '*'
+            );
+            return;
+          }
+        } catch (e) {}
+        window.open(fallbackProxyUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      document.getElementById('openNowGgProxyBtn')?.addEventListener('click', function () {
+        openTargetInProxyBrowser(NOWGG_RAW, NOWGG_PROXY);
+      });
+
+      document.getElementById('openCloudMoonProxyBtn')?.addEventListener('click', function () {
+        openTargetInProxyBrowser(CLOUDMOON_RAW, CLOUDMOON_PROXY);
+      });
+
+      window.initGameLauncher({
+        title: 'Geometry Dash Lite',
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: 'fullscreen; autoplay; encrypted-media; pointer-lock; gamepad',
+        allowScroll: true,
+        googleScriptUrl: NOWGG_PROXY,
+        altUrl: CLOUDMOON_PROXY,
+        readyNote: 'now.gg and CloudMoon proxy gateways are ready.',
+      });
+
+      // On static hosts without the Express /api/proxy backend, route seamlessly to Proxy Browser Live Viewport
+      fetch('/api/health', { method: 'GET' })
+        .then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || !ct.includes('application/json')) throw new Error('static');
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data || data.ok !== true) throw new Error('static');
+        })
+        .catch(function () {
+          var statusEl = document.getElementById('statusNote');
+          if (statusEl) {
+            statusEl.textContent = 'Static host detected — buttons open now.gg & CloudMoon via Live Viewport Proxy.';
+          }
+          var newTab = document.getElementById('openNewTabLink');
+          if (newTab) newTab.href = NOWGG_RAW;
+          ['playPrimaryInline', 'playPrimaryFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openTargetInProxyBrowser(NOWGG_RAW, NOWGG_RAW);
+            });
+          });
+          ['playAltInline', 'playAltFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openTargetInProxyBrowser(CLOUDMOON_RAW, CLOUDMOON_RAW);
+            });
+          });
+        });
+    </script>
+  </body>
+</html>

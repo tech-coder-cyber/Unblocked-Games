@@ -103,6 +103,36 @@
       }
     },
     {
+      "id": "2048",
+      "title": "2048",
+      "category": "Puzzle",
+      "players": "1 Player",
+      "difficulty": "Classic Puzzle",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Slide numbered tiles across the 4x4 grid to combine matching values and reach the iconic 2048 tile.",
+      "tip": "Keep your highest tile anchored in one corner and avoid swiping in the opposite direction.",
+      "note": "Routes play2048.co through the proxy with a now.gg 2048 Legend backup. Automatically uses Live Viewport on static hosts.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fplay2048.co%2F",
+      "controls": [
+        {
+          "key": "Arrow Keys / WASD",
+          "action": "Slide Tiles"
+        },
+        {
+          "key": "Swipe",
+          "action": "Mobile Slide"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXP9IUp4MoMoh02z8QDE8w-8XVwhy_Fc1peBIw2Au6AA&s=10",
+      "iframeHtml": "<iframe src=\"./games/2048.html\" title=\"2048\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/2048.html",
+        "title": "2048",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "99-nights-in-forest",
       "title": "99 Nights in Forest",
       "category": "Horror",
@@ -483,6 +513,36 @@
       }
     },
     {
+      "id": "bloons-td-6",
+      "title": "Bloons TD 6",
+      "category": "Strategy",
+      "players": "1-2 Players",
+      "difficulty": "Tower Defense",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Build monkey defenses, unlock upgrades, and pop waves of incoming bloons before they break through your track.",
+      "tip": "Place dart monkeys at track bends for maximum popping coverage, then invest early in camo detection.",
+      "note": "Since paid BTD6 is not hosted free in-browser, this launches Bloons TD Battles 2 via now.gg proxy with a Bloons TD 4 backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fninja-kiwi%2F1403%2Fbloons-td-battles-2.html",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Place & Upgrade Towers"
+        },
+        {
+          "key": "Space",
+          "action": "Send Next Round"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTj64gVxXcPBtO56xby4I5X2-gIvxioKEFoaH3Gj8E7Op32Ud03K6F4yR4y&s=10",
+      "iframeHtml": "<iframe src=\"./games/bloons-td-6.html\" title=\"Bloons TD 6\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/bloons-td-6.html",
+        "title": "Bloons TD 6",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "boxing-random",
       "title": "Boxing Random",
       "category": "Sports",
@@ -546,6 +606,36 @@
       "iframe": {
         "src": "./games/brawl-guys.html",
         "title": "Brawl Guys",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "brawl-stars",
+      "title": "Brawl Stars",
+      "category": "Action",
+      "players": "Multiplayer",
+      "difficulty": "3v3 Arena",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Jump into fast 3v3 Gem Grab, Brawl Ball, and Showdown arenas using Supercell brawlers streamed through the CloudMoon proxy.",
+      "tip": "Use bushes for ambushes and save your Super attack to knock back gem carriers or break cover.",
+      "note": "Streams through the CloudMoon cloud proxy. On static hosts, buttons route into Live Viewport automatically.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.supercell.brawlstars%2F",
+      "controls": [
+        {
+          "key": "WASD / Joystick",
+          "action": "Move Brawler"
+        },
+        {
+          "key": "Mouse / Tap",
+          "action": "Aim, Shoot & Super"
+        }
+      ],
+      "thumbnail": "https://i.scdn.co/image/ab6761610000e5ebf7b952107c126c561c52171e",
+      "iframeHtml": "<iframe src=\"./games/brawl-stars.html\" title=\"Brawl Stars\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/brawl-stars.html",
+        "title": "Brawl Stars",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -622,6 +712,36 @@
       }
     },
     {
+      "id": "clash-of-clans",
+      "title": "Clash of Clans",
+      "category": "Strategy",
+      "players": "Multiplayer",
+      "difficulty": "Base Builder",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Build your village, train armies of barbarians and dragons, join a clan, and raid rival bases online via cloud proxy.",
+      "tip": "Upgrade collectors and storages early and protect your Town Hall behind layered walls.",
+      "note": "Streams Clash of Clans through the CloudMoon cloud proxy. On static hosts, buttons route into Live Viewport automatically.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.supercell.clashofclans%2F",
+      "controls": [
+        {
+          "key": "Mouse / Tap",
+          "action": "Build, Train & Deploy Troops"
+        },
+        {
+          "key": "Scroll / Pinch",
+          "action": "Zoom Village"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAnOoJPcgoZo5WViZf48gxl_JXdM6429UQdni_ggFn1w&s=10",
+      "iframeHtml": "<iframe src=\"./games/clash-of-clans.html\" title=\"Clash of Clans\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/clash-of-clans.html",
+        "title": "Clash of Clans",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "clash-royale",
       "title": "Clash Royale",
       "category": "Strategy",
@@ -676,6 +796,32 @@
       "iframe": {
         "src": "./games/cluster-rush.html",
         "title": "Cluster Rush",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "cookie-clicker",
+      "title": "Cookie Clicker",
+      "category": "Idle",
+      "players": "1 Player",
+      "difficulty": "Idle Classic",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Bake billions of cookies by clicking the giant cookie, buying grandmas and factories, and chasing golden cookies.",
+      "tip": "Watch for shimmering Golden Cookies on screen for massive short-term production multipliers.",
+      "note": "Routes Cookie Clicker through our proxy with a Coolmath backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fwww.crazygames.com%2Fgame%2Fcookie-clicker",
+      "controls": [
+        {
+          "key": "Click / Tap",
+          "action": "Bake Cookies & Buy Upgrades"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/UuIl7UOtKmAjXGHX7qX_XvEIfE9K85u92a0f0Bf7hxKMpRmLFV6EdOEA_0MrMpToPpzLGaGP9p4neHwhFqts",
+      "iframeHtml": "<iframe src=\"./games/cookie-clicker.html\" title=\"Cookie Clicker\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/cookie-clicker.html",
+        "title": "Cookie Clicker",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -783,6 +929,36 @@
       }
     },
     {
+      "id": "drive-mad",
+      "title": "Drive Mad",
+      "category": "Racing",
+      "players": "1 Player",
+      "difficulty": "Physics Driving",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Keep your oversized monster truck upright across collapsing bridges, ramps, and wild physics obstacles across 100 levels.",
+      "tip": "Ease off the gas over steep hills and tap reverse mid-air to prevent flipping onto your roof.",
+      "note": "Launches the official Fancade Drive Mad build through the proxy with a Poki backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fplay.fancade.com%2F5F084A0BCE06B710",
+      "controls": [
+        {
+          "key": "D / Right Arrow",
+          "action": "Accelerate"
+        },
+        {
+          "key": "A / Left Arrow",
+          "action": "Brake / Reverse"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR58JvSPW7Ux11re6zrQf9aD3HjROxRTAx13fkH_WLFyzn2C9rxO7qIOQw&s=10",
+      "iframeHtml": "<iframe src=\"./games/drive-mad.html\" title=\"Drive Mad\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/drive-mad.html",
+        "title": "Drive Mad",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "eaglercraft-1-5-2",
       "title": "Eaglercraft 1.5.2",
       "category": "Arcade",
@@ -874,6 +1050,36 @@
         "src": "./games/elastic-man.html",
         "title": "Elastic Man",
         "allow": "fullscreen; autoplay; encrypted-media"
+      }
+    },
+    {
+      "id": "fireboy-and-watergirl",
+      "title": "Fireboy and Watergirl",
+      "category": "Puzzle",
+      "players": "1-2 Players",
+      "difficulty": "Co-op Platformer",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Team up with a friend or control both heroes to solve lever puzzles, dodge opposing pools, and reach the temple exits.",
+      "tip": "Fireboy passes safely through lava while Watergirl crosses water—both must avoid green acid!",
+      "note": "Primary launches Forest Temple via now.gg proxy; alternate launches Fireboy & Watergirl 5: Elements.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fagame%2F51028%2Ffireboy-and-watergirl-1-forest-temple.html",
+      "controls": [
+        {
+          "key": "Arrow Keys",
+          "action": "Move Fireboy"
+        },
+        {
+          "key": "WASD",
+          "action": "Move Watergirl"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/pmUNoC-Lu07skSH9LtfybfpIfN46fja-pfwj2TaxhbBYpmCDW1SYPM8-TSt_R4RAPAOw8Wfn4-zmA3AGpuv0lw",
+      "iframeHtml": "<iframe src=\"./games/fireboy-and-watergirl.html\" title=\"Fireboy and Watergirl\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/fireboy-and-watergirl.html",
+        "title": "Fireboy and Watergirl",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
     {
@@ -1010,6 +1216,36 @@
       }
     },
     {
+      "id": "friday-night-funkin",
+      "title": "Friday Night Funkin'",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Rhythm Battle",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Hit arrow prompts in sync with funky hip-hop tracks to out-sing every rival week and win the rhythm showdown.",
+      "tip": "Play with both hands on DF/JK or WASD + Arrow keys for faster double-note sections.",
+      "note": "Launches FNF via now.gg proxy with the official funkin.me mirror as backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fninjamuffin99%2F51181%2Ffriday-night-funkin.html",
+      "controls": [
+        {
+          "key": "Arrow Keys / WASD",
+          "action": "Hit Rhythm Notes"
+        },
+        {
+          "key": "Enter",
+          "action": "Confirm / Pause"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQifi0Na_o17HEyeswGWKadQmTPfHhZ7DaIGPwCn7UL14tr0Fc31ZzCE0&s=10",
+      "iframeHtml": "<iframe src=\"./games/friday-night-funkin.html\" title=\"Friday Night Funkin'\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/friday-night-funkin.html",
+        "title": "Friday Night Funkin'",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "funny-shooter",
       "title": "Funny Shooter",
       "category": "Action",
@@ -1081,6 +1317,122 @@
       "iframe": {
         "src": "./games/funny-shooter-2.html",
         "title": "Funny Shooter 2",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "geometry-dash-lite",
+      "title": "Geometry Dash Lite",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Rhythm Runner",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Jump, fly, and flip through fast neon rhythm levels filled with spikes and beat-synced obstacles. Powered by now.gg through our proxy with a CloudMoon Lite backup gateway.",
+      "tip": "Tap, click, or press Space right on the beat—and use Practice Mode checkpoints when learning harder levels.",
+      "note": "Primary button launches now.gg through the site proxy; CloudMoon provides a Geometry Dash Lite backup gateway. On static hosts, buttons route into Live Viewport automatically.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Frobtop-games%2F1400%2Fgeometry-dash.html",
+      "controls": [
+        {
+          "key": "Space / Click / Tap",
+          "action": "Jump, Fly & Flip"
+        },
+        {
+          "key": "Hold",
+          "action": "Continuous Jump or Ship Ascend"
+        },
+        {
+          "key": "ESC / P",
+          "action": "Pause Stage"
+        }
+      ],
+      "thumbnail": "https://play-lh.googleusercontent.com/StEbdIF-rV4EoYfIdaP07zClA50KSs-i9o12kceyecfw8R0nwYfzqV64h3UlEzh_fCqxyNCj7Bb7ro86pfYDsSU",
+      "iframeHtml": "<iframe src=\"./games/geometry-dash-lite.html\" title=\"Geometry Dash Lite\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/geometry-dash-lite.html",
+        "title": "Geometry Dash Lite",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "geometry-dash-meltdown",
+      "title": "Geometry Dash Meltdown",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Rhythm Runner",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Blast through molten rhythm stages set to F-777 tracks with razor-sharp jumps, portals, and glowing hazards.",
+      "tip": "Keep your eyes ahead of the cube rather than directly on it to react smoothly to speed portals.",
+      "note": "Runs Geometry Dash Meltdown via now.gg proxy. Automatically routes into Live Viewport on static hosts.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fcrystalkeeper7%2F51527%2Fgeometry-dash-meltdown.html",
+      "controls": [
+        {
+          "key": "Space / Click / Tap",
+          "action": "Jump & Fly"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeKeYFECaEaDel0p2GkM_UBD8roRKLkVnNOQ6CPAUkPQ&s=10",
+      "iframeHtml": "<iframe src=\"./games/geometry-dash-meltdown.html\" title=\"Geometry Dash Meltdown\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/geometry-dash-meltdown.html",
+        "title": "Geometry Dash Meltdown",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "geometry-dash-subzero",
+      "title": "Geometry Dash SubZero",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Rhythm Runner",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Dash through icy neon levels synced to heavy electronic beats with camera triggers, glowing spikes, and tight timings.",
+      "tip": "Follow the audio beat cues on camera zooms so hidden spike patterns never catch you off guard.",
+      "note": "Runs Geometry Dash SubZero via now.gg proxy. Automatically routes into Live Viewport on static hosts.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fcrystalkeeper7%2F51526%2Fgeometry-dash-subzero.html",
+      "controls": [
+        {
+          "key": "Space / Click / Tap",
+          "action": "Jump & Fly"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_ayTRLXqXRv72yK3AKwQmI3w9Q0MRUmUlIK6FIhxVzQ&s=10",
+      "iframeHtml": "<iframe src=\"./games/geometry-dash-subzero.html\" title=\"Geometry Dash SubZero\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/geometry-dash-subzero.html",
+        "title": "Geometry Dash SubZero",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "getaway-shootout",
+      "title": "Getaway Shootout",
+      "category": "Shooter",
+      "players": "1-2 Players",
+      "difficulty": "Chaotic Duel",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Hop left and right to race rivals to the extraction vehicle while tossing power-ups and blasting foes off the roof.",
+      "tip": "Use timed double-hops to clear barriers faster and grab armor before entering crowded zones.",
+      "note": "Routes Getaway Shootout through the proxy with Poki and CrazyGames gateways.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fpoki.com%2Fen%2Fg%2Fgetaway-shootout",
+      "controls": [
+        {
+          "key": "W / E / R",
+          "action": "Player 1 Hop & Fire"
+        },
+        {
+          "key": "I / O / P",
+          "action": "Player 2 Hop & Fire"
+        }
+      ],
+      "thumbnail": "https://web-games.io/cache/data/image/game/GetawayShootout-f314x314-png.webp",
+      "iframeHtml": "<iframe src=\"./games/getaway-shootout.html\" title=\"Getaway Shootout\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/getaway-shootout.html",
+        "title": "Getaway Shootout",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -1466,6 +1818,36 @@
       }
     },
     {
+      "id": "krunker",
+      "title": "Krunker",
+      "category": "Shooter",
+      "players": "Multiplayer",
+      "difficulty": "Fast Arena FPS",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Jump into high-speed pixelated arena gunfights with slide-hopping movement, custom maps, and quick respawn classes.",
+      "tip": "Master slide-hopping by crouching right before landing while holding jump to zoom across lanes.",
+      "note": "Launches Krunker through now.gg proxy with direct krunker.io backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fyendis-entertainment%2F51644%2Fkrunker.html",
+      "controls": [
+        {
+          "key": "WASD / Space / Shift",
+          "action": "Move, Jump & Crouch-Slide"
+        },
+        {
+          "key": "Mouse / R",
+          "action": "Aim, Shoot & Reload"
+        }
+      ],
+      "thumbnail": "https://assets.krunker.io/promo/og_1200x630.jpg",
+      "iframeHtml": "<iframe src=\"./games/krunker.html\" title=\"Krunker\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/krunker.html",
+        "title": "Krunker",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "make-sure-its-closed",
       "title": "Make Sure It's Closed",
       "displayTitle": "M̷̆á̴k̷̾e̵͛ ̵͝S̸̀u̷͒r̵̿ẻ̸ ̸̔Ĩ̷t̸͆'̴̒s̵͌ ̷̄C̷̈l̸̏ȏ̴s̴̀e̷͒d̸͑",
@@ -1494,6 +1876,66 @@
       "iframe": {
         "src": "./games/make-sure-its-closed.html",
         "title": "Make Sure It's Closed",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "minecraft",
+      "title": "Minecraft",
+      "category": "Sandbox",
+      "players": "Multiplayer",
+      "difficulty": "Sandbox Classic",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Mine blocks, craft gear, and build sprawling worlds through the cloud proxy. Note: Eaglercraft 1.5.2 (Java-style browser edition) is also available separately in the catalog.",
+      "tip": "Try Eaglercraft 1.5.2 in the catalog for classic offline Java-style gameplay, or CloudMoon here for modern cloud Minecraft.",
+      "note": "Launches Minecraft Education via CloudMoon proxy with now.gg Paper Minecraft as backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.mojang.minecraftedu%2F",
+      "controls": [
+        {
+          "key": "WASD / Space",
+          "action": "Move & Jump"
+        },
+        {
+          "key": "Click / E",
+          "action": "Mine, Place & Inventory"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTS-LUj-6uIsitRDel5kHcP2fEU3seXCn8mUGEDzblZIw&s=10",
+      "iframeHtml": "<iframe src=\"./games/minecraft.html\" title=\"Minecraft\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/minecraft.html",
+        "title": "Minecraft",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "moto-x3m",
+      "title": "Moto X3M",
+      "category": "Racing",
+      "players": "1 Player",
+      "difficulty": "Stunt Trials",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Flip, boost, and land gnarly dirt-bike stunts over explosive barrels, moving loops, and spike traps to beat the clock.",
+      "tip": "Every clean frontflip or backflip shaves half a second off your final stage timer.",
+      "note": "Primary runs via now.gg proxy with Poki backup gateway.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fmadpuffers%2F51036%2Fmoto-x3m.html",
+      "controls": [
+        {
+          "key": "Up / Down",
+          "action": "Gas & Brake"
+        },
+        {
+          "key": "Left / Right",
+          "action": "Lean & Flip"
+        }
+      ],
+      "thumbnail": "https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=1200,height=1200,fit=cover,f=png/2c6d5a46cdbceada277c870ce1c389ee/moto-x3m-logo.jpg",
+      "iframeHtml": "<iframe src=\"./games/moto-x3m.html\" title=\"Moto X3M\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/moto-x3m.html",
+        "title": "Moto X3M",
         "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
@@ -1825,6 +2267,96 @@
       }
     },
     {
+      "id": "rooftop-snipers",
+      "title": "Rooftop Snipers",
+      "category": "Shooter",
+      "players": "1-2 Players",
+      "difficulty": "Physics Duel",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Bounce awkwardly across rooftops and knock your opponent off the ledge using wild sniper recoil and flying beach balls.",
+      "tip": "Hold shoot to raise your rifle carefully, then release right as the muzzle lines up with your rival.",
+      "note": "Routes Rooftop Snipers through the proxy with Poki and CrazyGames mirrors.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fpoki.com%2Fen%2Fg%2Frooftop-snipers",
+      "controls": [
+        {
+          "key": "W / E",
+          "action": "Player 1 Jump & Shoot"
+        },
+        {
+          "key": "I / O",
+          "action": "Player 2 Jump & Shoot"
+        }
+      ],
+      "thumbnail": "https://imgs.crazygames.com/rooftop-snipers_16x9/20250108040440/rooftop-snipers_16x9-cover?metadata=none&quality=100&width=1200&height=630&fit=crop",
+      "iframeHtml": "<iframe src=\"./games/rooftop-snipers.html\" title=\"Rooftop Snipers\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/rooftop-snipers.html",
+        "title": "Rooftop Snipers",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "run-3",
+      "title": "Run 3",
+      "category": "Arcade",
+      "players": "1 Player",
+      "difficulty": "Endless Tunnel",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Sprint and rotate gravity through floating space tunnels filled with crumbling tiles, gaps, and unlockable alien characters.",
+      "tip": "Instead of jumping over massive gaps, run sideways onto the adjacent wall to flip the tunnel gravity.",
+      "note": "Launches Run 3 via now.gg proxy with the official Player 03 beta mirror as backup.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fplayer-03%2F51626%2Frun-3.html",
+      "controls": [
+        {
+          "key": "Left / Right / A / D",
+          "action": "Run & Rotate Tunnel"
+        },
+        {
+          "key": "Space / Up",
+          "action": "Jump"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBuUa-KU31jRLnG_0QUXNJj25w7uEowTsHXImoucBHXfH8iqI4hyJNsBE&s=10",
+      "iframeHtml": "<iframe src=\"./games/run-3.html\" title=\"Run 3\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/run-3.html",
+        "title": "Run 3",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "shell-shockers",
+      "title": "Shell Shockers",
+      "category": "Shooter",
+      "players": "Multiplayer",
+      "difficulty": "Egg FPS",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Battle online as an armed egg in Free For All, Teams, or Captula the Spatula across vibrant browser FPS arenas.",
+      "tip": "Keep strafing around corners and pick the Crackshot or Scrambler class to match your map range.",
+      "note": "Primary runs via now.gg proxy with shellshock.io backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fblue-wizard-digital%2F51615%2Fshell-shockers.html",
+      "controls": [
+        {
+          "key": "WASD / Space",
+          "action": "Move & Jump"
+        },
+        {
+          "key": "Mouse / R / E",
+          "action": "Shoot, Reload & Swap Weapon"
+        }
+      ],
+      "thumbnail": "https://imgs.crazygames.com/shellshockersio_1x1/20261109184758/shellshockersio_1x1-cover.png?format=auto&quality=70&metadata=none",
+      "iframeHtml": "<iframe src=\"./games/shell-shockers.html\" title=\"Shell Shockers\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/shell-shockers.html",
+        "title": "Shell Shockers",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "shotgun-vs-zombies",
       "title": "Shotgun vs Zombies",
       "category": "Action",
@@ -1920,6 +2452,36 @@
         "src": "./games/slope-2.html",
         "title": "Slope 2",
         "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "smash-karts",
+      "title": "Smash Karts",
+      "category": "Racing",
+      "players": "Multiplayer",
+      "difficulty": "Kart Battle",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Race 3D karts through chaotic arenas, grab rockets and machine guns from mystery boxes, and blast rival drivers off the map.",
+      "tip": "Drift tightly around corners to grab item boxes first and save Spacebar rockets for close ambushes.",
+      "note": "Primary runs via now.gg proxy with smashkarts.io backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Ftall-team%2F51304%2Fsmash-karts.html",
+      "controls": [
+        {
+          "key": "WASD / Arrows",
+          "action": "Drive & Steer"
+        },
+        {
+          "key": "Space",
+          "action": "Fire Weapon"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYx6OsRNzK5ohK1uZJBnMDWrC2_f9-kIIeYG3hTxU9mw&s=10",
+      "iframeHtml": "<iframe src=\"./games/smash-karts.html\" title=\"Smash Karts\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/smash-karts.html",
+        "title": "Smash Karts",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
     {
@@ -2215,6 +2777,66 @@
       }
     },
     {
+      "id": "stumble-guys",
+      "title": "Stumble Guys",
+      "category": "Action",
+      "players": "Multiplayer",
+      "difficulty": "Party Royale",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Sprint, stumble, and dive past 31 rival players through spinning obstacle courses to claim the party royale crown.",
+      "tip": "Jump-dive across wide gaps to gain extra distance and recover faster from bumpers.",
+      "note": "Streams Stumble Guys via the CloudMoon cloud proxy. Automatically routes into Live Viewport on static hosts.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.kitkagames.fallbuddies%2F",
+      "controls": [
+        {
+          "key": "WASD / Joystick",
+          "action": "Move"
+        },
+        {
+          "key": "Space",
+          "action": "Jump & Double-Tap Dive"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYrm44XbxdXiv6vuho-VWMlsHTqd2X2i5w-ZDnyq1SQw&s",
+      "iframeHtml": "<iframe src=\"./games/stumble-guys.html\" title=\"Stumble Guys\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/stumble-guys.html",
+        "title": "Stumble Guys",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
+      "id": "subway-surfers",
+      "title": "Subway Surfers",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Endless Runner",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Dash between subway tracks, dodge oncoming trains, surf on hoverboards, and collect coins across the classic endless runner.",
+      "tip": "Double-tap to activate a hoverboard whenever speeds climb—it saves you from one crash without ending the run.",
+      "note": "Launches Subway Surfers via CloudMoon cloud proxy with a Poki backup mirror.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.kiloo.subwaysurf%2F",
+      "controls": [
+        {
+          "key": "Arrow Keys / WASD",
+          "action": "Switch Lane, Jump & Roll"
+        },
+        {
+          "key": "Space",
+          "action": "Activate Hoverboard"
+        }
+      ],
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBnEffVMkb9fveFX1bKaBcgZT5WkxlM-BKs--uwRLtES_ydIQahfeEmmU&s=10",
+      "iframeHtml": "<iframe src=\"./games/subway-surfers.html\" title=\"Subway Surfers\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/subway-surfers.html",
+        "title": "Subway Surfers",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
+      }
+    },
+    {
       "id": "super-mario-63",
       "title": "Super Mario 63",
       "category": "Arcade",
@@ -2300,6 +2922,36 @@
         "src": "./games/super-mario-64.html",
         "title": "Super Mario 64",
         "allow": "fullscreen; autoplay; encrypted-media; gamepad"
+      }
+    },
+    {
+      "id": "temple-run-2",
+      "title": "Temple Run 2",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Endless Runner",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Escape the temple guardian along crumbling cliffs, zip lines, mines, and fiery obstacles in the iconic endless chase.",
+      "tip": "Swipe early before sharp turns and tilt carefully along narrow mine tracks to grab coin streams.",
+      "note": "Routes Temple Run 2 through the proxy with Poki and CrazyGames mirrors.",
+      "externalUrl": "/api/proxy?url=https%3A%2F%2Fpoki.com%2Fen%2Fg%2Ftemple-run-2",
+      "controls": [
+        {
+          "key": "Arrow Keys / WASD",
+          "action": "Turn, Jump & Slide"
+        },
+        {
+          "key": "Space",
+          "action": "Activate Power-Up"
+        }
+      ],
+      "thumbnail": "https://childrenandmedia.org.au/assets/images/app-reviews/Temple_Run2.png",
+      "iframeHtml": "<iframe src=\"./games/temple-run-2.html\" title=\"Temple Run 2\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/temple-run-2.html",
+        "title": "Temple Run 2",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad"
       }
     },
     {

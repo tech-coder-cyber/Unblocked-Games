@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cookie Clicker</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="https://play-lh.googleusercontent.com/UuIl7UOtKmAjXGHX7qX_XvEIfE9K85u92a0f0Bf7hxKMpRmLFV6EdOEA_0MrMpToPpzLGaGP9p4neHwhFqts"
+          referrerpolicy="no-referrer"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Cookie Clicker launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="https://play-lh.googleusercontent.com/UuIl7UOtKmAjXGHX7qX_XvEIfE9K85u92a0f0Bf7hxKMpRmLFV6EdOEA_0MrMpToPpzLGaGP9p4neHwhFqts"
+                referrerpolicy="no-referrer"
+                alt="Cookie Clicker cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Idle · Clicker · Proxy Gateway</div>
+              <h1>Cookie Clicker</h1>
+              <p class="desc">Bake billions of cookies by clicking the giant cookie, buying grandmas and factories, and chasing golden cookies.</p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">
+              ▶ Play CrazyGames (Proxy)
+            </button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">
+              CrazyGames Fullscreen
+            </button>
+            <button id="playAltInline" class="btn btn-secondary" type="button">
+              ▶ Play Coolmath (Proxy)
+            </button>
+            <button id="playAltFullscreen" class="btn btn-secondary" type="button">
+              Coolmath Fullscreen
+            </button>
+            <button id="openPrimaryProxyBtn" class="btn btn-secondary" type="button">
+              Open CrazyGames in Proxy Browser
+            </button>
+            <button id="openAltProxyBtn" class="btn btn-secondary" type="button">
+              Open Coolmath in Proxy Browser
+            </button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary btn-full"
+              href="/api/proxy?url=https%3A%2F%2Fwww.crazygames.com%2Fgame%2Fcookie-clicker"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Proxied Game in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Quick Controls</div>
+              <p>Watch for shimmering Golden Cookies on screen for massive short-term production multipliers.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Proxy &amp; Static Hosts</div>
+              <p>Routes Cookie Clicker through our proxy with a Coolmath backup mirror.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Cookie Clicker is ready to launch.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      var PRIMARY_RAW = "https://www.crazygames.com/game/cookie-clicker";
+      var ALT_RAW = "https://www.coolmathgames.com/0-cookie-clicker";
+      var PRIMARY_PROXY = '/api/proxy?url=' + encodeURIComponent(PRIMARY_RAW);
+      var ALT_PROXY = ALT_RAW ? '/api/proxy?url=' + encodeURIComponent(ALT_RAW) : '';
+
+      function openTargetInProxyBrowser(targetUrl, fallbackProxyUrl) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport' },
+              '*'
+            );
+            return;
+          }
+        } catch (e) {}
+        window.open(fallbackProxyUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      document.getElementById('openPrimaryProxyBtn')?.addEventListener('click', function () {
+        openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_PROXY);
+      });
+      document.getElementById('openAltProxyBtn')?.addEventListener('click', function () {
+        if (ALT_RAW) openTargetInProxyBrowser(ALT_RAW, ALT_PROXY);
+      });
+
+      window.initGameLauncher({
+        title: "Cookie Clicker",
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad",
+        allowScroll: true,
+        googleScriptUrl: PRIMARY_PROXY,
+        altUrl: ALT_PROXY,
+        readyNote: "Cookie Clicker is ready to launch.",
+      });
+
+      // On static hosts without the Express /api/proxy backend, route seamlessly to Proxy Browser Live Viewport
+      fetch('/api/health', { method: 'GET' })
+        .then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || !ct.includes('application/json')) throw new Error('static');
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data || data.ok !== true) throw new Error('static');
+        })
+        .catch(function () {
+          var statusEl = document.getElementById('statusNote');
+          if (statusEl) {
+            statusEl.textContent = 'Static host detected — buttons open via Live Viewport Proxy.';
+          }
+          var newTab = document.getElementById('openNewTabLink');
+          if (newTab) newTab.href = PRIMARY_RAW;
+          ['playPrimaryInline', 'playPrimaryFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openTargetInProxyBrowser(PRIMARY_RAW, PRIMARY_RAW);
+            });
+          });
+          if (ALT_RAW) {
+            ['playAltInline', 'playAltFullscreen'].forEach(function (id) {
+              var btn = document.getElementById(id);
+              if (!btn) return;
+              var clone = btn.cloneNode(true);
+              btn.parentNode.replaceChild(clone, btn);
+              clone.addEventListener('click', function () {
+                openTargetInProxyBrowser(ALT_RAW, ALT_RAW);
+              });
+            });
+          }
+        });
+    </script>
+  </body>
+</html>

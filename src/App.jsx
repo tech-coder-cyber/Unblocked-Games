@@ -22,6 +22,7 @@ import GameGrid from './components/GameGrid.jsx';
 import GamePlayer from './components/GamePlayer.jsx';
 import AppsView from './components/AppsView.jsx';
 import WebProxyView from './components/WebProxyView.jsx';
+import EmulatorView from './components/EmulatorView.jsx';
 import MiscToolsView from './components/MiscToolsView.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
 import LegalModal from './components/LegalModal.jsx';
@@ -137,7 +138,7 @@ export default function App() {
 
   const [currentScreen, setCurrentScreen] = useState(() =>
     prefs.startScreen === 'downloads' ? 'apps' : prefs.startScreen
-  ); // 'home' | 'catalog' | 'apps' | 'proxy' | 'misc-tools'
+  ); // 'home' | 'catalog' | 'apps' | 'proxy' | 'emulator' | 'misc-tools'
   const [miscTab, setMiscTab] = useState('music'); // 'music' | 'ai' | 'request' | 'news' | 'tools'
   const [activeGameId, setActiveGameId] = useState(null);
   const [selectedAppId, setSelectedAppId] = useState(null);
@@ -889,6 +890,13 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleSelectEmulator = () => {
+    playArcadeSfx('nav', { explicit: true });
+    setActiveGameId(null);
+    setCurrentScreen('emulator');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleSelectMiscTools = (tab = 'tools') => {
     playArcadeSfx('nav', { explicit: true });
     setActiveGameId(null);
@@ -1377,6 +1385,7 @@ export default function App() {
           onSelectApps={() => handleSelectApps()}
           onSelectView={handleSelectView}
           onSelectProxy={handleSelectProxy}
+          onSelectEmulator={handleSelectEmulator}
           onSelectMiscTools={handleSelectMiscTools}
           onOpenAccount={() => {
             playArcadeSfx('open', { explicit: true });
@@ -1536,6 +1545,13 @@ export default function App() {
                     reducedMotion={effectiveReducedMotion}
                     initialTarget={proxyLaunchTarget}
                   />
+                ) : currentScreen === 'emulator' ? (
+                  <EmulatorView
+                    onBackToCatalog={handleSelectAllGames}
+                    reducedMotion={effectiveReducedMotion}
+                    panicEnabled={prefs.panicEnabled}
+                    onTriggerPanic={() => triggerPanicRedirect.current()}
+                  />
                 ) : currentScreen === 'misc-tools' ? (
                   <MiscToolsView
                     games={games}
@@ -1550,6 +1566,7 @@ export default function App() {
                       if (target === 'catalog') handleSelectAllGames();
                       else if (target === 'apps' || target === 'downloads') handleSelectApps();
                       else if (target === 'proxy') handleSelectProxy();
+                      else if (target === 'emulator') handleSelectEmulator();
                       else if (target === 'install') setDesktopModalOpen(true);
                       else if (target === 'account') setAccountModalOpen(true);
                       else if (target === 'settings') setSettingsOpen(true);
@@ -1876,6 +1893,7 @@ export default function App() {
             onSelectApps={() => handleSelectApps()}
             onSelectView={handleSelectView}
             onSelectProxy={handleSelectProxy}
+            onSelectEmulator={handleSelectEmulator}
             onSelectMiscTools={handleSelectMiscTools}
             onOpenAccount={() => {
               playArcadeSfx('open', { explicit: true });

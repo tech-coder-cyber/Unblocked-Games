@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Clock,
   Crown,
+  Disc3,
   Gamepad2,
   Globe,
   Layers,
@@ -47,6 +48,7 @@ export default function Header({
   onSelectApps,
   onSelectView,
   onSelectProxy,
+  onSelectEmulator,
   onSelectMiscTools,
   onOpenAccount,
   onOpenAdminPanel,
@@ -62,7 +64,9 @@ export default function Header({
 
   const inCatalog = currentScreen === 'catalog' && !activeGameId;
   const inApps = currentScreen === 'apps' && !activeGameId;
-  const inMisc = !activeGameId && (currentScreen === 'proxy' || currentScreen === 'misc-tools');
+  const inMisc =
+    !activeGameId &&
+    (currentScreen === 'proxy' || currentScreen === 'emulator' || currentScreen === 'misc-tools');
 
   useEffect(() => {
     if (!showTopStrip) return undefined;
@@ -408,6 +412,28 @@ export default function Header({
                       <div>Web Proxy</div>
                       <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                         Reader &amp; Live Viewport
+                      </div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMiscOpen(false);
+                      onSelectEmulator?.();
+                    }}
+                    className={`w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-sm transition-colors cursor-pointer ${
+                      currentScreen === 'emulator' && !activeGameId
+                        ? 'accent-soft-box font-semibold'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <Disc3 className="w-4 h-4 shrink-0 text-emerald-500 dark:text-emerald-400" aria-hidden="true" />
+                    <div>
+                      <div>Console Emulator</div>
+                      <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                        Xbox, PlayStation, Nintendo &amp; Sega
                       </div>
                     </div>
                   </button>

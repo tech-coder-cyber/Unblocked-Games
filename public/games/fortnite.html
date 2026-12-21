@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fortnite</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="./covers/fortnite.jpg"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Fortnite launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="./covers/fortnite.jpg"
+                alt="Fortnite cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Shooter · Battle Royale · Cloud Gaming</div>
+              <h1>Fortnite</h1>
+              <p class="desc">
+                Drop into Battle Royale, Zero Build, Reload, LEGO Fortnite, and Festival directly in your browser using free official cloud streaming via Xbox Cloud Gaming, Amazon Luna, or GeForce NOW.
+              </p>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">
+              ▶ Play Xbox Cloud (Free)
+            </button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">
+              Xbox Cloud Fullscreen
+            </button>
+            <button id="playAltInline" class="btn btn-secondary" type="button">
+              ▶ Play Amazon Luna
+            </button>
+            <button id="playAltFullscreen" class="btn btn-secondary" type="button">
+              Amazon Luna Fullscreen
+            </button>
+            <button id="openPrimaryStageBtn" class="btn btn-secondary" type="button">
+              Open Xbox Cloud in Live Stage
+            </button>
+            <button id="openGeForceBtn" class="btn btn-secondary" type="button">
+              Open GeForce NOW in Live Stage
+            </button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary btn-full"
+              href="https://www.xbox.com/en-US/play/games/fortnite/BT5P2X999VH2"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Official Xbox Cloud Gaming (Best Performance &amp; Controller Support)
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">FREE</span> No Subscription Needed</div>
+              <p>Xbox Cloud Gaming lets you stream Fortnite <strong>free</strong> with just a free Microsoft account and Epic Games account — no Game Pass required.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Best Experience</div>
+              <p>Cloud gaming streams live video &amp; uses login cookies. If an embedded frame refuses to sign in, click <strong>Open Official Xbox Cloud Gaming</strong> above for full 60 FPS &amp; controller play.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Fortnite cloud streaming gateways are ready.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      var XBOX_CLOUD_URL = 'https://www.xbox.com/en-US/play/games/fortnite/BT5P2X999VH2';
+      var LUNA_URL = 'https://luna.amazon.com/game/fortnite/B07P1S82Z5';
+      var GFN_URL = 'https://play.geforcenow.com/';
+      var PRIMARY_PROXY = '/api/proxy?url=' + encodeURIComponent(XBOX_CLOUD_URL);
+      var ALT_PROXY = '/api/proxy?url=' + encodeURIComponent(LUNA_URL);
+
+      function openInGameStage(targetUrl, fallbackUrl, fullscreen) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'RECESS_OPEN_IN_PROXY', url: targetUrl, viewMode: 'viewport', fullscreen: Boolean(fullscreen) },
+              '*'
+            );
+            return;
+          }
+        } catch (e) {}
+        window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      document.getElementById('openPrimaryStageBtn')?.addEventListener('click', function () {
+        openInGameStage(XBOX_CLOUD_URL, XBOX_CLOUD_URL, false);
+      });
+      document.getElementById('openGeForceBtn')?.addEventListener('click', function () {
+        openInGameStage(GFN_URL, GFN_URL, false);
+      });
+
+      window.initGameLauncher({
+        title: 'Fortnite',
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: 'autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; encrypted-media; pointer-lock; accelerometer; gyroscope',
+        allowScroll: true,
+        googleScriptUrl: XBOX_CLOUD_URL,
+        altUrl: LUNA_URL,
+        readyNote: 'Fortnite cloud streaming gateways are ready.',
+      });
+
+      // On Express backend, offer proxied live-stage fallback if direct embed is blocked
+      fetch('/api/health', { method: 'GET' })
+        .then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || !ct.includes('application/json')) throw new Error('static');
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data || data.ok !== true) throw new Error('static');
+          var statusEl = document.getElementById('statusNote');
+          if (statusEl) {
+            statusEl.textContent = 'Ready! Click Xbox Cloud or Amazon Luna to launch, or Open Official tab for sign-in.';
+          }
+        })
+        .catch(function () {
+          var statusEl = document.getElementById('statusNote');
+          if (statusEl) {
+            statusEl.textContent = 'Static host detected — launches right inside this page with fullscreen, or use Official tab for sign-in.';
+          }
+          ['playPrimaryInline', 'playPrimaryFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openInGameStage(XBOX_CLOUD_URL, XBOX_CLOUD_URL, id.toLowerCase().indexOf('fullscreen') !== -1);
+            });
+          });
+          ['playAltInline', 'playAltFullscreen'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (!btn) return;
+            var clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', function () {
+              openInGameStage(LUNA_URL, LUNA_URL, id.toLowerCase().indexOf('fullscreen') !== -1);
+            });
+          });
+        });
+    </script>
+  </body>
+</html>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Crown,
+  Disc3,
   Gamepad2,
   Globe,
   Smartphone,
@@ -36,6 +37,7 @@ export default function MobileNavBar({
   onSelectApps,
   onSelectView,
   onSelectProxy,
+  onSelectEmulator,
   onSelectMiscTools,
   onOpenAccount,
   onOpenAdminPanel,
@@ -59,7 +61,8 @@ export default function MobileNavBar({
   const inApps = currentScreen === 'apps' && !activeGameId;
   const inMoreActive =
     !activeGameId &&
-    (currentScreen === 'misc-tools' ||
+    (currentScreen === 'emulator' ||
+      currentScreen === 'misc-tools' ||
       (currentScreen === 'catalog' && (activeView === 'favorites' || activeView === 'recent')));
 
   const triggerAndClose = (fn) => {
@@ -160,6 +163,24 @@ export default function MobileNavBar({
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-slate-900 dark:text-white truncate">Music Deck</div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Background audio</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => triggerAndClose(() => onSelectEmulator?.())}
+                  className={`col-span-2 flex items-center gap-3 p-3.5 min-h-[54px] rounded-2xl border text-left cursor-pointer active:scale-[0.98] transition-transform ${
+                    currentScreen === 'emulator' && !activeGameId
+                      ? 'bg-emerald-500/18 border-emerald-500/50'
+                      : 'bg-emerald-500/10 border-emerald-500/30'
+                  }`}
+                >
+                  <Disc3 className="w-5 h-5 text-emerald-500 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white truncate">Console Emulator</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      PlayStation, Xbox 360 / One / Series, Nintendo &amp; Sega
+                    </div>
                   </div>
                 </button>
 

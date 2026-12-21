@@ -1654,6 +1654,44 @@ const gamesCatalog = {
       }
     },
     {
+      "id": "fortnite",
+      "title": "Fortnite",
+      "category": "Shooter",
+      "players": "Multiplayer",
+      "difficulty": "Xbox Cloud",
+      "featured": false,
+      "imageFit": "cover",
+      "description": "Drop into Battle Royale, Zero Build, Reload, LEGO Fortnite, and Festival through free official cloud streaming via Xbox Cloud Gaming, Amazon Luna, or GeForce NOW.",
+      "tip": "Play free on Xbox Cloud Gaming with just a free Microsoft account — no Game Pass subscription required. Use Open Official tab if login cookies are blocked inside frames.",
+      "note": "Streams Fortnite via Xbox Cloud Gaming, Amazon Luna, or NVIDIA GeForce NOW.",
+      "externalUrl": "https://www.xbox.com/en-US/play/games/fortnite/BT5P2X999VH2",
+      "controls": [
+        {
+          "key": "WASD",
+          "action": "Move"
+        },
+        {
+          "key": "Mouse",
+          "action": "Aim & Shoot"
+        },
+        {
+          "key": "Space",
+          "action": "Jump / Glider"
+        },
+        {
+          "key": "Controller",
+          "action": "Xbox / PS Gamepad Supported"
+        }
+      ],
+      "thumbnail": "./games/covers/fortnite.jpg",
+      "iframeHtml": "<iframe src=\"./games/fortnite.html\" title=\"Fortnite\" allow=\"autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; encrypted-media; pointer-lock; accelerometer; gyroscope\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/fortnite.html",
+        "title": "Fortnite",
+        "allow": "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; encrypted-media; pointer-lock; accelerometer; gyroscope"
+      }
+    },
+    {
       "id": "free-fire",
       "title": "Free Fire",
       "category": "Shooter",
@@ -5090,4 +5128,5 @@ const gamesCatalog = {
     }
   ]
 };
+
 export default gamesCatalog;

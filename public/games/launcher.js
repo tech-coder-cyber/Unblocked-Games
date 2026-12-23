@@ -1098,7 +1098,7 @@
             if (!iframeLoaded && !probeHealthy && !settledBlocked) {
               triggerBlocked('timeout');
             }
-          }, 7500);
+          }, 10500);
           fetch(rawTarget, {
             method: 'GET',
             mode: 'no-cors',
@@ -1123,7 +1123,7 @@
           if (!iframeLoaded && !probeHealthy && !settledBlocked) {
             triggerBlocked('no_load');
           }
-        }, 14500);
+        }, 16500);
       }
 
       gameContainer.appendChild(loader);

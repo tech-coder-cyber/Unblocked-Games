@@ -1,4 +1,4 @@
-const gamesCatalog = {
+export default {
   "version": "1.0",
   "games": [
     {
@@ -11,7 +11,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Classic 1v1 Flash streetball showdown. Time your jump shots, swat opponents at the rim, and outscore your rival solo or in local 2-player matches.",
       "tip": "Player 1 moves and jumps with the Arrow Keys and shoots or blocks with Space. Player 2 uses ; / ' / [ / ] + Shift (customizable in Options).",
-      "note": "Powered by Ruffle Flash emulation. Switch to Play Here (Alt) inside the launcher if the primary source is blocked.",
+      "note": "Powered by Ruffle Flash emulation. If the primary source is blocked, a backup switches in automatically.",
       "externalUrl": "https://script.google.com/macros/s/AKfycbwDVKSBVuNK4axJUnLuqHJHWh7EubO4icUJldVaUPoVqjsalm2SB9mCKg7x6f0rU7O6OA/exec",
       "controls": [
         {
@@ -45,7 +45,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Classic 1v1 Flash head-and-foot soccer showdown. Pick your national team, time jumps and headers, and outscore your opponent before the whistle blows.",
       "tip": "Player 1 moves and jumps with the Arrow Keys (Left / Right / Up). In 2-player matches, Player 2 uses A / D to move and W to jump.",
-      "note": "Powered by Ruffle Flash emulation. Switch to Play Here (Alt) inside the launcher if the primary source is blocked.",
+      "note": "Powered by Ruffle Flash emulation. If the primary source is blocked, a backup switches in automatically.",
       "externalUrl": "https://script.google.com/macros/s/AKfycbxJ3oet4bnNqQK_nqPo6KSwPlvIMR448__kEYKx_WN-QbncNc98PEc-qaFme7l2tbKH/exec",
       "controls": [
         {
@@ -75,7 +75,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Fast-paced third-person tactical building and arena shooter. Construct walls, ramps, and floors mid-duel to outplay opponents.",
       "tip": "Click inside the stage to capture mouse controls. Move with WASD, shoot with Left Click, and build with Z / X / C / V.",
-      "note": "Initial WebGL load can take a few seconds. Switch to Play Here (Alt) if the primary source is blocked or slow.",
+      "note": "Initial WebGL load can take a few seconds. If the primary source is blocked, a backup switches in automatically.",
       "controls": [
         {
           "key": "W A S D",
@@ -217,7 +217,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Complete ship tasks with your crewmates—or covertly sabotage systems and eliminate targets as the Impostor without getting caught.",
       "tip": "Use WASD or Arrow keys to move around the Skeld, interact with tasks or vents using Space / E, and use Q to kill or sabotage.",
-      "note": "If the primary source is slow or blocked, switch to Play Here (Alt) inside the launcher for the standalone mirror.",
+      "note": "If the primary source is blocked, a backup switches in automatically.",
       "controls": [
         {
           "key": "W A S D / Arrows",
@@ -254,7 +254,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Deploy tactical operators, hold chokepoints, and adapt to enemy waves in Arknights via now.gg with CloudMoon backup.",
       "tip": "Drag operators onto tiles and pick their facing direction before confirming deployment.",
-      "note": "Launches Arknights via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches Arknights via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fyostar-limited%2F2211%2Farknights.html",
       "controls": [
         {
@@ -280,7 +280,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Customize avatars, decorate houses, and explore bustling neighborhoods in Avatar World via now.gg with CloudMoon backup.",
       "tip": "Tap characters and props to trigger animations, outfits, and room interactions.",
-      "note": "Launches Avatar World via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches Avatar World via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fpazu-games%2F2767%2Favatar-world-city-life.html",
       "controls": [
         {
@@ -373,7 +373,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Explore Baldi's weird schoolhouse, solve tricky math notebooks, manage your stamina, and escape all four exits before Baldi catches up.",
       "tip": "Click inside the stage to capture mouse look. Use WASD to walk, Shift to sprint, Space to glance behind you, and Right Click for items.",
-      "note": "Initial Unity WebGL load can take a few moments. Switch to Play Here (Alt) if the primary bundle is slow.",
+      "note": "Initial Unity WebGL load can take a few moments. If the primary source is blocked, a backup switches in automatically.",
       "controls": [
         {
           "key": "W A S D",
@@ -485,7 +485,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Wild ragdoll physics basketball across changing courts, balls, and players. Score five baskets first to take the match solo or against a friend.",
       "tip": "Click inside the game once it opens to focus keyboard controls. Player 1 uses W and Player 2 uses Up Arrow.",
-      "note": "If the primary source is slow on your network, switch to Play Here (Alt) for the backup mirror.",
+      "note": "If the primary source is slow on your network, If the primary source is blocked, a backup switches in automatically.",
       "controls": [
         {
           "key": "W",
@@ -634,7 +634,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Defend classic tracks with dart monkeys, tack shooters, boomerang throwers, and super monkeys across escalating waves of bloons.",
       "tip": "Place tack shooters inside tight loops and save up for banana farms early to afford late-game super monkeys.",
-      "note": "Launches classic Bloons TD 4 via CrazyGames proxy with Bloons TD Battles 2 on now.gg as a backup mirror.",
+      "note": "Launches classic Bloons TD 4 via CrazyGames proxy with automatic Bloons TD Battles 2 fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fwww.crazygames.com%2Fgame%2Fbloons-tower-defense-4",
       "controls": [
         {
@@ -664,7 +664,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Go head-to-head in real-time tower defense arenas, build upgraded monkey defenses, and send bloon rushes to overwhelm your opponent.",
       "tip": "Balance eco bloon sends with early camo and lead defense so you stay ahead in cash without leaking lives.",
-      "note": "Launches Bloons TD Battles 2 via now.gg proxy with Bloons TD 4 as a backup mirror.",
+      "note": "Launches Bloons TD Battles 2 via now.gg proxy with automatic Bloons TD 4 fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fninja-kiwi%2F1403%2Fbloons-td-battles-2.html",
       "controls": [
         {
@@ -724,7 +724,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Wild ragdoll physics boxing with unpredictable arenas, long-arm strikes, and shifting rules. Land clean hits to reach five points first solo or with a friend.",
       "tip": "Click inside the ring once it opens to focus keyboard controls. Player 1 uses W and Player 2 uses Up Arrow.",
-      "note": "If the primary source is slow on your network, switch to Play Here (Alt) for the backup mirror.",
+      "note": "If the primary source is slow on your network, If the primary source is blocked, a backup switches in automatically.",
       "controls": [
         {
           "key": "W",
@@ -757,7 +757,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Fast-paced top-down arena combat! Pick your brawler, dodge incoming shots, charge your super attack, and outlast rival squads in the showdown zone.",
       "tip": "Move with W A S D or Arrow Keys, aim with your Mouse, fire with Left Click, and unleash your special or super ability with Space or Right Click.",
-      "note": "Click inside the arena once loaded to capture input. Switch to Play Here (Alt) inside the launcher if the primary source is blocked on your network.",
+      "note": "Click inside the arena once loaded to capture input. Backups switch automatically if blocked.",
       "externalUrl": "https://script.google.com/macros/s/AKfycby2-8wV6Z0j1rs8FEOpgLh45K2Psh7qsbQX9PFQqvuVhkiIxgbYZCQbnYTQvb6KyiGG/exec",
       "controls": [
         {
@@ -859,7 +859,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Free-roam 3D car driving simulator. Cruise through city streets, launch off stunt ramps, drift corners, and switch vehicles in your browser.",
       "tip": "Click inside the stage to focus controls, drive with W A S D or Arrow Keys, pull the handbrake with Space, and cycle camera angles with C.",
-      "note": "Initial Unity WebGL build can take a few seconds. Switch to Play Here (Alt) if the primary source is slow or blocked.",
+      "note": "Initial Unity WebGL build can take a few seconds. If the primary source is blocked, a backup switches in automatically.",
       "externalUrl": "https://script.google.com/macros/s/AKfycbzQlpr1tIkhRPz587329iVg2MEKG1JuFGIsqoiaxezladgDxbYHMpwNiIUTn_5T16w6/exec",
       "controls": [
         {
@@ -922,8 +922,8 @@ const gamesCatalog = {
       "featured": false,
       "imageFit": "cover",
       "description": "Chat, brainstorm ideas, summarize text, and ask questions using OpenAI ChatGPT through now.gg cloud streaming with CloudMoon as a backup.",
-      "tip": "Click inside the cloud screen once loaded to focus keyboard typing, or switch to the CloudMoon backup mirror if now.gg is busy.",
-      "note": "Launches ChatGPT via now.gg proxy with CloudMoon (com.openai.chatgpt) as a backup mirror.",
+      "tip": "Click inside the cloud screen once loaded to focus keyboard typing. If now.gg is unavailable, CloudMoon loads automatically.",
+      "note": "Launches ChatGPT via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fopenai%2F8750%2Fchatgpt.html",
       "controls": [
         {
@@ -1097,7 +1097,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Bake billions of cookies by clicking the giant cookie, buying grandmas and factories, and chasing golden cookies.",
       "tip": "Watch for shimmering Golden Cookies on screen for massive short-term production multipliers.",
-      "note": "Routes Cookie Clicker through our proxy with a Coolmath backup mirror.",
+      "note": "Routes Cookie Clicker through our proxy with automatic Coolmath fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fwww.crazygames.com%2Fgame%2Fcookie-clicker",
       "controls": [
         {
@@ -1199,9 +1199,9 @@ const gamesCatalog = {
       "difficulty": "now.gg Cloud",
       "featured": false,
       "imageFit": "cover",
-      "description": "Chat, join servers, message friends, and hang out in voice channels through now.gg cloud streaming with CloudMoon as a backup mirror.",
-      "tip": "Click inside the cloud screen once loaded to focus keyboard typing, or switch to the CloudMoon backup mirror if now.gg is busy.",
-      "note": "Launches Discord via now.gg proxy with CloudMoon (com.discord) as a backup mirror.",
+      "description": "Chat, join servers, message friends, and hang out in voice channels through now.gg cloud streaming with automatic CloudMoon fallback if blocked.",
+      "tip": "Click inside the cloud screen once loaded to focus keyboard typing. If now.gg is unavailable, CloudMoon loads automatically.",
+      "note": "Launches Discord via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fdiscord-inc-%2F1430%2Fdiscord-talk-chat-hang-out.html",
       "controls": [
         {
@@ -1290,7 +1290,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Keep your oversized monster truck upright across collapsing bridges, ramps, and wild physics obstacles across 100 levels.",
       "tip": "Ease off the gas over steep hills and tap reverse mid-air to prevent flipping onto your roof.",
-      "note": "Launches the official Fancade Drive Mad build through the proxy with a Poki backup mirror.",
+      "note": "Launches the official Fancade Drive Mad build through the proxy with automatic Poki fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fplay.fancade.com%2F5F084A0BCE06B710",
       "controls": [
         {
@@ -1320,7 +1320,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Build your Ultimate Team, compete in live leagues, and score clutch goals in EA Sports FC Mobile via now.gg with CloudMoon backup.",
       "tip": "Use keyboard/mouse bindings or on-screen virtual buttons inside the cloud player.",
-      "note": "Launches EA Sports FC Mobile via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches EA Sports FC Mobile via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Felectronic-arts%2F1353%2Fea-sports-fc-mobile-24-soccer.html",
       "controls": [
         {
@@ -1388,7 +1388,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Physics hill-climb balancing challenge! Drive up steep bumps, collect coins and freeze power-ups, and keep the fragile egg safe inside your car.",
       "tip": "Tap or hold D / Right Arrow to accelerate and A / Left Arrow to brake smoothly so the egg stays balanced on your roof.",
-      "note": "If the primary source is blocked or slow, switch to Play Here (Alt) inside the launcher for the standalone Construct 2 mirror.",
+      "note": "If the primary source is blocked or slow, If the primary source is blocked, a backup switches in automatically.",
       "externalUrl": "https://script.google.com/macros/s/AKfycbxO2Ld-ToSSwEMhOfbfBMjTwsLGHqWx8XKS3FCKl0F8GmzH4h3EFYhDGI-RXVdY5uhe/exec",
       "controls": [
         {
@@ -1468,9 +1468,9 @@ const gamesCatalog = {
       "difficulty": "now.gg Cloud",
       "featured": false,
       "imageFit": "cover",
-      "description": "Scroll your feed, check groups, watch Reels, and message friends via now.gg cloud streaming with a CloudMoon backup mirror.",
+      "description": "Scroll your feed, check groups, watch Reels, and message friends via now.gg cloud streaming with automatic CloudMoon fallback if blocked.",
       "tip": "Use Fullscreen for a comfortable mobile or desktop viewport, and try the CloudMoon backup if the first mirror times out.",
-      "note": "Launches Facebook via now.gg proxy with CloudMoon (com.facebook.katana) as a backup mirror.",
+      "note": "Launches Facebook via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fmeta-platforms-inc%2F1226%2Ffacebook.html",
       "controls": [
         {
@@ -1530,7 +1530,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Survive the night shift at Freddy Fazbear's Pizza by monitoring security cameras, checking hall lights, and sealing doors before power runs out.",
       "tip": "Click the side door and light switches, or hover over the bottom bar to cycle security cameras.",
-      "note": "If the primary mirror is slow or blocked, switch to Play Here (Alt) for the Ruffle backup mirror.",
+      "note": "If the primary mirror is slow or blocked, If the primary source is blocked, a backup switches in automatically.",
       "controls": [
         {
           "key": "Mouse Click",
@@ -1597,7 +1597,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Manage aging cameras, audio lures, vent seals, and maintenance systems inside Fazbear's Fright as Springtrap stalks the halls.",
       "tip": "Play audio cues on nearby cameras to lure Springtrap away and use the left maintenance panel to reboot failed systems.",
-      "note": "Initial project archive load can take a few moments. Switch to Play Here (Alt) if the primary source is blocked.",
+      "note": "Initial project archive load can take a few moments. If the primary source is blocked, a backup switches in automatically.",
       "controls": [
         {
           "key": "Mouse Click",
@@ -1701,7 +1701,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Drop onto the island, loot weapons, outlast 49 rivals, and secure the Booyah in Garena Free Fire via now.gg with CloudMoon backup.",
       "tip": "Switch to Fullscreen and click inside the canvas to lock aiming controls.",
-      "note": "Launches Free Fire via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches Free Fire via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fgarena-international-i%2F1398%2Ffree-fire.html",
       "controls": [
         {
@@ -1799,7 +1799,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Upgraded chaotic arena FPS sequel featuring wacky bosses, grenade launchers, explosive rifles, and fast wave progression.",
       "tip": "Click inside the arena to lock mouse look. Move with WASD, fire with Left Click, aim with Right Click, toss grenades with G, and swap guns with 1–7.",
-      "note": "Initial Unity WebGL download (~34 MB) takes a moment. Switch to Play Here (Alt) if the primary SVG mirror is slow or blocked.",
+      "note": "Initial Unity WebGL download (~34 MB) takes a moment. If the primary source is blocked, a backup switches in automatically.",
       "controls": [
         {
           "key": "W A S D",
@@ -1836,7 +1836,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Design characters, pick pets, build scenes, and enter mini-game battles in Gacha Club via now.gg with CloudMoon backup.",
       "tip": "Use the Studio tab to layer up to 10 characters with custom props and pets.",
-      "note": "Launches Gacha Club via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches Gacha Club via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Flunime%2F2132%2Fgacha-club.html",
       "controls": [
         {
@@ -1862,7 +1862,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Create custom anime-style characters, style outfits, and stage skits in Studio Mode in Gacha Life via now.gg with CloudMoon backup.",
       "tip": "Use Studio Mode to place backgrounds, props, and chat bubbles for custom scenes.",
-      "note": "Launches Gacha Life via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches Gacha Life via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Flunime%2F5767%2Fgacha-life.html",
       "controls": [
         {
@@ -1888,7 +1888,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Enjoy deeper color sliders, custom poses, and expanded wardrobe options in Gacha Life 2 via now.gg with CloudMoon backup.",
       "tip": "Save character codes before switching cloud sessions if you want to back up outfits.",
-      "note": "Launches Gacha Life 2 via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches Gacha Life 2 via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Flunime%2F5691%2Fgacha-life-2.html",
       "controls": [
         {
@@ -1914,7 +1914,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Explore the vast fantasy world of Teyvat, master elemental combos, and battle bosses in Genshin Impact via now.gg with CloudMoon backup.",
       "tip": "Enable keyboard mapping inside the cloud toolbar or use fullscreen mode for smoother camera control.",
-      "note": "Launches Genshin Impact via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches Genshin Impact via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fcognosphere-pte-ltd-%2F1773%2Fgenshin-impact.html",
       "controls": [
         {
@@ -2231,11 +2231,11 @@ const gamesCatalog = {
       "difficulty": "Open World",
       "featured": true,
       "imageFit": "contain",
-      "description": "Drop into Los Santos with v2 (Recommended), v4 (with playgta5.com backup), and v1 builds powered by fiveplay.lol.",
-      "tip": "Use v2 (Recommended) for the best default launch. Backups switch automatically if a version is blocked.",
-      "note": "Supports v2 (Recommended), v4 (fiveplay.lol & playgta5.com), and v1 with automatic blocked-host switching.",
+      "description": "Drop into Los Santos directly in your browser via playgta5.com.",
+      "tip": "Click inside the game once loaded to capture the mouse. Use Fullscreen for the best open-world view.",
+      "note": "Streams directly from playgta5.com. If blocked on your network, you will be notified automatically.",
       "warning": "This game is intended for mature audiences and contains crude or violent themes. Play at your own discretion.",
-      "externalUrl": "https://v2.fiveplay.lol/launcher.html",
+      "externalUrl": "https://playgta5.com/",
       "controls": [
         {
           "key": "W A S D",
@@ -2350,7 +2350,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Survive five days inside Granny's house, find keys and tools quietly, and escape before she hears a sound via now.gg with CloudMoon backup.",
       "tip": "Stay crouched and avoid knocking over objects — Granny hears everything.",
-      "note": "Launches the original Granny via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches the original Granny via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fdvloper%2F4807%2Fgranny.html",
       "controls": [
         {
@@ -2454,7 +2454,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Classic chaotic 2D platform arena shooter. Grab weapon crates, unleash heavy recoil, and knock rival fighters off floating stages.",
       "tip": "Player 1 moves with Arrow Keys and fires with Z / throws dynamite with X. Grab falling crates for upgraded guns and perks.",
-      "note": "Runs via Ruffle Flash emulation. Switch to Play Here (Alt) inside the launcher if the primary source is blocked.",
+      "note": "Runs via Ruffle Flash emulation. If the primary source is blocked, a backup switches in automatically.",
       "externalUrl": "https://script.google.com/macros/s/AKfycbwQuFoQjbzIC7BuI9rhdla4vamr-rbsS1uZjz6ydWkMp2rTaTWRTKe11s8RmlGzxvNzqg/exec",
       "controls": [
         {
@@ -2672,9 +2672,9 @@ const gamesCatalog = {
       "difficulty": "now.gg Cloud",
       "featured": false,
       "imageFit": "cover",
-      "description": "Browse Stories, swipe through Reels, explore photos, and message friends using now.gg cloud streaming with a CloudMoon backup mirror.",
+      "description": "Browse Stories, swipe through Reels, explore photos, and message friends using now.gg cloud streaming with automatic CloudMoon fallback if blocked.",
       "tip": "Tap Fullscreen on phones or tablets for the cleanest vertical feed experience.",
-      "note": "Launches Instagram via now.gg proxy with CloudMoon (com.instagram.android) as a backup mirror.",
+      "note": "Launches Instagram via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Finstagram%2F1228%2Finstagram.html",
       "controls": [
         {
@@ -2704,7 +2704,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Jump into high-speed pixelated arena gunfights with slide-hopping movement, custom maps, and quick respawn classes.",
       "tip": "Master slide-hopping by crouching right before landing while holding jump to zoom across lanes.",
-      "note": "Launches Krunker through now.gg proxy with direct krunker.io backup mirror.",
+      "note": "Launches Krunker through now.gg proxy with automatic krunker.io fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fyendis-entertainment%2F51644%2Fkrunker.html",
       "controls": [
         {
@@ -2764,7 +2764,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Call plays, draft NFL stars, and drive downfield for touchdowns in Madden NFL Mobile via now.gg with CloudMoon backup.",
       "tip": "Tap receivers carefully or use fullscreen to spot open routes downfield.",
-      "note": "Launches Madden NFL Mobile via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches Madden NFL Mobile via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Felectronic-arts%2F1731%2Fmadden-nfl-24-mobile-football.html",
       "controls": [
         {
@@ -2856,7 +2856,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Experiment with ragdolls, vehicles, gadgets, and wild physics contraptions in Melon Sandbox via now.gg with CloudMoon backup.",
       "tip": "Pause time while wiring up contraptions, then unpause to watch the physics play out.",
-      "note": "Launches Melon Sandbox via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches Melon Sandbox via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fplayducky%2F7199%2Fmelon-sandbox.html",
       "controls": [
         {
@@ -3002,7 +3002,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Rocket-powered multiplayer car soccer! Boost up neon arena walls, execute aerial flips, and score high-velocity goals online.",
       "tip": "Click inside the pitch to focus controls. Drive with WASD, boost with Left Click / K, jump & flip with Right Click / Space, drift or air-roll with Shift (or Q / E), and toggle Ball Cam with C.",
-      "note": "If the primary source is slow on your network, switch to Play Here (Alt) to load the backup mirror.",
+      "note": "If the primary source is slow on your network, If the primary source is blocked, a backup switches in automatically.",
       "controls": [
         {
           "key": "W A S D",
@@ -3715,7 +3715,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Parachute in, gear up with squadmates, and fight to be the last team standing in PUBG Mobile via now.gg with CloudMoon backup.",
       "tip": "Fullscreen mode gives the cleanest HUD visibility and aiming responsiveness.",
-      "note": "Launches PUBG Mobile via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches PUBG Mobile via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fproxima-beta%2F2609%2Fpubg-mobile-resistance.html",
       "controls": [
         {
@@ -3774,7 +3774,7 @@ const gamesCatalog = {
       "featured": false,
       "imageFit": "portrait",
       "description": "Fast-paced side-scrolling combat and arena action. Chain melee combos, wield weapons, and battle through waves of enemies right in your browser.",
-      "tip": "Click inside the stage once loaded to focus keyboard controls. Switch to Play Here (Alt) if the primary source is blocked by your network.",
+      "tip": "Click inside the stage once loaded to focus keyboard controls. Backups switch automatically if blocked.",
       "note": "Runs via primary embed or Ruffle Flash fallback. Use Fullscreen for crisp arcade framing.",
       "externalUrl": "https://script.google.com/macros/s/AKfycby7rrXQzt_keOnLLpfZ7MmLw_8rkdPd9QOEjzbbVZOcX7IK4T4vE2-UvBk2ho1buZmq/exec",
       "controls": [
@@ -3805,7 +3805,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Browse communities, memes, gaming threads, and discussions directly through the web proxy browser.",
       "tip": "Reddit is not hosted natively on now.gg or CloudMoon, so this opens Reddit through the proxy gateway or Proxy Browser Live Viewport.",
-      "note": "Uses old.reddit.com as a lightweight backup mirror that loads faster over proxies.",
+      "note": "Automatically falls back to old.reddit.com if the main host is blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fwww.reddit.com%2F",
       "controls": [
         {
@@ -3993,7 +3993,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Battle online as an armed egg in Free For All, Teams, or Captula the Spatula across vibrant browser FPS arenas.",
       "tip": "Keep strafing around corners and pick the Crackshot or Scrambler class to match your map range.",
-      "note": "Primary runs via now.gg proxy with shellshock.io backup mirror.",
+      "note": "Primary runs via now.gg proxy with automatic shellshock.io fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fblue-wizard-digital%2F51615%2Fshell-shockers.html",
       "controls": [
         {
@@ -4121,7 +4121,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Race 3D karts through chaotic arenas, grab rockets and machine guns from mystery boxes, and blast rival drivers off the map.",
       "tip": "Drift tightly around corners to grab item boxes first and save Spacebar rockets for close ambushes.",
-      "note": "Primary runs via now.gg proxy with smashkarts.io backup mirror.",
+      "note": "Primary runs via now.gg proxy with automatic smashkarts.io fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Ftall-team%2F51304%2Fsmash-karts.html",
       "controls": [
         {
@@ -4248,7 +4248,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Updated arcade soccer showdown featuring smart controls, refined power shots, new bros, and local 2-player or tournament rivalries.",
       "tip": "Solo: Move with W A S D or Arrows and kick/tackle with Space, G, X, or Ctrl. 2P: P1 uses W A S D + G and P2 uses Arrows + L.",
-      "note": "Click inside the pitch once loaded to focus keyboard input. Switch to Play Here (Alt) inside the launcher if the primary source is blocked.",
+      "note": "Click inside the pitch once loaded to focus keyboard input. Backups switch automatically if blocked.",
       "externalUrl": "https://script.google.com/macros/s/AKfycbzJruTGh_Oshcl2QNEwssELhR8475WPK2sVnlDKDNh_mF-NK5s12T4KVgacpMrKGMym/exec",
       "controls": [
         {
@@ -4286,7 +4286,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "High-energy 1v1 and 2v2 arcade tournament soccer featuring legendary stars, sliding tackles, and explosive supershots.",
       "tip": "In 1P mode, move with W A S D or Arrows, kick with X / L, and trigger Supershot with Z / K. In 2P mode, P1 uses W A S D + B / V and P2 uses Arrows + L / K.",
-      "note": "If the primary source is blocked or slow, switch to Play Here (Alt) inside the launcher for the standalone HTML5 mirror.",
+      "note": "If the primary source is blocked or slow, If the primary source is blocked, a backup switches in automatically.",
       "externalUrl": "https://script.google.com/macros/s/AKfycbxbVxOE-C5PZqXlTXI9Ydg5iR67Rq0MbbKCb_QqmmvVc3xoKWN54tFBGzD8ew-nnMqH/exec",
       "controls": [
         {
@@ -4328,7 +4328,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Chaotic one-button ragdoll physics soccer across shifting fields, weather, and ball types. Score five goals first solo or with a friend.",
       "tip": "Click inside the game once it opens to focus keyboard controls. Player 1 uses W and Player 2 uses Up Arrow.",
-      "note": "If the primary source is slow on your network, switch to Play Here (Alt) for the backup mirror.",
+      "note": "If the primary source is slow on your network, If the primary source is blocked, a backup switches in automatically.",
       "controls": [
         {
           "key": "W",
@@ -4454,7 +4454,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Survive high-stakes survival trials inspired by the hit series. Dash and freeze in Red Light, Green Light, cross perilous arenas, and outlast every round.",
       "tip": "Move with W A S D or Arrow Keys, freeze immediately during Red Light, and click inside the stage to capture mouse/camera controls.",
-      "note": "Supports both primary CDN and Alt XML bundle mirrors inside the launcher. Switch to Play Here (Alt) if the primary source is blocked.",
+      "note": "Backups switch automatically if the primary source is blocked.",
       "externalUrl": "https://cdn.jsdelivr.net/gh/jurye45/controller@9dc053859b035b5987d97c84929e080d6ea17672/src/decorators/class/sg.svg",
       "controls": [
         {
@@ -4589,7 +4589,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Dash between subway tracks, dodge oncoming trains, surf on hoverboards, and collect coins across the classic endless runner.",
       "tip": "Double-tap to activate a hoverboard whenever speeds climb—it saves you from one crash without ending the run.",
-      "note": "Launches Subway Surfers via CloudMoon cloud proxy with a Poki backup mirror.",
+      "note": "Launches Subway Surfers via CloudMoon cloud proxy with automatic Poki fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fweb.cloudmoonapp.com%2Fgame%2Fcom.kiloo.subwaysurf%2F",
       "controls": [
         {
@@ -4619,7 +4619,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Classic 2D fan-made homage blending Super Mario 64 castle courses with Sunshine's F.L.U.D.D. jetpack. Collect Shine Sprites and Star Coins across dozens of levels.",
       "tip": "Move and jump with Arrow Keys, spin attack or talk with Z, spray F.L.U.D.D. with X, cycle nozzles with C, ground-pound in mid-air with Shift or Down, and pause with P.",
-      "note": "Runs via Ruffle Flash emulation. Click inside the stage once loaded to capture keyboard input, or switch to Play Here (Alt) if blocked.",
+      "note": "Runs via Ruffle Flash emulation.Click inside the stage once loaded to capture keyboard input. Backups switch automatically if blocked.",
       "externalUrl": "https://script.google.com/macros/s/AKfycbykIFcYFA8WxdBm-mCJduEUO5wxLr7NgRx7nsPX8xPd9Rkoz-sfS3n9vu4HFOpB8lf3HA/exec",
       "controls": [
         {
@@ -4804,7 +4804,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Watch trending short videos, browse your For You feed, and explore creators through now.gg cloud streaming with a CloudMoon backup.",
       "tip": "Swipe up or use the Down Arrow key to move to the next video once the stream loads.",
-      "note": "Launches TikTok via now.gg proxy with CloudMoon (com.zhiliaoapp.musically) as a backup mirror.",
+      "note": "Launches TikTok via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Ftiktok%2F4478%2Ftiktok.html",
       "controls": [
         {
@@ -4908,7 +4908,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Watch live gaming streams, esports tournaments, and creators with chat via the proxy browser gateway.",
       "tip": "Twitch is not hosted natively on now.gg or CloudMoon, so this opens the mobile/desktop web player through the proxy gateway.",
-      "note": "Includes m.twitch.tv as a lighter backup mirror for slower connections.",
+      "note": "Automatically falls back to m.twitch.tv if the main host is blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fwww.twitch.tv%2F",
       "controls": [
         {
@@ -4938,7 +4938,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Check trending posts, live news, sports updates, and replies on Twitter (X) through the proxy gateway.",
       "tip": "Neither now.gg nor CloudMoon hosts Twitter/X natively, so this routes directly to x.com through the Proxy Browser.",
-      "note": "Includes mobile.x.com as a lightweight backup mirror.",
+      "note": "Automatically falls back to mobile.x.com if the main host is blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fx.com%2F",
       "controls": [
         {
@@ -4968,7 +4968,7 @@ const gamesCatalog = {
       "imageFit": "contain",
       "description": "Ragdoll physics volleyball with shifting courts, weather conditions, and surprise ball types. Time your jumps and spikes to reach five points first.",
       "tip": "Click inside the court once it opens to focus keyboard controls. Player 1 uses W and Player 2 uses Up Arrow.",
-      "note": "If the primary source is slow on your network, switch to Play Here (Alt) for the backup mirror.",
+      "note": "If the primary source is slow on your network, If the primary source is blocked, a backup switches in automatically.",
       "controls": [
         {
           "key": "W",
@@ -5061,7 +5061,7 @@ const gamesCatalog = {
       "imageFit": "cover",
       "description": "Build civilizations, shape continents, spawn creatures, and unleash disasters in WorldBox via now.gg with CloudMoon backup.",
       "tip": "Use the bottom tool tabs to toggle speeds, brushes, and kingdoms.",
-      "note": "Launches WorldBox via now.gg proxy with CloudMoon as a backup mirror.",
+      "note": "Launches WorldBox via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fmaxim-karpenko%2F1658%2Fworldbox.html",
       "controls": [
         {
@@ -5115,9 +5115,9 @@ const gamesCatalog = {
       "difficulty": "now.gg Cloud",
       "featured": false,
       "imageFit": "cover",
-      "description": "Watch videos, music, livestreams, and Shorts via now.gg cloud streaming with a CloudMoon backup mirror.",
+      "description": "Watch videos, music, livestreams, and Shorts via now.gg cloud streaming with automatic CloudMoon fallback if blocked.",
       "tip": "Use Fullscreen for widescreen videos, or try the CloudMoon backup if now.gg hits a queue.",
-      "note": "Launches YouTube via now.gg proxy with CloudMoon (com.google.android.youtube) as a backup mirror.",
+      "note": "Launches YouTube via now.gg proxy with automatic CloudMoon fallback if blocked.",
       "externalUrl": "/api/proxy?url=https%3A%2F%2Fnow.gg%2Fapps%2Fgoogle-llc%2F1395%2Fyoutube.html",
       "controls": [
         {
@@ -5206,5 +5206,3 @@ const gamesCatalog = {
     }
   ]
 };
-
-export default gamesCatalog;

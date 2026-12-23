@@ -40,9 +40,9 @@ export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 export const FIREBASE_AUTH_PROVIDERS_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/providers`;
 export const FIREBASE_AUTH_SETTINGS_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`;
 
-// Owner passcode SHA-256 hash (default passcode: "recess-owner-2026")
+// Owner password SHA-256 hash (default password: "recess-owner-2026")
 const DEFAULT_OWNER_PASSCODE_HASH =
-  '97631d5260e6285769083a26f7bc5b293849c698cb8f5a608694ef979c113792';
+  'b9a98eaefe9df4bfe332807c8be20ddd1f7477cfb1f25a3c1340adf323f37b88';
 const CONFIGURED_OWNER_PASSCODE_HASH =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_OWNER_PASSCODE_HASH) ||
   DEFAULT_OWNER_PASSCODE_HASH;
@@ -332,9 +332,9 @@ export async function registerWithUsername({
   const safeEmail = normalizeOptionalEmail(optionalEmail);
 
   if (check.isOwnerHandle) {
-    const ok = await verifyOwnerPasscode(ownerPasscode);
+    const ok = await verifyOwnerPasscode(ownerPasscode || password);
     if (!ok) {
-      throw new Error('A valid Owner Passcode is required to register the Recess Arcade owner account.');
+      throw new Error('Incorrect owner password for the Recess Arcade owner account.');
     }
   }
 
@@ -454,9 +454,9 @@ export async function signInWithUsername({ username, password, ownerPasscode = '
   }
 
   if (check.isOwnerHandle) {
-    const ok = await verifyOwnerPasscode(ownerPasscode);
+    const ok = await verifyOwnerPasscode(ownerPasscode || password);
     if (!ok) {
-      throw new Error('Enter the Owner Passcode to sign into the Recess Arcade owner account.');
+      throw new Error('Incorrect owner password for the Recess Arcade owner account.');
     }
   }
 
@@ -538,7 +538,7 @@ export async function requestPasswordReset(identifier) {
       sent: false,
       mode: 'owner-no-email',
       message:
-        'Found the Recess Arcade owner account. Username-only accounts do not use Firebase email reset links — sign in with your password + Owner Passcode, or change your password once signed in.',
+        'Found the Recess Arcade owner account. Username-only accounts do not use Firebase email reset links — sign in with your owner password, or change it once signed in.',
     };
   }
 
@@ -589,7 +589,7 @@ export async function createUserAccount(uid, input = {}) {
   if (check.isOwnerHandle) {
     const ok = await verifyOwnerPasscode(input.ownerPasscode || '');
     if (!ok) {
-      throw new Error('Valid Owner Passcode required to claim the Recess Arcade owner username.');
+      throw new Error('Valid owner password required to claim the Recess Arcade owner username.');
     }
   }
 
@@ -688,7 +688,7 @@ export async function updateUserAccount(uid, patch = {}) {
       if (check.isOwnerHandle && (!existingData || existingData.role !== 'owner')) {
         const ok = await verifyOwnerPasscode(patch.ownerPasscode || '');
         if (!ok) {
-          throw new Error('Valid Owner Passcode required to claim Recess Arcade.');
+          throw new Error('Valid owner password required to claim Recess Arcade.');
         }
       }
 

@@ -13,7 +13,6 @@ import {
   Settings2,
   ShieldCheck,
   SlidersHorizontal,
-  Smartphone,
   Sparkles,
   Star,
   UserCircle2,
@@ -273,21 +272,6 @@ export default function Header({
                     >
                       <History className="w-4 h-4 shrink-0 accent-fg" aria-hidden="true" />
                       <span>Recently Played</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setMoreOpen(false);
-                        onSelectApps?.();
-                      }}
-                      className="sm:hidden w-full px-3.5 py-2 flex items-center justify-between gap-2.5 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 cursor-pointer"
-                    >
-                      <span className="inline-flex items-center gap-2.5">
-                        <Smartphone className="w-4 h-4 shrink-0 text-cyan-500" aria-hidden="true" />
-                        <span>Apps</span>
-                      </span>
-                      <span className="text-xs tabular-nums text-slate-400">{totalApps}</span>
                     </button>
                   </div>
 

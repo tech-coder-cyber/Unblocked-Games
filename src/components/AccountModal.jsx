@@ -132,18 +132,12 @@ export default function AccountModal({
       setFormError('Password must be at least 6 characters.');
       return;
     }
-    if (check.isOwnerHandle && !ownerPasscodeInput.trim()) {
-      setFormError('Owner Passcode is required for the Recess Arcade owner account.');
-      return;
-    }
-
     if (authTab === 'signup') {
       const ok = await onRegisterUsername?.({
         username: check.canonical,
         password: passwordInput,
         optionalEmail: optionalEmailInput.trim(),
         avatarId,
-        ownerPasscode: ownerPasscodeInput,
       });
       if (ok) {
         setStatusMessage(`Account "${check.canonical}" created and signed in!`);
@@ -154,7 +148,6 @@ export default function AccountModal({
       const ok = await onSignInUsername?.({
         username: check.canonical,
         password: passwordInput,
-        ownerPasscode: ownerPasscodeInput,
       });
       if (ok) {
         setStatusMessage(`Welcome back, ${check.canonical}!`);
@@ -216,7 +209,7 @@ export default function AccountModal({
     }
 
     if (check.isOwnerHandle && userProfile?.role !== 'owner' && !ownerPasscodeInput.trim()) {
-      setFormError('Enter the Owner Passcode to switch to the Recess Arcade owner account.');
+      setFormError('Enter the owner password to switch to the Recess Arcade owner account.');
       return;
     }
 
@@ -451,7 +444,7 @@ export default function AccountModal({
                           <span className="text-rose-500 font-medium">{usernameCheck.error}</span>
                         ) : usernameCheck.isOwnerHandle ? (
                           <span className="text-amber-500 font-semibold">
-                            Owner account detected — requires Owner Passcode.
+                            Owner account detected — enter the owner password below.
                           </span>
                         ) : (
                           <span>
@@ -494,26 +487,6 @@ export default function AccountModal({
                         className="w-full px-3.5 py-2.5 min-h-[42px] text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                       />
                     </div>
-
-                    {usernameCheck.isOwnerHandle && (
-                      <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300/70 dark:border-amber-700/60 space-y-1.5">
-                        <label
-                          htmlFor="auth-owner-passcode"
-                          className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300"
-                        >
-                          <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Owner Passcode ({OWNER_DISPLAY_NAME})</span>
-                        </label>
-                        <input
-                          id="auth-owner-passcode"
-                          type="password"
-                          value={ownerPasscodeInput}
-                          onChange={(e) => setOwnerPasscodeInput(e.target.value)}
-                          placeholder="Enter owner passcode"
-                          className="w-full px-3 py-2 min-h-[38px] text-sm rounded-lg bg-white dark:bg-slate-950 border border-amber-300 dark:border-amber-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                        />
-                      </div>
-                    )}
 
                     {authTab === 'signup' && (
                       <>
@@ -779,14 +752,14 @@ export default function AccountModal({
                           className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300"
                         >
                           <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Owner Passcode to Claim {OWNER_DISPLAY_NAME}</span>
+                          <span>Owner Password to Claim {OWNER_DISPLAY_NAME}</span>
                         </label>
                         <input
                           id="profile-owner-passcode"
                           type="password"
                           value={ownerPasscodeInput}
                           onChange={(e) => setOwnerPasscodeInput(e.target.value)}
-                          placeholder="Enter owner passcode"
+                          placeholder="Enter owner password"
                           className="w-full px-3 py-2 min-h-[38px] text-sm rounded-lg bg-white dark:bg-slate-950 border border-amber-300 dark:border-amber-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
                         />
                       </div>

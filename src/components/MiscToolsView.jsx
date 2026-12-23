@@ -39,6 +39,21 @@ const MISC_TABS = [
 
 const NEWS_UPDATES = [
   {
+    id: 'upd-2026-12-23',
+    date: 'Dec 23, 2026',
+    area: 'Major Release',
+    title: 'Cinema Hub Redesign, GTA IV & V, Console Emulator & Auto-Backups',
+    summary:
+      'Refreshed the storefront with a tighter cinematic gaming hub design, added GTA IV & GTA V, launched the multi-console Emulator, and upgraded game launchers with automatic block detection.',
+    items: [
+      'Added Grand Theft Auto V (playgta5.com) and Grand Theft Auto IV (gta4.fiveplay.lol) with dedicated launchers and custom cover art.',
+      'Removed cluttered manual backup buttons across launchers — blocked games now notify you and switch to backup sources automatically, with a clean Try Again prompt if all sources are blocked.',
+      'Introduced the custom Console Emulator (PlayStation, Xbox, Xbox 360, Xbox One, Nintendo, and more) alongside dedicated game-style fullscreen stages for Apps.',
+      'Redesigned the Home landing, Header, Emulator, Proxy, and Game Player views with tighter spacing, refined contrast, and an animated Recess Arcade logo.',
+      'Simplified Owner account login so a single password signs straight into the owner account.',
+    ],
+  },
+  {
     id: 'upd-2026-12-16-c',
     date: 'Dec 16, 2026',
     area: 'Accounts, Legal & Desktop',

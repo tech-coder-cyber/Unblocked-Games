@@ -1089,11 +1089,11 @@ export default function App() {
     }
   };
 
-  const handleSignInUsername = async ({ username, password, ownerPasscode }) => {
+  const handleSignInUsername = async ({ username, password }) => {
     setAccountBusy(true);
     setAccountError('');
     try {
-      const result = await signInWithUsername({ username, password, ownerPasscode });
+      const result = await signInWithUsername({ username, password });
       if (result?.user) setAuthUser(result.user);
       if (result?.profile) setUserProfile(result.profile);
       return true;
@@ -1110,7 +1110,6 @@ export default function App() {
     password,
     optionalEmail,
     avatarId,
-    ownerPasscode,
   }) => {
     setAccountBusy(true);
     setAccountError('');
@@ -1120,7 +1119,6 @@ export default function App() {
         password,
         optionalEmail,
         avatarId,
-        ownerPasscode,
         theme,
         accent: prefs.accent,
         favorites,

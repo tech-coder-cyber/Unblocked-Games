@@ -1135,10 +1135,10 @@ Accurate Recess Arcade Navigation & Feature Map:
 8. **Accounts, Passwords & Owner Admin Panel**
    - Click **Account** to sign in or create an account.
    - Supports **Username + Password** just like Roblox — **email is optional**! Also supports **Google Sign-In**.
-   - Regular usernames cannot contain spaces, special characters, or invisible Unicode characters. (The only username allowed to have a space is the owner account **Recess Arcade**, protected by an owner passcode.)
+   - Regular usernames cannot contain spaces, special characters, or invisible Unicode characters. (The only username allowed to have a space is the owner account **Recess Arcade**, protected by the owner password.)
    - **Forgot Password?** is available inside the Account modal (for accounts with email linked or recovery instructions).
    - Signing in syncs your theme, accent, and favorites across devices and lets you post global Likes, Dislikes, and Comments.
-   - Only the owner account (**Recess Arcade** with valid passcode) gets the **Admin Panel** to toggle Maintenance Mode, publish site-wide announcements, add/remove games (with confirmation & undo), pin Spotlight games, publish News posts, and moderate comments.
+   - Only the owner account (**Recess Arcade** with the owner password) gets the **Admin Panel** to toggle Maintenance Mode, publish site-wide announcements, add/remove games (with confirmation & undo), pin Spotlight games, publish News posts, and moderate comments.
 
 9. **Install as App / Desktop App (No University Decoy)**
    - Click **Desktop App** / **Install App** (from Home, Header, Misc., Footer, or Settings).

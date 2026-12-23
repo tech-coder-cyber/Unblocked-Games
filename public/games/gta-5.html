@@ -28,49 +28,17 @@
             <div class="title-block">
               <div class="title-kicker">Action · 1 Player · Open World</div>
               <h1>Grand Theft Auto V</h1>
-              <p class="desc">
-                Drop into Los Santos with v2 (Recommended), v1, or v4 builds powered by fiveplay.lol and playgta5.com. If any version is blocked on your network, the launcher notifies you and switches automatically.
-              </p>
-            </div>
-          </div>
-
-          <div class="version-picker-row">
-            <span class="version-picker-label">Version:</span>
-            <div class="version-picker" role="group" aria-label="GTA V version">
-              <button
-                type="button"
-                class="version-tab is-active"
-                data-version="v2"
-                aria-pressed="true"
-              >
-                v2 (Recommended)
-              </button>
-              <button
-                type="button"
-                class="version-tab"
-                data-version="v4"
-                aria-pressed="false"
-              >
-                v4
-              </button>
-              <button
-                type="button"
-                class="version-tab"
-                data-version="v1"
-                aria-pressed="false"
-              >
-                v1
-              </button>
+              <p class="desc">Drop into Los Santos directly in your browser via playgta5.com. Play right inside this stage or expand to fullscreen for the best view. </p>
             </div>
           </div>
 
           <div class="actions-grid actions-grid--clean">
-            <button id="playPrimaryInline" class="btn btn-primary" type="button">▶ Play v2 (Recommended)</button>
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">▶ Play Here</button>
             <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">Fullscreen</button>
             <a
               id="openNewTabLink"
               class="btn btn-secondary"
-              href="https://v2.fiveplay.lol/launcher.html"
+              href="https://playgta5.com/"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -80,12 +48,12 @@
 
           <div class="info-row">
             <div class="card-mini">
-              <div class="card-hd"><span class="chip">TIP</span> Recommended build</div>
-              <p><strong>v2 (Recommended)</strong> loads fastest in browsers. You can also try <strong>v4</strong> (with <code>playgta5.com</code> backup) or <strong>v1</strong> anytime.</p>
+              <div class="card-hd"><span class="chip">TIP</span> Quick controls</div>
+              <p>Click inside the game once loaded to capture the mouse. Use WASD to move or drive, Space for jump/handbrake, Left Click to aim, and F or Enter for vehicles.</p>
             </div>
             <div class="card-mini">
-              <div class="card-hd"><span class="chip">NOTE</span> Automatic fallback</div>
-              <p>If your selected version is blocked, you will be notified and switched automatically to the next working backup. If all builds are blocked, you can still click <strong>Try Again</strong>.</p>
+              <div class="card-hd"><span class="chip">NOTE</span> Load time &amp; access</div>
+              <p>Streamed directly from <code>playgta5.com</code>. If blocked on your network, the launcher will notify you and offer a <strong>Try Again</strong> option.</p>
             </div>
             <div class="card-mini card-mini--full">
               <div class="card-hd"><span class="chip chip--warn">WARNING</span> Maturity Notice</div>
@@ -93,99 +61,21 @@
             </div>
           </div>
 
-          <div id="statusNote" class="status-line">v2 (Recommended) selected. Backups switch automatically if blocked.</div>
+          <div id="statusNote" class="status-line">Ready to play Grand Theft Auto V.</div>
         </section>
       </div>
     </div>
 
     <script src="./launcher.js"></script>
     <script>
-      var GTA5_SOURCES = {
-        v2: {
-          label: 'v2 (Recommended)',
-          url: 'https://v2.fiveplay.lol/launcher.html',
-          rawUrl: 'https://v2.fiveplay.lol/launcher.html',
-          type: 'url',
-        },
-        v4: {
-          label: 'v4 (fiveplay.lol)',
-          url: 'https://v4.fiveplay.lol/',
-          rawUrl: 'https://v4.fiveplay.lol/',
-          type: 'url',
-        },
-        v4Alt: {
-          label: 'v4 (playgta5.com)',
-          url: 'https://playgta5.com/',
-          rawUrl: 'https://playgta5.com/',
-          type: 'url',
-        },
-        v1: {
-          label: 'v1 (fiveplay.lol)',
-          url: 'https://fiveplay.lol/v1.html',
-          rawUrl: 'https://fiveplay.lol/v1.html',
-          type: 'url',
-        },
-      };
-
-      var selectedVersion = 'v2';
-      var playBtn = document.getElementById('playPrimaryInline');
-      var openLink = document.getElementById('openNewTabLink');
-      var statusNote = document.getElementById('statusNote');
-      var versionTabs = document.querySelectorAll('.version-tab');
-
-      function getOrderedSources(versionKey) {
-        if (versionKey === 'v4') {
-          return [GTA5_SOURCES.v4, GTA5_SOURCES.v4Alt, GTA5_SOURCES.v2, GTA5_SOURCES.v1];
-        }
-        if (versionKey === 'v1') {
-          return [GTA5_SOURCES.v1, GTA5_SOURCES.v2, GTA5_SOURCES.v4, GTA5_SOURCES.v4Alt];
-        }
-        return [GTA5_SOURCES.v2, GTA5_SOURCES.v4, GTA5_SOURCES.v4Alt, GTA5_SOURCES.v1];
-      }
-
-      function applySelectedVersion(versionKey) {
-        if (!GTA5_SOURCES[versionKey]) return;
-        selectedVersion = versionKey;
-        var chosen = GTA5_SOURCES[versionKey];
-        for (var i = 0; i < versionTabs.length; i++) {
-          var tab = versionTabs[i];
-          var active = tab.getAttribute('data-version') === versionKey;
-          tab.classList.toggle('is-active', active);
-          tab.setAttribute('aria-pressed', active ? 'true' : 'false');
-        }
-        if (playBtn) {
-          playBtn.textContent = '▶ Play ' + (versionKey === 'v2' ? 'v2 (Recommended)' : versionKey);
-        }
-        if (openLink) {
-          openLink.href = chosen.url;
-        }
-        if (statusNote) {
-          statusNote.textContent =
-            (versionKey === 'v2' ? 'v2 (Recommended)' : chosen.label) +
-            ' selected. Backups switch automatically if blocked.';
-        }
-      }
-
-      for (var vi = 0; vi < versionTabs.length; vi++) {
-        (function (tabEl) {
-          tabEl.addEventListener('click', function () {
-            applySelectedVersion(tabEl.getAttribute('data-version'));
-          });
-        })(versionTabs[vi]);
-      }
-
       window.initGameLauncher({
         title: 'Grand Theft Auto V',
         pageTitle: 'classroom.google.com',
         faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
         allow: 'fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; cross-origin-isolated',
-        primaryLabel: 'v2 (Recommended)',
-        googleScriptUrl: GTA5_SOURCES.v2.url,
-        fallbackUrls: [GTA5_SOURCES.v4, GTA5_SOURCES.v4Alt, GTA5_SOURCES.v1],
-        getSources: function () {
-          return getOrderedSources(selectedVersion);
-        },
-        readyNote: 'v2 (Recommended) selected. Backups switch automatically if blocked.',
+        primaryLabel: 'GTA V (playgta5.com)',
+        googleScriptUrl: 'https://playgta5.com/',
+        readyNote: 'Ready to play Grand Theft Auto V.',
       });
     </script>
   </body>

@@ -1266,6 +1266,100 @@ async function createAppServer() {
     }
   });
 
+  // Lightweight SSRF-safe URL reachability & block-page probe for automatic backup switching
+  app.get('/api/probe', async (req, res) => {
+    const targetUrl = normalizeTargetUrl(String(req.query.url || ''));
+    if (!targetUrl) {
+      return res.status(400).json({ ok: false, blocked: true, reason: 'invalid_url' });
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5500);
+    try {
+      const parsedTarget = new URL(targetUrl);
+      const upstream = await fetch(targetUrl, {
+        method: 'GET',
+        redirect: 'follow',
+        signal: controller.signal,
+        headers: {
+          'User-Agent': CHROME_UA,
+          Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
+          'Accept-Language': 'en-US,en;q=0.9',
+          Referer: parsedTarget.origin + '/',
+        },
+      });
+
+      const status = upstream.status;
+      const xfo = String(upstream.headers.get('x-frame-options') || '').toLowerCase();
+      const csp = String(upstream.headers.get('content-security-policy') || '').toLowerCase();
+      const contentType = String(upstream.headers.get('content-type') || '').toLowerCase();
+
+      const frameBlocked =
+        xfo.includes('deny') ||
+        xfo.includes('sameorigin') ||
+        /frame-ancestors\s+(?:'none'|'self')(?:\s|;|$)/i.test(csp);
+
+      let blocked = status === 403 || status === 407 || status === 451 || status === 502 || status === 503 || status === 504 || (status >= 520 && status <= 530);
+      let reason = blocked ? `http_${status}` : '';
+
+      let snippet = '';
+      if (!blocked && contentType.includes('text/html') && upstream.body) {
+        const reader = upstream.body.getReader();
+        const decoder = new TextDecoder('utf-8', { fatal: false });
+        let bytesRead = 0;
+        while (bytesRead < 24576) {
+          const { done, value } = await reader.read();
+          if (done || !value) break;
+          bytesRead += value.byteLength;
+          snippet += decoder.decode(value, { stream: true });
+        }
+        try {
+          reader.cancel();
+        } catch {
+          // ignore cancel errors
+        }
+      } else if (upstream.body) {
+        try {
+          upstream.body.cancel();
+        } catch {
+          // ignore cancel errors
+        }
+      }
+
+      if (snippet) {
+        const isChallengeOrFilter =
+          /<title[^>]*>\s*(?:just a moment|attention required|access denied|website blocked|site blocked|blocked by|restricted)/i.test(
+            snippet
+          ) ||
+          /cf-browser-verification|securly\.com\/blocked|goguardian\.com|lightspeedsystems\.com|ibosscloud|contentkeeper|fortiguard web filtering|zscaler.*blocked|cisco umbrella.*blocked/i.test(
+            snippet
+          );
+        if (isChallengeOrFilter) {
+          blocked = true;
+          reason = 'filtered';
+        }
+      }
+
+      return res.json({
+        ok: !blocked,
+        blocked,
+        frameBlocked,
+        status,
+        reason: reason || (frameBlocked ? 'frame_blocked' : 'ok'),
+      });
+    } catch (err) {
+      return res.json({
+        ok: false,
+        blocked: true,
+        frameBlocked: false,
+        status: 0,
+        reason: err?.name === 'AbortError' ? 'timeout' : 'unreachable',
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
   // Custom Reader / Direct Fetch Endpoint (Express + auto Jina fallback with independent timeouts)
   app.get('/api/proxy/inspect', async (req, res) => {
     const targetUrl = normalizeTargetUrl(String(req.query.url || ''));

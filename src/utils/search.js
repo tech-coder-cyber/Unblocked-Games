@@ -1,6 +1,8 @@
 const SEARCH_ALIASES = [
   ['gta', 'grand theft auto'],
   ['gta 3', 'gta iii', 'grand theft auto 3', 'grand theft auto iii'],
+  ['gta 4', 'gta iv', 'grand theft auto 4', 'grand theft auto iv'],
+  ['gta 5', 'gta v', 'grand theft auto 5', 'grand theft auto v'],
   ['gta sa', 'gta san andreas', 'san andreas', 'grand theft auto san andreas'],
   ['iii', '3'],
   ['pvz', 'plants vs zombies', 'plants vs. zombies'],

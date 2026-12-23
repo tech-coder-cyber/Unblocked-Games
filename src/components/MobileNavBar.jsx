@@ -57,11 +57,11 @@ export default function MobileNavBar({
 
   const inHome = currentScreen === 'home' && !activeGameId;
   const inCatalog = (currentScreen === 'catalog' && activeView === 'catalog') || Boolean(activeGameId);
-  const inProxy = currentScreen === 'proxy' && !activeGameId;
   const inApps = currentScreen === 'apps' && !activeGameId;
+  const inEmulator = currentScreen === 'emulator' && !activeGameId;
   const inMoreActive =
     !activeGameId &&
-    (currentScreen === 'emulator' ||
+    (currentScreen === 'proxy' ||
       currentScreen === 'misc-tools' ||
       (currentScreen === 'catalog' && (activeView === 'favorites' || activeView === 'recent')));
 
@@ -168,18 +168,18 @@ export default function MobileNavBar({
 
                 <button
                   type="button"
-                  onClick={() => triggerAndClose(() => onSelectEmulator?.())}
-                  className={`col-span-2 flex items-center gap-3 p-3.5 min-h-[54px] rounded-2xl border text-left cursor-pointer active:scale-[0.98] transition-transform ${
-                    currentScreen === 'emulator' && !activeGameId
-                      ? 'bg-emerald-500/18 border-emerald-500/50'
-                      : 'bg-emerald-500/10 border-emerald-500/30'
+                  onClick={() => triggerAndClose(() => onSelectProxy?.())}
+                  className={`col-span-2 flex items-center gap-3 p-3 min-h-[52px] rounded-xl border text-left cursor-pointer active:scale-[0.98] transition-transform ${
+                    currentScreen === 'proxy' && !activeGameId
+                      ? 'accent-soft-box'
+                      : 'bg-slate-50 dark:bg-slate-950/80 border-slate-200 dark:border-white/10'
                   }`}
                 >
-                  <Disc3 className="w-5 h-5 text-emerald-500 shrink-0" aria-hidden="true" />
+                  <Globe className="w-5 h-5 accent-fg shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white truncate">Console Emulator</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white truncate">Web Proxy</div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                      PlayStation, Xbox 360 / One / Series, Nintendo &amp; Sega
+                      Reader &amp; Live Viewport Browser
                     </div>
                   </div>
                 </button>
@@ -310,24 +310,22 @@ export default function MobileNavBar({
 
           <button
             type="button"
-            onClick={() => triggerAndClose(onSelectProxy)}
-            aria-current={inProxy ? 'page' : undefined}
-            className={tabClass(inProxy)}
-          >
-            <Globe className="w-5 h-5" aria-hidden="true" />
-            <span className="text-[10px] leading-none">Proxy</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => triggerAndClose(() => onSelectApps?.())}
             aria-current={inApps ? 'page' : undefined}
             className={tabClass(inApps)}
           >
             <Smartphone className="w-5 h-5" aria-hidden="true" />
-            <span className="text-[10px] leading-none">
-              {totalApps > 0 ? `Apps (${totalApps})` : 'Apps'}
-            </span>
+            <span className="text-[10px] leading-none">Apps</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => triggerAndClose(() => onSelectEmulator?.())}
+            aria-current={inEmulator ? 'page' : undefined}
+            className={tabClass(inEmulator)}
+          >
+            <Disc3 className="w-5 h-5" aria-hidden="true" />
+            <span className="text-[10px] leading-none">Emulator</span>
           </button>
 
           <button

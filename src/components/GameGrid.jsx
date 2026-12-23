@@ -88,11 +88,11 @@ export default function GameGrid({
   return (
     <section
       id="game-catalog"
-      className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-9"
+      className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-14"
     >
       {/* Toolbar */}
-      <div className="flex flex-col gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-slate-200 dark:border-slate-800/90">
-        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+      <div className="flex flex-col gap-3 pb-3.5 border-b border-slate-200/80 dark:border-white/8">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           {/* View switcher with sliding pill (full-width 3-col on mobile) */}
           <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
             {VIEW_TABS.map((tab) => {
@@ -250,10 +250,10 @@ export default function GameGrid({
                 role="tab"
                 aria-selected={selected}
                 onClick={() => onSelectCategory(cat)}
-                className={`relative px-3.5 py-1.5 min-h-[36px] text-xs font-semibold rounded-xl transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative px-3 py-1.5 min-h-[34px] text-xs font-semibold rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   selected
                     ? 'text-[var(--accent-solid-text)]'
-                    : 'bg-slate-100 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/6'
                 }`}
               >
                 {selected && (
@@ -416,10 +416,10 @@ export default function GameGrid({
             <>
               {games.length > 0 && (
                 <div
-                  className={`mt-5 sm:mt-6 grid ${
+                  className={`mt-4 sm:mt-5 grid ${
                     isCompact
-                      ? 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4'
-                      : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6'
+                      ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3'
+                      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4'
                   }`}
                 >
                   {games.map((game, idx) => (

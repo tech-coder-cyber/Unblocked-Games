@@ -2185,6 +2185,84 @@ const gamesCatalog = {
       }
     },
     {
+      "id": "grand-theft-auto-iv",
+      "title": "Grand Theft Auto IV",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Open World",
+      "featured": false,
+      "imageFit": "contain",
+      "description": "Explore Liberty City in Grand Theft Auto IV through the fiveplay.lol browser port.",
+      "tip": "Click inside the game once loaded to focus keyboard and mouse controls. Use Fullscreen for the best open-world view.",
+      "note": "Streams directly from gta4.fiveplay.lol. If the host is blocked on your network, you will be notified automatically.",
+      "warning": "This game is intended for mature audiences and contains crude or violent themes. Play at your own discretion.",
+      "externalUrl": "https://gta4.fiveplay.lol/",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move & Drive"
+        },
+        {
+          "key": "Mouse / Left Click",
+          "action": "Camera & Fire"
+        },
+        {
+          "key": "Space",
+          "action": "Jump / Handbrake"
+        },
+        {
+          "key": "F / Enter",
+          "action": "Enter / Exit Vehicle"
+        }
+      ],
+      "thumbnail": "./games/covers/gta-4.jpg",
+      "iframeHtml": "<iframe src=\"./games/gta-4.html\" title=\"Grand Theft Auto IV\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; cross-origin-isolated\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gta-4.html",
+        "title": "Grand Theft Auto IV",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; cross-origin-isolated"
+      }
+    },
+    {
+      "id": "grand-theft-auto-v",
+      "title": "Grand Theft Auto V",
+      "category": "Action",
+      "players": "1 Player",
+      "difficulty": "Open World",
+      "featured": true,
+      "imageFit": "contain",
+      "description": "Drop into Los Santos with v2 (Recommended), v4 (with playgta5.com backup), and v1 builds powered by fiveplay.lol.",
+      "tip": "Use v2 (Recommended) for the best default launch. Backups switch automatically if a version is blocked.",
+      "note": "Supports v2 (Recommended), v4 (fiveplay.lol & playgta5.com), and v1 with automatic blocked-host switching.",
+      "warning": "This game is intended for mature audiences and contains crude or violent themes. Play at your own discretion.",
+      "externalUrl": "https://v2.fiveplay.lol/launcher.html",
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "Move & Drive"
+        },
+        {
+          "key": "Mouse / Left Click",
+          "action": "Camera & Aim"
+        },
+        {
+          "key": "Space / Shift",
+          "action": "Jump / Sprint"
+        },
+        {
+          "key": "F / Enter",
+          "action": "Enter / Exit Vehicle"
+        }
+      ],
+      "thumbnail": "./games/covers/gta-5.jpg",
+      "iframeHtml": "<iframe src=\"./games/gta-5.html\" title=\"Grand Theft Auto V\" allow=\"fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; cross-origin-isolated\" loading=\"eager\"></iframe>",
+      "iframe": {
+        "src": "./games/gta-5.html",
+        "title": "Grand Theft Auto V",
+        "allow": "fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; cross-origin-isolated"
+      }
+    },
+    {
       "id": "grand-theft-auto-san-andreas",
       "title": "Grand Theft Auto: San Andreas",
       "category": "Action",

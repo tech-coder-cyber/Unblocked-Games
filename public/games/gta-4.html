@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grand Theft Auto IV</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <div id="gameContainer">
+      <div class="bg-layer" aria-hidden="true">
+        <img
+          class="bg-img"
+          src="./covers/gta-4.jpg"
+          alt=""
+        />
+      </div>
+
+      <div class="wrap">
+        <section class="panel" aria-label="Grand Theft Auto IV launcher">
+          <div class="top">
+            <div class="icon">
+              <img
+                src="./covers/gta-4.jpg"
+                alt="Grand Theft Auto IV cover"
+              />
+            </div>
+            <div class="title-block">
+              <div class="title-kicker">Action · 1 Player · Open World</div>
+              <h1>Grand Theft Auto IV</h1>
+              <p class="desc">
+                Step back into Liberty City via the fiveplay.lol browser port. Play directly inside this stage or expand to fullscreen for full camera and driving control.
+              </p>
+            </div>
+          </div>
+
+          <div class="actions-grid actions-grid--clean">
+            <button id="playPrimaryInline" class="btn btn-primary" type="button">▶ Play Here</button>
+            <button id="playPrimaryFullscreen" class="btn btn-secondary" type="button">Fullscreen</button>
+            <a
+              id="openNewTabLink"
+              class="btn btn-secondary"
+              href="https://gta4.fiveplay.lol/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open in New Tab
+            </a>
+          </div>
+
+          <div class="info-row">
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">TIP</span> Quick controls</div>
+              <p>Click inside the game once loaded to capture the mouse. Use WASD to move or drive, Space for jump/handbrake, Left Click to fire, and F or Enter for vehicles.</p>
+            </div>
+            <div class="card-mini">
+              <div class="card-hd"><span class="chip">NOTE</span> Load time &amp; access</div>
+              <p>Streamed directly from <code>gta4.fiveplay.lol</code>. First load may take a bit while assets initialize. If blocked on your network, you will be notified automatically.</p>
+            </div>
+            <div class="card-mini card-mini--full">
+              <div class="card-hd"><span class="chip chip--warn">WARNING</span> Maturity Notice</div>
+              <p>This game is intended for mature audiences and contains crude or violent themes. Play at your own discretion.</p>
+            </div>
+          </div>
+
+          <div id="statusNote" class="status-line">Ready to play.</div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./launcher.js"></script>
+    <script>
+      window.initGameLauncher({
+        title: 'Grand Theft Auto IV',
+        pageTitle: 'classroom.google.com',
+        faviconUrl: 'https://ssl.gstatic.com/classroom/favicon.png',
+        allow: 'fullscreen; autoplay; encrypted-media; pointer-lock; gamepad; clipboard-read; clipboard-write; cross-origin-isolated',
+        primaryLabel: 'GTA IV (fiveplay.lol)',
+        googleScriptUrl: 'https://gta4.fiveplay.lol/',
+        readyNote: 'Ready to play Grand Theft Auto IV.',
+      });
+    </script>
+  </body>
+</html>

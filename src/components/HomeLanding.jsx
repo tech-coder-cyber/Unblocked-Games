@@ -321,114 +321,116 @@ export default function HomeLanding({
     <section
       ref={containerRef}
       aria-label="Home landing"
-      className={`relative ${
-        showTopStrip ? 'min-h-[calc(100vh-5.75rem)]' : 'min-h-[calc(100vh-4rem)]'
-      } flex items-center justify-center overflow-x-hidden bg-slate-900 dark:bg-slate-950 text-slate-100`}
+      className="relative min-h-[calc(100vh-3.75rem)] flex items-center justify-center overflow-x-hidden bg-slate-950 text-slate-100"
     >
       {/* Interactive floating white dots + connecting lines canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full pointer-events-none"
+        className="absolute inset-0 w-full h-full pointer-events-none opacity-80"
       />
 
       {/* Console ambient atmospheric vignette */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_28%_35%,rgba(56,189,248,0.14),transparent_55%),radial-gradient(ellipse_at_center,transparent_25%,rgba(2,6,23,0.78)_100%)]"
+        className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_24%_32%,rgba(56,189,248,0.12),transparent_58%),radial-gradient(ellipse_at_center,transparent_28%,rgba(2,6,23,0.84)_100%)]"
       />
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
-          {/* Left Console Intro + Enter + Resume */}
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
+          {/* Left Cinematic Intro + Single Primary Action + Resume */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 text-center lg:text-left"
           >
-            <p className="text-[11px] sm:text-xs font-medium text-sky-300/90 tabular-nums tracking-wide">
-              {clockLabel} · {games.length} Games &amp; {apps.length} Apps{onlineCount > 0 ? ` · ${onlineCount} Online` : ''} · Instant Play
+            <p className="text-xs font-medium text-sky-300/90 tabular-nums tracking-wide">
+              {clockLabel}
+              <span aria-hidden="true" className="mx-2 text-slate-600">·</span>
+              {games.length} games
+              <span aria-hidden="true" className="mx-2 text-slate-600">·</span>
+              {apps.length} apps
+              {onlineCount > 0 ? (
+                <>
+                  <span aria-hidden="true" className="mx-2 text-slate-600">·</span>
+                  <span className="text-emerald-300">{onlineCount} online</span>
+                </>
+              ) : null}
             </p>
 
-            <div className="mt-3 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
+            <div className="mt-3.5 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
               <AnimatedRecessLogo
-                sizeClass="w-12 h-12 sm:w-16 sm:h-16"
+                sizeClass="w-12 h-12 sm:w-14 sm:h-14"
                 radiusClass="rounded-2xl"
                 innerRadiusClass="rounded-[14px]"
-                iconClass="w-6 h-6 sm:w-7 sm:h-7"
+                iconClass="w-6 h-6"
                 alt="Recess Arcade logo"
                 hero
               />
-              <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight text-white leading-[1.06] text-balance">
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-white leading-[1.04] text-balance">
                 Recess Arcade
               </h1>
             </div>
-            <p className="mt-3 sm:mt-4 text-sm sm:text-lg text-slate-300 leading-relaxed max-w-md mx-auto lg:mx-0">
-              Unblocked browser games and social media apps ready to launch from one storefront.
+            <p className="mt-3.5 text-sm sm:text-base text-slate-300/90 leading-relaxed max-w-md mx-auto lg:mx-0">
+              Instant browser games, cloud apps, a custom console emulator, and a built-in proxy—ready in one clean hub.
             </p>
 
-            <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
+            <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-3">
               <motion.button
                 type="button"
-                whileHover={reducedMotion ? undefined : { y: -2 }}
-                whileTap={{ scale: 0.97 }}
+                whileHover={reducedMotion ? undefined : { y: -1.5 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={onEnterCatalog}
-                className="btn-enter-stream normal-case w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 min-h-[48px] rounded-xl text-base font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 group whitespace-nowrap shrink-0"
+                className="btn-enter-stream normal-case w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 min-h-[46px] rounded-xl text-sm sm:text-base font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 group whitespace-nowrap shrink-0"
               >
                 <span>Enter Arcade</span>
                 <ArrowRight
-                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
               </motion.button>
 
-              {(apps.length > 0 && onEnterApps) || (!isDesktopMode && onOpenDesktopApp) ? (
-                <div className="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3">
-                  {apps.length > 0 && onEnterApps && (
-                    <motion.button
-                      type="button"
-                      whileHover={reducedMotion ? undefined : { y: -2 }}
-                      whileTap={{ scale: 0.97 }}
-                      onClick={() => onEnterApps()}
-                      className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 min-h-[48px] rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <Smartphone className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
-                      <span>Apps ({apps.length})</span>
-                    </motion.button>
-                  )}
+              <div className="flex items-center justify-center lg:justify-start gap-2">
+                {apps.length > 0 && onEnterApps && (
+                  <button
+                    type="button"
+                    onClick={() => onEnterApps()}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-white/8 hover:bg-white/14 border border-white/12 text-xs sm:text-sm font-semibold text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Smartphone className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
+                    <span>Browse Apps</span>
+                  </button>
+                )}
 
-                  {!isDesktopMode && onOpenDesktopApp && (
-                    <motion.button
-                      type="button"
-                      whileHover={reducedMotion ? undefined : { y: -2 }}
-                      whileTap={{ scale: 0.97 }}
-                      onClick={onOpenDesktopApp}
-                      className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 min-h-[48px] rounded-xl bg-emerald-500/18 hover:bg-emerald-500/28 border border-emerald-400/35 text-xs sm:text-sm font-semibold text-emerald-200 transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <MonitorDown className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
-                      <span className="md:hidden">Mobile Version</span>
-                      <span className="hidden md:inline">Install App</span>
-                    </motion.button>
-                  )}
-                </div>
-              ) : null}
+                {!isDesktopMode && onOpenDesktopApp && (
+                  <button
+                    type="button"
+                    onClick={onOpenDesktopApp}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-medium text-emerald-300 hover:text-emerald-200 hover:bg-emerald-500/10 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <MonitorDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="md:hidden">Install</span>
+                    <span className="hidden md:inline">Desktop App</span>
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Continue Playing Console Quick-Resume Card */}
+            {/* Continue Playing Console Quick-Resume Strip */}
             {latestRecent && (
               <motion.button
                 type="button"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-                whileHover={reducedMotion ? undefined : { y: -3, scale: 1.006 }}
+                transition={{ duration: 0.28, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={reducedMotion ? undefined : { y: -2 }}
                 whileTap={{ scale: 0.99 }}
                 onClick={() => onPlayGame(latestRecent)}
-                className="mt-7 w-full max-w-md mx-auto lg:mx-0 flex items-center justify-between gap-4 p-3 rounded-2xl bg-slate-900/80 cinema-header border border-white/14 hover:border-sky-400/55 card-cinema text-left transition-colors cursor-pointer group"
+                className="mt-6 w-full max-w-md mx-auto lg:mx-0 flex items-center justify-between gap-3 p-2.5 pr-3 rounded-xl bg-slate-900/75 cinema-header border border-white/10 hover:border-sky-400/40 text-left transition-colors cursor-pointer group"
               >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-800 border border-white/10 shrink-0 flex items-center justify-center">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-lg overflow-hidden bg-slate-800 shrink-0 flex items-center justify-center">
                     {latestRecent.thumbnail ? (
                       <img
                         src={latestRecent.thumbnail}
@@ -437,21 +439,21 @@ export default function HomeLanding({
                         className={`w-full h-full ${latestRecent.imageFit === 'contain' ? 'object-contain p-1' : 'object-cover'} transition-transform duration-200 group-hover:scale-105`}
                       />
                     ) : (
-                      <Gamepad2 className="w-5 h-5 text-slate-400" aria-hidden="true" />
+                      <Gamepad2 className="w-4 h-4 text-slate-400" aria-hidden="true" />
                     )}
                   </div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-300">
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-sky-300/90">
                       <History className="w-3 h-3" aria-hidden="true" />
-                      <span>Continue Playing</span>
+                      <span>Continue playing</span>
                     </div>
-                    <div className="font-display text-sm font-semibold text-white truncate mt-0.5">
+                    <div className="font-display text-sm font-semibold text-white truncate">
                       {latestRecent.title}
                     </div>
                   </div>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-lg bg-emerald-500 group-hover:bg-emerald-400 text-slate-950 text-xs font-bold shrink-0 transition-colors">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] rounded-lg bg-emerald-500 group-hover:bg-emerald-400 text-slate-950 text-xs font-bold shrink-0 transition-colors">
                   <Play className="w-3 h-3 fill-current" aria-hidden="true" />
                   <span>Resume</span>
                 </span>
@@ -459,24 +461,27 @@ export default function HomeLanding({
             )}
           </motion.div>
 
-          {/* Right Quick-Launcher A-Z Directory */}
+          {/* Right Quick-Launcher Directory */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.36, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.32, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6"
           >
-            <div className="rounded-2xl bg-slate-900/82 cinema-header border border-white/14 card-cinema overflow-hidden">
-              <div className="px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-white/10 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-                  <h2 className="font-display text-sm sm:text-base font-semibold text-white tabular-nums">
-                    Quick Launcher · {sortedDirectory.length} {sortedDirectory.length === 1 ? 'Title' : 'Titles'}
+            <div className="rounded-2xl bg-slate-900/72 cinema-header border border-white/10 card-cinema overflow-hidden">
+              <div className="px-4 py-3 border-b border-white/8 space-y-2.5">
+                <div className="flex items-center justify-between gap-2.5">
+                  <h2 className="font-display text-sm font-semibold text-white tabular-nums">
+                    Quick Launcher
+                    <span className="ml-2 font-sans text-xs font-normal text-slate-400">
+                      {sortedDirectory.length} {sortedDirectory.length === 1 ? 'title' : 'titles'}
+                    </span>
                   </h2>
 
                   <div
                     role="group"
                     aria-label="Quick launcher scope"
-                    className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-slate-950/75 border border-white/10"
+                    className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-slate-950/75"
                   >
                     {[
                       { id: 'all', label: 'All' },
@@ -490,7 +495,7 @@ export default function HomeLanding({
                           type="button"
                           onClick={() => setDirectoryScope(scope.id)}
                           aria-pressed={active}
-                          className={`relative px-2.5 py-1.5 min-h-[30px] text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`relative px-2.5 py-1 min-h-[28px] text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                             active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                           }`}
                         >
@@ -517,9 +522,9 @@ export default function HomeLanding({
                     type="search"
                     value={homeSearch}
                     onChange={(e) => setHomeSearch(e.target.value)}
-                    placeholder="Search games by title, alias, or genre..."
+                    placeholder="Filter by title, alias, or genre..."
                     aria-label="Search games on home directory"
-                    className="w-full pl-8 pr-8 py-2 min-h-[40px] text-xs sm:text-sm rounded-lg bg-slate-950/85 border border-white/14 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 transition-colors"
+                    className="w-full pl-8 pr-8 py-1.5 min-h-[36px] text-xs sm:text-sm rounded-lg bg-slate-950/80 border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/70 transition-colors"
                   />
                   {homeSearch && (
                     <button
@@ -540,76 +545,71 @@ export default function HomeLanding({
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.16 }}
-                  className="divide-y divide-white/8 max-h-[340px] sm:max-h-[380px] overflow-y-auto"
+                  transition={{ duration: 0.14 }}
+                  className="divide-y divide-white/6 max-h-[340px] sm:max-h-[372px] overflow-y-auto"
                   aria-label="Available games"
                 >
                   {sortedDirectory.length === 0 ? (
-                    <li className="px-4 sm:px-5 py-10 text-center text-xs text-slate-400">
+                    <li className="px-4 py-10 text-center text-xs text-slate-400">
                       No titles matched &ldquo;{homeSearch}&rdquo;.
                     </li>
                   ) : (
                     sortedDirectory.map((game) => (
                       <li key={`${game.isApp ? 'app' : 'web'}-${game.id}`}>
-                        {game.isApp ? (
-                          <button
-                            type="button"
-                            onClick={() => onPlayGame(game)}
-                            className="w-full px-3.5 sm:px-5 py-2.5 min-h-[58px] text-left flex items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/7 transition-colors duration-150 group cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-sky-300"
-                          >
-                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                              <LauncherThumb src={game.thumbnail} title={game.title} imageFit={game.imageFit} />
-                              <div className="min-w-0 transition-transform duration-150 group-hover:translate-x-0.5">
-                                <div className="font-display text-sm sm:text-[15px] font-semibold text-white group-hover:text-cyan-300 transition-colors truncate">
-                                  {game.title}
-                                </div>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs text-slate-400">
-                                  <span className="text-cyan-300">App</span>
-                                  <span aria-hidden="true">·</span>
-                                  <span>{game.difficulty || 'Social'}</span>
-                                </div>
+                        <button
+                          type="button"
+                          onClick={() => onPlayGame(game)}
+                          className="w-full px-4 py-2 min-h-[52px] text-left flex items-center justify-between gap-3 hover:bg-white/6 transition-colors duration-150 group cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-sky-300"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <LauncherThumb src={game.thumbnail} title={game.title} imageFit={game.imageFit} />
+                            <div className="min-w-0 transition-transform duration-150 group-hover:translate-x-0.5">
+                              <div
+                                className={`font-display text-sm font-semibold text-white transition-colors truncate ${
+                                  game.isApp ? 'group-hover:text-cyan-300' : 'group-hover:text-sky-300'
+                                }`}
+                              >
+                                {game.titleStyle === 'glitch-red' ? (
+                                  <span className="glitch-title-red" aria-label={game.title}>
+                                    {game.displayTitle || game.title}
+                                  </span>
+                                ) : (
+                                  game.title
+                                )}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-400">
+                                {game.isApp ? (
+                                  <>
+                                    <span className="text-cyan-300/90">App</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span>{game.difficulty || 'Cloud'}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <span>{game.category}</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span>{game.players}</span>
+                                  </>
+                                )}
                               </div>
                             </div>
+                          </div>
 
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg bg-cyan-500/18 group-hover:bg-cyan-400 group-hover:text-slate-950 text-xs font-semibold text-cyan-200 transition-colors duration-150 shrink-0">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 min-h-[28px] rounded-md text-[11px] font-semibold transition-colors duration-150 shrink-0 ${
+                              game.isApp
+                                ? 'text-cyan-300/90 group-hover:bg-cyan-400 group-hover:text-slate-950'
+                                : 'text-slate-300 group-hover:bg-sky-400 group-hover:text-slate-950'
+                            }`}
+                          >
+                            {game.isApp ? (
                               <Smartphone className="w-3 h-3" aria-hidden="true" />
-                              <span>Open</span>
-                            </span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => onPlayGame(game)}
-                            className="w-full px-3.5 sm:px-5 py-2.5 min-h-[58px] text-left flex items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/7 transition-colors duration-150 group cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-sky-300"
-                          >
-                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                              <LauncherThumb src={game.thumbnail} title={game.title} imageFit={game.imageFit} />
-                              <div className="min-w-0 transition-transform duration-150 group-hover:translate-x-0.5">
-                                <div className="font-display text-sm sm:text-[15px] font-semibold text-white group-hover:text-sky-300 transition-colors truncate">
-                                  {game.titleStyle === 'glitch-red' ? (
-                                    <span className="glitch-title-red" aria-label={game.title}>
-                                      {game.displayTitle || game.title}
-                                    </span>
-                                  ) : (
-                                    game.title
-                                  )}
-                                </div>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs text-slate-400">
-                                  <span>{game.category}</span>
-                                  <span aria-hidden="true">·</span>
-                                  <span>{game.players}</span>
-                                  <span className="hidden sm:inline" aria-hidden="true">·</span>
-                                  <span className="hidden sm:inline">{game.difficulty}</span>
-                                </div>
-                              </div>
-                            </div>
-
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg bg-white/10 group-hover:bg-sky-400 group-hover:text-slate-950 text-xs font-semibold text-white transition-colors duration-150 shrink-0">
+                            ) : (
                               <Play className="w-3 h-3 fill-current" aria-hidden="true" />
-                              <span>Play</span>
-                            </span>
-                          </button>
-                        )}
+                            )}
+                            <span>{game.isApp ? 'Open' : 'Play'}</span>
+                          </span>
+                        </button>
                       </li>
                     ))
                   )}

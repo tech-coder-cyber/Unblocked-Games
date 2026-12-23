@@ -9,14 +9,14 @@ export default function Footer({
   onOpenAccount,
 }) {
   return (
-    <footer className="border-t border-slate-200 dark:border-slate-800/80 bg-white/75 dark:bg-slate-950/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+    <footer className="border-t border-slate-200/80 dark:border-white/8 bg-white/70 dark:bg-slate-950/75">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3.5 text-xs text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-2.5">
           <AnimatedRecessLogo
-            sizeClass="w-6 h-6"
+            sizeClass="w-5 h-5"
             radiusClass="rounded-md"
-            innerRadiusClass="rounded-[4.5px]"
-            iconClass="w-3.5 h-3.5"
+            innerRadiusClass="rounded-[4px]"
+            iconClass="w-3 h-3"
             alt="Recess Arcade"
           />
           <span className="font-display font-semibold text-slate-800 dark:text-slate-200">

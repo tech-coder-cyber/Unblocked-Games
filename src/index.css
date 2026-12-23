@@ -18,11 +18,11 @@
   --accent-glow: rgba(8, 145, 178, 0.24);
 
   /* Quality / Resolution Scaling Defaults (Balanced) */
-  --surface-blur: 10px;
-  --card-blur: 12px;
-  --spotlight-alpha: 0.12;
-  --rim-alpha: 0.1;
-  --cinema-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.16);
+  --surface-blur: 12px;
+  --card-blur: 14px;
+  --spotlight-alpha: 0.1;
+  --rim-alpha: 0.08;
+  --cinema-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
 }
 
 html.dark {
@@ -30,10 +30,10 @@ html.dark {
   --accent-solid-hover: #22d3ee;
   --accent-solid-text: #020617;
   --accent-fg: #22d3ee;
-  --accent-border: rgba(34, 211, 238, 0.28);
-  --accent-soft: rgba(6, 182, 212, 0.15);
-  --accent-glow: rgba(34, 211, 238, 0.24);
-  --cinema-shadow: 0 22px 48px -12px rgba(2, 6, 23, 0.68);
+  --accent-border: rgba(34, 211, 238, 0.26);
+  --accent-soft: rgba(6, 182, 212, 0.13);
+  --accent-glow: rgba(34, 211, 238, 0.2);
+  --cinema-shadow: 0 16px 40px -14px rgba(2, 6, 23, 0.65);
 }
 
 html[data-quality="low"] {
@@ -95,34 +95,34 @@ html[data-quality="low"] *::after {
 }
 
 html[data-quality="balanced"] {
-  --surface-blur: 10px;
-  --card-blur: 12px;
-  --spotlight-alpha: 0.12;
-  --rim-alpha: 0.1;
+  --surface-blur: 12px;
+  --card-blur: 14px;
+  --spotlight-alpha: 0.1;
+  --rim-alpha: 0.08;
 }
 
 html[data-quality="high"] {
   --surface-blur: 16px;
   --card-blur: 18px;
-  --spotlight-alpha: 0.18;
-  --rim-alpha: 0.16;
-  --cinema-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.22);
+  --spotlight-alpha: 0.15;
+  --rim-alpha: 0.12;
+  --cinema-shadow: 0 20px 48px -14px rgba(15, 23, 42, 0.18);
 }
 
 html.dark[data-quality="high"] {
-  --cinema-shadow: 0 26px 62px -12px rgba(2, 6, 23, 0.8);
+  --cinema-shadow: 0 24px 56px -14px rgba(2, 6, 23, 0.78);
 }
 
 html[data-quality="ultra"] {
-  --surface-blur: 24px;
+  --surface-blur: 22px;
   --card-blur: 24px;
-  --spotlight-alpha: 0.25;
-  --rim-alpha: 0.22;
-  --cinema-shadow: 0 28px 70px -12px rgba(15, 23, 42, 0.26);
+  --spotlight-alpha: 0.2;
+  --rim-alpha: 0.16;
+  --cinema-shadow: 0 26px 64px -14px rgba(15, 23, 42, 0.22);
 }
 
 html.dark[data-quality="ultra"] {
-  --cinema-shadow: 0 32px 78px -10px rgba(0, 0, 0, 0.9), 0 0 36px -8px var(--accent-glow);
+  --cinema-shadow: 0 30px 72px -12px rgba(0, 0, 0, 0.88), 0 0 32px -10px var(--accent-glow);
 }
 
 html[data-spotlight="off"] {
@@ -135,16 +135,16 @@ html[data-accent="emerald"] {
   --accent-fg: #059669;
   --accent-border: rgba(5, 150, 105, 0.32);
   --accent-soft: rgba(5, 150, 105, 0.11);
-  --accent-glow: rgba(16, 185, 129, 0.24);
+  --accent-glow: rgba(16, 185, 129, 0.22);
 }
 
 html.dark[data-accent="emerald"] {
   --accent-solid: #10b981;
   --accent-solid-hover: #34d399;
   --accent-fg: #34d399;
-  --accent-border: rgba(52, 211, 153, 0.3);
-  --accent-soft: rgba(16, 185, 129, 0.15);
-  --accent-glow: rgba(52, 211, 153, 0.25);
+  --accent-border: rgba(52, 211, 153, 0.28);
+  --accent-soft: rgba(16, 185, 129, 0.13);
+  --accent-glow: rgba(52, 211, 153, 0.22);
 }
 
 html[data-accent="violet"] {
@@ -153,16 +153,16 @@ html[data-accent="violet"] {
   --accent-fg: #7c3aed;
   --accent-border: rgba(124, 58, 237, 0.32);
   --accent-soft: rgba(124, 58, 237, 0.11);
-  --accent-glow: rgba(124, 58, 237, 0.24);
+  --accent-glow: rgba(124, 58, 237, 0.22);
 }
 
 html.dark[data-accent="violet"] {
   --accent-solid: #8b5cf6;
   --accent-solid-hover: #a78bfa;
   --accent-fg: #a78bfa;
-  --accent-border: rgba(167, 139, 250, 0.3);
-  --accent-soft: rgba(139, 92, 246, 0.15);
-  --accent-glow: rgba(167, 139, 250, 0.27);
+  --accent-border: rgba(167, 139, 250, 0.28);
+  --accent-soft: rgba(139, 92, 246, 0.13);
+  --accent-glow: rgba(167, 139, 250, 0.24);
 }
 
 html[data-accent="amber"] {
@@ -171,16 +171,16 @@ html[data-accent="amber"] {
   --accent-fg: #d97706;
   --accent-border: rgba(217, 119, 6, 0.32);
   --accent-soft: rgba(217, 119, 6, 0.11);
-  --accent-glow: rgba(245, 158, 11, 0.24);
+  --accent-glow: rgba(245, 158, 11, 0.22);
 }
 
 html.dark[data-accent="amber"] {
   --accent-solid: #f59e0b;
   --accent-solid-hover: #fbbf24;
   --accent-fg: #fbbf24;
-  --accent-border: rgba(251, 191, 36, 0.3);
-  --accent-soft: rgba(245, 158, 11, 0.15);
-  --accent-glow: rgba(251, 191, 36, 0.25);
+  --accent-border: rgba(251, 191, 36, 0.28);
+  --accent-soft: rgba(245, 158, 11, 0.13);
+  --accent-glow: rgba(251, 191, 36, 0.22);
 }
 
 @layer base {
@@ -211,7 +211,7 @@ html.dark[data-accent="amber"] {
 
 .app-canvas {
   position: relative;
-  background-image: radial-gradient(1200px 560px at 50% -140px, var(--accent-soft), transparent 72%);
+  background-image: radial-gradient(1100px 480px at 50% -180px, var(--accent-soft), transparent 72%);
 }
 
 .cinema-header {
@@ -225,9 +225,9 @@ html.dark[data-accent="amber"] {
 
 .spotlight-cone {
   background:
-    radial-gradient(960px 560px at 66% 18%, var(--accent-glow), transparent 68%),
-    conic-gradient(from 196deg at 64% -8%, transparent 0deg, var(--accent-soft) 18deg, transparent 42deg);
-  opacity: calc(var(--spotlight-alpha) * 5.2);
+    radial-gradient(880px 500px at 68% 18%, var(--accent-glow), transparent 66%),
+    conic-gradient(from 196deg at 64% -10%, transparent 0deg, var(--accent-soft) 18deg, transparent 40deg);
+  opacity: calc(var(--spotlight-alpha) * 4.4);
   transition: opacity 0.28s ease;
 }
 
@@ -241,7 +241,7 @@ html.dark[data-accent="amber"] {
 
 .accent-nav-bar {
   background-color: var(--accent-fg);
-  box-shadow: 0 0 12px var(--accent-glow);
+  box-shadow: 0 0 10px var(--accent-glow);
 }
 
 .accent-solid-btn {
@@ -270,13 +270,13 @@ html.dark[data-accent="amber"] {
 
 .card-interactive {
   transition:
-    transform 0.22s var(--ease-spring),
-    border-color 0.2s ease,
-    box-shadow 0.24s var(--ease-spring);
+    transform 0.2s var(--ease-spring),
+    border-color 0.18s ease,
+    box-shadow 0.22s var(--ease-spring);
 }
 
 .card-interactive:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
 }
 
 .card-3d-wrap {
@@ -291,15 +291,15 @@ html.dark[data-accent="amber"] {
 
 .card-cinema:hover {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, calc(var(--rim-alpha) * 1.6)),
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--rim-alpha) * 1.4)),
     var(--cinema-shadow),
-    0 0 34px -10px var(--accent-glow);
+    0 0 28px -12px var(--accent-glow);
 }
 
 .theater-stage-glow {
   box-shadow:
-    0 28px 80px -12px rgba(0, 0, 0, 0.88),
-    0 0 60px -14px var(--accent-glow);
+    0 24px 72px -14px rgba(0, 0, 0, 0.85),
+    0 0 54px -16px var(--accent-glow);
 }
 
 @keyframes skeletonShimmer {

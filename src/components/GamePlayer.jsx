@@ -208,7 +208,7 @@ export default function GamePlayer({
         });
         if (!result) {
           throw new Error(
-            'This host blocked live relay retrieval. Switch to Direct Embed, open in a new tab, or return to Launcher mirrors.'
+            'This host blocked live relay retrieval. Switch to Direct Embed, open in a new tab, or return to the launcher.'
           );
         }
         if (!cancelled) {
@@ -219,7 +219,7 @@ export default function GamePlayer({
         if (!cancelled) {
           setEmbeddedError(
             err?.name === 'AbortError'
-              ? 'Loading timed out. Try Direct Embed, Retry, or switch mirrors in the Launcher.'
+              ? 'Loading timed out. Try Direct Embed, Retry, or go back to the launcher.'
               : err?.message || 'Could not load this page inside the stage.'
           );
         }
@@ -528,31 +528,31 @@ export default function GamePlayer({
       {/* Console Theater HUD Bar + Stage */}
       <div className={dimLights ? 'relative z-40' : 'relative'}>
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: -8 }}
+          initial={reducedMotion ? false : { opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className={`flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 p-3 sm:px-5 sm:py-3.5 rounded-2xl border transition-colors duration-200 ${
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className={`flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-4 sm:py-2.5 rounded-t-2xl border border-b-0 transition-colors duration-200 ${
             dimLights
-              ? 'bg-slate-900/95 border-white/15 text-slate-100 shadow-2xl'
-              : 'bg-white/90 dark:bg-slate-900/90 cinema-header border-slate-200 dark:border-slate-800'
+              ? 'bg-slate-900/95 border-white/15 text-slate-100'
+              : 'bg-white/92 dark:bg-slate-900/92 cinema-header border-slate-200/90 dark:border-white/10'
           }`}
         >
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <motion.button
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={onBack}
-              className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 dimLights
-                  ? 'bg-slate-800 border-slate-700 hover:bg-slate-700 text-slate-100'
-                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100'
+                  ? 'bg-white/8 border-white/12 hover:bg-white/14 text-slate-100'
+                  : 'bg-slate-100 dark:bg-white/6 border-slate-200/80 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/12 text-slate-800 dark:text-slate-100'
               }`}
             >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{effectiveIsApp ? 'Apps' : 'Library'}</span>
             </motion.button>
             <div className="min-w-0">
-              <h1 className={`font-display text-base sm:text-xl font-bold leading-tight truncate ${dimLights ? 'text-white' : 'text-slate-900 dark:text-slate-50'}`}>
+              <h1 className={`font-display text-sm sm:text-base font-bold leading-tight truncate ${dimLights ? 'text-white' : 'text-slate-900 dark:text-slate-50'}`}>
                 {game.titleStyle === 'glitch-red' ? (
                   <span className="glitch-title-red" aria-label={game.title}>
                     {game.displayTitle || game.title}
@@ -561,7 +561,7 @@ export default function GamePlayer({
                   game.title
                 )}
               </h1>
-              <div className={`mt-0.5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs ${dimLights ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400'}`}>
+              <div className={`flex items-center gap-1.5 text-[11px] truncate ${dimLights ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400'}`}>
                 <span className="accent-fg font-semibold">{game.category}</span>
                 <span aria-hidden="true">·</span>
                 <span>{game.players}</span>
@@ -571,13 +571,14 @@ export default function GamePlayer({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             {onChangeStageResolution && (
               <label
-                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
+                title="Render resolution"
+                className={`hidden sm:inline-flex items-center gap-1 px-2 py-1.5 min-h-[36px] rounded-lg border text-[11px] font-semibold transition-colors ${
                   dimLights
-                    ? 'bg-slate-950 border-slate-700 text-slate-100'
-                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
+                    ? 'bg-slate-950/80 border-white/12 text-slate-200'
+                    : 'bg-slate-100/90 dark:bg-white/6 border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200'
                 }`}
               >
                 <Monitor className="w-3.5 h-3.5 accent-fg shrink-0" aria-hidden="true" />
@@ -586,7 +587,7 @@ export default function GamePlayer({
                   value={stageResolution}
                   onChange={(e) => onChangeStageResolution(e.target.value)}
                   aria-label="Game stage render resolution"
-                  className="bg-transparent focus:outline-none cursor-pointer pr-1"
+                  className="bg-transparent focus:outline-none cursor-pointer pr-0.5 max-w-[92px]"
                 >
                   {STAGE_RESOLUTION_PRESETS.map((preset) => (
                     <option key={preset.id} value={preset.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
@@ -597,56 +598,56 @@ export default function GamePlayer({
               </label>
             )}
 
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.96 }}
               onClick={() => setDimLights((d) => !d)}
               aria-pressed={dimLights}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              title={dimLights ? 'Turn lights on' : 'Dim lights'}
+              aria-label={dimLights ? 'Turn lights on' : 'Dim lights'}
+              className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors shrink-0 cursor-pointer ${
                 dimLights
                   ? 'accent-soft-box'
-                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  : 'bg-slate-100/90 dark:bg-white/6 border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/12'
               }`}
             >
               <Lightbulb className="w-4 h-4" aria-hidden="true" />
-              <span>{dimLights ? 'Lights On' : 'Dim Lights'}</span>
-            </motion.button>
+            </button>
 
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.96 }}
               onClick={() => onToggleFavorite(game.id)}
               aria-pressed={isFavorite}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              title={isFavorite ? 'Remove favorite' : 'Add to favorites'}
+              aria-label={isFavorite ? 'Remove favorite' : 'Add to favorites'}
+              className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors shrink-0 cursor-pointer ${
                 isFavorite
-                  ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
+                  ? 'bg-amber-500/15 border-amber-400/50 text-amber-500 dark:text-amber-300'
                   : dimLights
-                    ? 'bg-slate-950 border-slate-700 text-slate-200 hover:bg-slate-800'
-                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-white/6 border-white/12 text-slate-200 hover:bg-white/12'
+                    : 'bg-slate-100/90 dark:bg-white/6 border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/12'
               }`}
             >
-              <Star className={`w-4 h-4 transition-transform duration-150 ${isFavorite ? 'fill-current scale-105' : ''}`} aria-hidden="true" />
-              <span>{isFavorite ? 'Favorited' : 'Favorite'}</span>
-            </motion.button>
+              <Star className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
+            </button>
 
             {onToggleGameInPlaylist && (
               <div className="relative" ref={playlistMenuRef}>
-                <motion.button
+                <button
                   type="button"
-                  whileTap={{ scale: 0.96 }}
                   onClick={() => setPlaylistMenuOpen((open) => !open)}
                   aria-expanded={playlistMenuOpen}
-                  className={`w-full inline-flex items-center justify-center sm:justify-start gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  title="Save to playlist"
+                  aria-label="Save to playlist"
+                  className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors shrink-0 cursor-pointer ${
                     playlistMenuOpen
                       ? 'accent-soft-box'
                       : dimLights
-                        ? 'bg-slate-950 border-slate-700 text-slate-200 hover:bg-slate-800'
-                        : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'bg-white/6 border-white/12 text-slate-200 hover:bg-white/12'
+                        : 'bg-slate-100/90 dark:bg-white/6 border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/12'
                   }`}
                 >
                   <FolderPlus className="w-4 h-4" aria-hidden="true" />
-                  <span>Playlist</span>
-                </motion.button>
+                </button>
 
                 <AnimatePresence>
                   {playlistMenuOpen && (
@@ -654,8 +655,8 @@ export default function GamePlayer({
                       initial={{ opacity: 0, y: 6, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                      transition={{ duration: 0.16 }}
-                      className="absolute right-0 mt-2 w-64 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl z-50"
+                      transition={{ duration: 0.14 }}
+                      className="absolute right-0 mt-2 w-60 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/12 shadow-2xl z-50"
                     >
                       <div className="text-xs font-bold text-slate-800 dark:text-slate-100 mb-2">
                         Save to Playlist
@@ -669,7 +670,7 @@ export default function GamePlayer({
                                 <button
                                   type="button"
                                   onClick={() => onToggleGameInPlaylist(pl.id, game.id)}
-                                  className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                                  className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                                     active
                                       ? 'accent-soft-box'
                                       : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
@@ -695,7 +696,7 @@ export default function GamePlayer({
                             onChange={(e) => setNewPlaylistName(e.target.value)}
                             maxLength={40}
                             placeholder="New playlist..."
-                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
                           />
                           <button
                             type="submit"
@@ -712,84 +713,83 @@ export default function GamePlayer({
               </div>
             )}
 
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.96 }}
               onClick={() => {
                 setReportFeedback(null);
                 setReportOpen(true);
               }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              title="Report an issue"
+              aria-label="Report an issue"
+              className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors shrink-0 cursor-pointer ${
                 dimLights
-                  ? 'bg-slate-950 border-slate-700 text-slate-200 hover:bg-slate-800'
-                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-white/6 border-white/12 text-rose-300 hover:bg-white/12'
+                  : 'bg-slate-100/90 dark:bg-white/6 border-slate-200/80 dark:border-white/10 text-rose-500 dark:text-rose-400 hover:bg-slate-200 dark:hover:bg-white/12'
               }`}
             >
-              <Flag className="w-4 h-4 text-rose-500 dark:text-rose-400" aria-hidden="true" />
-              <span>Report</span>
-            </motion.button>
+              <Flag className="w-4 h-4" aria-hidden="true" />
+            </button>
 
             {embeddedTargetUrl && (
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.96 }}
                 onClick={handleBackToLauncher}
-                title="Return to mirror picker & launch options"
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                title="Return to launcher"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   dimLights
-                    ? 'bg-slate-950 border-slate-700 text-slate-200 hover:bg-slate-800'
-                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
+                    ? 'bg-white/6 border-white/12 text-slate-200 hover:bg-white/12'
+                    : 'bg-slate-100/90 dark:bg-white/6 border-slate-200/80 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/12 text-slate-700 dark:text-slate-200'
                 }`}
               >
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                <span>Mirrors</span>
-              </motion.button>
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Launcher</span>
+              </button>
             )}
 
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.96 }}
               onClick={handleReload}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              title={embeddedTargetUrl ? 'Reload live stage' : 'Restart game'}
+              aria-label={embeddedTargetUrl ? 'Reload live stage' : 'Restart game'}
+              className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors shrink-0 cursor-pointer ${
                 dimLights
-                  ? 'bg-slate-950 border-slate-700 text-slate-200 hover:bg-slate-800'
-                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
+                  ? 'bg-white/6 border-white/12 text-slate-200 hover:bg-white/12'
+                  : 'bg-slate-100/90 dark:bg-white/6 border-slate-200/80 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/12 text-slate-700 dark:text-slate-200'
               }`}
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              <span>{embeddedTargetUrl ? 'Reload' : 'Restart'}</span>
-            </motion.button>
+            </button>
 
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.96 }}
               onClick={() => setIsTheater((t) => !t)}
               aria-pressed={isTheater}
-              className={`hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              title={isTheater ? 'Standard width' : 'Wide view'}
+              className={`hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors shrink-0 cursor-pointer ${
                 isTheater
                   ? 'accent-soft-box'
                   : dimLights
-                    ? 'bg-slate-950 border-slate-700 text-slate-200 hover:bg-slate-800'
-                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
+                    ? 'bg-white/6 border-white/12 text-slate-200 hover:bg-white/12'
+                    : 'bg-slate-100/90 dark:bg-white/6 border-slate-200/80 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/12 text-slate-700 dark:text-slate-200'
               }`}
             >
               <Columns2 className="w-4 h-4" aria-hidden="true" />
-              <span>{isTheater ? 'Standard' : 'Wide View'}</span>
-            </motion.button>
+            </button>
 
             {(embeddedTargetUrl || game.externalUrl) && (
               <a
                 href={embeddedTargetUrl || game.externalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+                title="Open in new tab"
+                aria-label="Open in new tab"
+                className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors shrink-0 ${
                   dimLights
-                    ? 'bg-slate-950 border-slate-700 text-slate-200 hover:bg-slate-800'
-                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
+                    ? 'bg-white/6 border-white/12 text-slate-200 hover:bg-white/12'
+                    : 'bg-slate-100/90 dark:bg-white/6 border-slate-200/80 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/12 text-slate-700 dark:text-slate-200'
                 }`}
               >
                 <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                <span>New Tab</span>
               </a>
             )}
 
@@ -797,35 +797,35 @@ export default function GamePlayer({
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={handleFullscreen}
-              className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-lg accent-solid-btn text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
             >
               {isFullscreen ? (
                 <>
-                  <Minimize2 className="w-4 h-4" aria-hidden="true" />
+                  <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Exit FS</span>
                 </>
               ) : (
                 <>
-                  <Maximize2 className="w-4 h-4" aria-hidden="true" />
-                  <span>Fullscreen</span>
+                  <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Fullscreen</span>
                 </>
               )}
             </motion.button>
           </div>
         </motion.div>
 
-        {/* Iframe stage with entrance reveal, theater ambient glow, and mobile CSS pseudo-fullscreen fallback */}
+        {/* Iframe stage seamlessly joined to cinema bezel */}
         <motion.div
           ref={stageRef}
-          initial={reducedMotion ? false : { opacity: 0, scale: 0.988 }}
+          initial={reducedMotion ? false : { opacity: 0, scale: 0.992 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           className={
             pseudoFullscreen
               ? 'fixed inset-0 z-[9999] w-screen h-[100dvh] m-0 rounded-none border-0 bg-black overflow-hidden'
               : `${
                   dimLights && spotlightGlow ? 'theater-stage-glow' : 'card-cinema'
-                } mt-3 sm:mt-4 relative w-full h-[60vh] min-h-[320px] sm:h-[min(75vh,740px)] sm:min-h-[420px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 accent-border-panel bg-slate-100 dark:bg-slate-950 transition-shadow duration-300`
+                } relative w-full h-[64vh] min-h-[340px] sm:h-[min(78vh,760px)] sm:min-h-[440px] rounded-b-2xl overflow-hidden border border-slate-200/90 dark:border-white/10 bg-slate-950 transition-shadow duration-300`
           }
         >
           {pseudoFullscreen && (
@@ -948,7 +948,7 @@ export default function GamePlayer({
                     className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Back to Mirrors</span>
+                    <span>Back to Launcher</span>
                   </button>
                   <a
                     href={embeddedTargetUrl}
@@ -1039,10 +1039,10 @@ export default function GamePlayer({
 
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 accent-border-panel card-cinema">
             <div className="text-xs font-semibold accent-fg tracking-wide">
-              Load Time &amp; Mirror
+              Load Time &amp; Access
             </div>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {game.note || 'First load can take a few moments on lower-end devices. Try Play Here (Alt) if needed.'}
+              {game.note || 'First load can take a few moments on lower-end devices. If blocked, backups switch automatically.'}
             </p>
           </div>
 

@@ -745,10 +745,10 @@ export default function WebProxyView({
 
   return (
     <section
-      className={`${wideMode ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 transition-[max-width] duration-300 ease-out`}
+      className={`${wideMode ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 transition-[max-width] duration-300 ease-out`}
     >
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 mb-4 sm:mb-5 border-b border-slate-200/80 dark:border-white/8">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
             Custom Web Proxy
@@ -763,7 +763,7 @@ export default function WebProxyView({
           whileHover={reducedMotion ? undefined : { x: -2 }}
           whileTap={{ scale: 0.96 }}
           onClick={onBackToCatalog}
-          className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold text-slate-800 dark:text-slate-100 transition-colors self-start cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl bg-transparent hover:bg-slate-200/70 dark:hover:bg-white/8 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors self-start sm:self-auto cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Back to Games</span>
@@ -771,9 +771,9 @@ export default function WebProxyView({
       </div>
 
       {/* Unified Console Browser Window */}
-      <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-white/12 bg-white dark:bg-slate-900/95 card-cinema">
+      <div className="rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/10 bg-white/95 dark:bg-[#0c111b]/95 card-cinema">
         {/* Browser Multi-Tab Switcher Header Bar (up to 4 tabs) */}
-        <div className="px-3 sm:px-4 py-2 bg-slate-100/90 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800/90 flex items-center justify-between gap-2.5">
+        <div className="px-2.5 sm:px-3.5 py-2 bg-slate-100/90 dark:bg-slate-950/90 border-b border-slate-200/80 dark:border-white/8 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
             {tabs.map((tab) => {
               const selected = tab.id === activeTabId;
@@ -788,10 +788,10 @@ export default function WebProxyView({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') handleSwitchTab(tab.id);
                   }}
-                  className={`group flex items-center gap-2 pl-2.5 pr-1.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer max-w-[180px] min-w-[100px] shrink-0 transition-colors ${
+                  className={`group flex items-center gap-2 pl-2.5 pr-1.5 py-1.5 rounded-lg border text-xs font-medium cursor-pointer max-w-[180px] min-w-[100px] shrink-0 transition-colors ${
                     selected
-                      ? 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-50 shadow-xs'
-                      : 'bg-transparent border-transparent hover:bg-slate-200/70 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400'
+                      ? 'bg-white dark:bg-white/10 border-slate-200/90 dark:border-white/12 text-slate-900 dark:text-slate-50 shadow-xs font-semibold'
+                      : 'bg-transparent border-transparent hover:bg-slate-200/60 dark:hover:bg-white/6 text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   <SiteFavicon url={tabUrl} sizeClass="w-3.5 h-3.5" />
@@ -822,15 +822,15 @@ export default function WebProxyView({
                 onClick={handleNewTab}
                 title="Open new proxy tab (up to 4)"
                 aria-label="Open new proxy tab"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-slate-300/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 cursor-pointer shrink-0 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <label className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+          <div className="flex items-center gap-2 shrink-0">
+            <label className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-white/6 border border-slate-200/80 dark:border-white/10 text-[11px] font-medium text-slate-700 dark:text-slate-200">
               <span className="text-slate-400">Relay:</span>
               <select
                 value={engineMode}
@@ -855,7 +855,7 @@ export default function WebProxyView({
               onClick={() => setWideMode((w) => !w)}
               aria-pressed={wideMode}
               title={wideMode ? 'Standard width' : 'Wide browser view'}
-              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/90 dark:bg-white/6 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{wideMode ? 'Standard' : 'Wide'}</span>
@@ -876,7 +876,7 @@ export default function WebProxyView({
         </div>
 
         {/* Navigation + Omnibox + Mode Switch */}
-        <div className="relative px-4 py-3 border-b border-slate-200 dark:border-slate-800/90 space-y-2.5 bg-white dark:bg-slate-900/90">
+        <div className="relative px-3 sm:px-4 py-2.5 border-b border-slate-200/80 dark:border-white/8 space-y-2 bg-white/95 dark:bg-slate-900/92">
           <AnimatePresence>
             {isBusy && (
               <motion.div
@@ -897,14 +897,14 @@ export default function WebProxyView({
           </AnimatePresence>
 
           <form onSubmit={handleSubmit} className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 shrink-0">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.92 }}
                 onClick={handleBack}
                 disabled={!canGoBack}
                 aria-label="Proxy back"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="w-8 h-8 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/8 hover:text-slate-900 dark:hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               </motion.button>
@@ -914,7 +914,7 @@ export default function WebProxyView({
                 onClick={handleForward}
                 disabled={!canGoForward}
                 aria-label="Proxy forward"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="w-8 h-8 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/8 hover:text-slate-900 dark:hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </motion.button>
@@ -923,7 +923,7 @@ export default function WebProxyView({
                 whileTap={{ scale: 0.92 }}
                 onClick={handleReload}
                 aria-label="Reload proxied page"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                className="w-8 h-8 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/8 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
               >
                 <RotateCw className={`w-4 h-4 ${isBusy ? 'animate-spin' : ''}`} aria-hidden="true" />
               </motion.button>
@@ -932,7 +932,7 @@ export default function WebProxyView({
                 whileTap={{ scale: 0.92 }}
                 onClick={() => navigateTo(HOME_URL)}
                 aria-label="Proxy home"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                className="w-8 h-8 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/8 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
               >
                 <Home className="w-4 h-4" aria-hidden="true" />
               </motion.button>
@@ -944,10 +944,10 @@ export default function WebProxyView({
                 title={isCurrentBookmarked ? 'Remove from My Bookmarks' : 'Pin current site to My Bookmarks'}
                 aria-label={isCurrentBookmarked ? 'Unbookmark current site' : 'Bookmark current site'}
                 aria-pressed={isCurrentBookmarked}
-                className={`w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer disabled:opacity-40 ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer disabled:opacity-35 ${
                   isCurrentBookmarked
                     ? 'accent-soft-box border'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/8 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Bookmark className={`w-4 h-4 ${isCurrentBookmarked ? 'fill-current' : ''}`} aria-hidden="true" />
@@ -960,10 +960,10 @@ export default function WebProxyView({
                   title="Recent proxy history"
                   aria-label="Recent proxy history"
                   aria-expanded={historyOpen}
-                  className={`w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                  className={`w-8 h-8 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                     historyOpen
                       ? 'accent-soft-box border'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/8 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <History className="w-4 h-4" aria-hidden="true" />
@@ -975,7 +975,7 @@ export default function WebProxyView({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.98 }}
                       transition={{ duration: 0.14 }}
-                      className="absolute left-0 mt-2 w-72 max-w-[85vw] p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl z-50"
+                      className="absolute left-0 mt-2 w-72 max-w-[85vw] p-3 rounded-2xl bg-white dark:bg-[#0f1623] border border-slate-200/90 dark:border-white/12 shadow-2xl z-50"
                     >
                       <div className="flex items-center justify-between gap-2 mb-2">
                         <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
@@ -1042,7 +1042,7 @@ export default function WebProxyView({
                 onChange={(e) => setAddressInput(e.target.value)}
                 placeholder="Enter URL (https://...) or search term"
                 aria-label="Proxy URL or search"
-                className="w-full pl-9 pr-9 py-2 min-h-[40px] text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-shadow"
+                className="w-full pl-9 pr-9 py-2 min-h-[38px] text-sm rounded-xl bg-slate-100/80 dark:bg-slate-950/90 border border-slate-200/90 dark:border-white/10 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/80 transition-shadow"
               />
               {addressInput && (
                 <button
@@ -1067,7 +1067,7 @@ export default function WebProxyView({
               </motion.button>
 
               <div
-                className="flex-1 sm:flex-initial grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl"
+                className="flex-1 sm:flex-initial grid grid-cols-2 sm:inline-flex items-center gap-0.5 p-0.5 bg-slate-100/90 dark:bg-slate-950/90 border border-slate-200/80 dark:border-white/10 rounded-xl"
                 role="group"
                 aria-label="Proxy render mode"
               >
@@ -1117,7 +1117,7 @@ export default function WebProxyView({
 
           {/* Quick Bookmarks Bar (Strictly default 4 Quick Sites) */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pt-0.5">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap shrink-0">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap shrink-0">
               Quick Sites:
             </span>
             {QUICK_BOOKMARKS.map((bm) => {
@@ -1128,10 +1128,10 @@ export default function WebProxyView({
                   type="button"
                   whileTap={{ scale: 0.96 }}
                   onClick={() => navigateTo(bm.url)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[30px] rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     isCurrent
                       ? 'accent-soft-box border'
-                      : 'bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
+                      : 'bg-slate-100/80 dark:bg-white/6 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   <SiteFavicon url={bm.url} sizeClass="w-3.5 h-3.5" />
@@ -1144,7 +1144,7 @@ export default function WebProxyView({
           {/* Separate User-Pinned Bookmarks Row */}
           {userBookmarks.length > 0 && (
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pt-0.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap shrink-0">
                 <Bookmark className="w-3 h-3 fill-current accent-fg" aria-hidden="true" />
                 <span>My Bookmarks:</span>
               </span>
@@ -1156,7 +1156,7 @@ export default function WebProxyView({
                     className={`inline-flex items-center rounded-lg shrink-0 ${
                       isCurrent
                         ? 'accent-soft-box border'
-                        : 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200'
+                        : 'bg-slate-100/80 dark:bg-white/6 text-slate-700 dark:text-slate-200'
                     }`}
                   >
                     <button
@@ -1387,7 +1387,7 @@ export default function WebProxyView({
                 </div>
               ) : backendStatus === 'static' ? (
                 <div className="flex flex-col flex-1 min-h-0">
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-[11px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-slate-100/90 dark:bg-slate-900 border-b border-slate-200/80 dark:border-white/8 text-[11px]">
                     <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-medium">
                       <span className="font-semibold text-slate-800 dark:text-slate-100">
                         Static Host Live Viewport

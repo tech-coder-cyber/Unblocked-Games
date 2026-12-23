@@ -20,7 +20,6 @@ import {
   Play,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Upload,
   Volume2,
@@ -606,139 +605,119 @@ export default function EmulatorView({
       </AnimatePresence>
 
       {/* Top Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"
-            style={{
-              backgroundColor: activeBrand.accentSoft,
-              borderColor: activeBrand.accentBorder,
-              color: activeBrand.accent,
-            }}
-          >
-            <Disc3 className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Console Emulator
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Switch between PlayStation, Xbox, Nintendo, Sega &amp; Arcade — {browserConsolesCount} live in-browser cores + modern console cloud &amp; setup hubs.
-            </p>
-          </div>
+      <div className="flex flex-wrap items-end justify-between gap-3 pb-3.5 border-b border-slate-200/80 dark:border-white/8">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Console Emulator
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            PlayStation, Xbox, Nintendo, Sega, and Arcade — {browserConsolesCount} live in-browser cores plus modern console hubs.
+          </p>
         </div>
 
         {onBackToCatalog && (
           <button
             type="button"
             onClick={onBackToCatalog}
-            className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/6 transition-colors cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>All Games</span>
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Back to Games</span>
           </button>
         )}
       </div>
 
-      {/* Brand Switcher Bar (PlayStation / Xbox / Nintendo / Sega / Arcade) */}
-      <div className="flex flex-wrap gap-2">
-        {EMULATOR_BRANDS.map((brand) => {
-          const active = brand.id === activeBrand.id;
-          return (
-            <button
-              key={brand.id}
-              type="button"
-              onClick={() => handleSelectBrand(brand.id)}
-              aria-pressed={active}
-              style={
-                active
-                  ? {
-                      backgroundColor: brand.accentSoft,
-                      borderColor: brand.accentBorder,
-                      color: brand.accent,
-                    }
-                  : undefined
-              }
-              className={`px-4 py-2.5 min-h-[44px] rounded-xl border text-left transition-all cursor-pointer ${
-                active
-                  ? 'shadow-sm font-bold'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold'
-              }`}
-            >
-              <div className="text-sm leading-tight">{brand.name}</div>
-              <div className="text-[10px] opacity-75 font-medium mt-0.5 hidden sm:block">
-                {brand.tagline}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Generation Switcher inside selected brand (e.g. Original Xbox / Xbox 360 / Xbox One / Series X|S) */}
-      <div className="p-2 rounded-2xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5">
-        {brandConsoles.map((con) => {
-          const active = con.id === activeConsole.id;
-          const isBrowser = con.mode === 'browser';
-          return (
-            <button
-              key={con.id}
-              type="button"
-              onClick={() => handleSelectConsole(con.id)}
-              aria-pressed={active}
-              style={
-                active
-                  ? {
-                      backgroundColor: activeBrand.accent,
-                      color: '#020617',
-                    }
-                  : undefined
-              }
-              className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[38px] rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                active
-                  ? 'font-bold shadow-sm'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
-              }`}
-            >
-              <span>{con.shortName}</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${
+      {/* Brand Tab Strip (PlayStation / Xbox / Nintendo / Sega / Arcade) */}
+      <div className="space-y-3">
+        <div className="no-scrollbar flex items-center gap-1 sm:gap-2 overflow-x-auto border-b border-slate-200/80 dark:border-white/8">
+          {EMULATOR_BRANDS.map((brand) => {
+            const active = brand.id === activeBrand.id;
+            return (
+              <button
+                key={brand.id}
+                type="button"
+                onClick={() => handleSelectBrand(brand.id)}
+                aria-pressed={active}
+                style={active ? { color: brand.accent } : undefined}
+                className={`relative px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-slate-950/20 text-slate-950'
-                    : isBrowser
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
-                      : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                    ? 'font-bold'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {isBrowser ? 'Live' : 'Hub'}
-              </span>
-            </button>
-          );
-        })}
+                <span>{brand.name}</span>
+                {active && (
+                  <motion.span
+                    layoutId="emu-brand-underline"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    style={{ backgroundColor: brand.accent }}
+                    className="absolute inset-x-2 bottom-0 h-[2px] rounded-full"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Generation Switcher (e.g. Original Xbox / Xbox 360 / Xbox One / Series X|S) */}
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-white/10">
+          {brandConsoles.map((con) => {
+            const active = con.id === activeConsole.id;
+            const isBrowser = con.mode === 'browser';
+            return (
+              <button
+                key={con.id}
+                type="button"
+                onClick={() => handleSelectConsole(con.id)}
+                aria-pressed={active}
+                style={
+                  active
+                    ? {
+                        backgroundColor: activeBrand.accent,
+                        color: '#020617',
+                      }
+                    : undefined
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'font-bold shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/6'
+                }`}
+              >
+                <span>{con.shortName}</span>
+                <span
+                  className={`text-[10px] font-medium ${
+                    active
+                      ? 'text-slate-950/75'
+                      : isBrowser
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-slate-400 dark:text-slate-500'
+                  }`}
+                >
+                  · {isBrowser ? 'Live' : 'Hub'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Main Console Stage */}
       <div className={dimLights ? 'relative z-40' : 'relative'}>
         <div
-          className={`flex flex-wrap items-center justify-between gap-3 p-3.5 sm:px-5 rounded-t-2xl border border-b-0 bg-gradient-to-r ${activeBrand.gradient} bg-slate-950 text-white`}
+          className={`flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 sm:px-4 rounded-t-2xl border border-b-0 bg-gradient-to-r ${activeBrand.gradient} bg-slate-950 text-white`}
           style={{ borderColor: activeBrand.accentBorder }}
         >
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md"
-                style={{ backgroundColor: activeBrand.accentSoft, color: activeBrand.accent }}
-              >
-                {activeConsole.generation} · {activeConsole.year}
-              </span>
-              <span className="text-[11px] font-semibold text-slate-300">
-                {activeConsole.mode === 'browser' ? 'In-Browser WebAssembly Engine' : 'Cloud & Emulator Hub'}
-              </span>
-            </div>
-            <h2 className="mt-1 font-display text-lg sm:text-xl font-bold truncate">
+            <h2 className="font-display text-sm sm:text-base font-bold truncate leading-tight">
               {activeConsole.name}
               {romName && activeConsole.mode === 'browser' ? ` — ${romName}` : ''}
               {cloudLabel ? ` — ${cloudLabel}` : ''}
             </h2>
+            <p className="text-[11px] text-slate-300/90 tabular-nums">
+              {activeConsole.generation} · {activeConsole.year} ·{' '}
+              {activeConsole.mode === 'browser' ? 'In-browser core' : 'Cloud & setup hub'}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -1084,27 +1063,20 @@ export default function EmulatorView({
             /* Modern Console Hub (Xbox / Xbox 360 / Xbox One / Series X|S / PS2–PS5 / GameCube / Wii / Switch) */
             <div className="p-6 sm:p-8 space-y-6 bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.08),transparent_55%)]">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-white/10">
-                <div className="space-y-2 max-w-2xl">
-                  <div
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold"
-                    style={{
-                      backgroundColor: activeBrand.accentSoft,
-                      color: activeBrand.accent,
-                    }}
-                  >
-                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{activeBrand.name} · {activeConsole.shortName} Dashboard</span>
-                  </div>
+                <div className="space-y-1.5 max-w-2xl">
+                  <p className="text-xs font-medium" style={{ color: activeBrand.accent }}>
+                    {activeBrand.name} · {activeConsole.shortName} Dashboard
+                  </p>
                   <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
                     {activeConsole.name}
                   </h3>
-                  <p className="text-sm text-slate-300 leading-relaxed">
+                  <p className="text-sm text-slate-300/90 leading-relaxed">
                     {activeConsole.description}
                   </p>
                 </div>
 
-                {/* Specs Mini-Card */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2 shrink-0 min-w-[230px]">
+                {/* Specs Summary */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2 shrink-0 min-w-[220px]">
                   {[
                     { label: 'CPU', value: activeConsole.specs.cpu, icon: Cpu },
                     { label: 'Memory', value: activeConsole.specs.ram, icon: HardDrive },
@@ -1114,14 +1086,14 @@ export default function EmulatorView({
                     return (
                       <div
                         key={spec.label}
-                        className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/5 border border-white/8"
                       >
-                        <Icon className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                        <Icon className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
                         <div className="min-w-0">
-                          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          <div className="text-[11px] font-medium text-slate-400">
                             {spec.label}
                           </div>
-                          <div className="text-xs font-bold text-white truncate">{spec.value}</div>
+                          <div className="text-xs font-semibold text-white truncate">{spec.value}</div>
                         </div>
                       </div>
                     );
@@ -1131,16 +1103,16 @@ export default function EmulatorView({
 
               {/* Cloud Gaming Gateways */}
               {activeConsole.cloudLinks?.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-                    <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+                    <Globe className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
                     <span>Play in Browser via Cloud Streaming</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     {activeConsole.cloudLinks.map((link) => (
                       <div
                         key={link.label}
-                        className="p-4 rounded-xl bg-slate-900/90 border border-white/10 hover:border-white/25 transition-colors flex flex-col justify-between gap-3"
+                        className="p-4 rounded-xl bg-white/4 border border-white/8 hover:border-white/20 transition-colors flex flex-col justify-between gap-3"
                       >
                         <div>
                           <div className="font-display text-sm font-bold text-white">
@@ -1165,7 +1137,7 @@ export default function EmulatorView({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open ${link.label} in new tab`}
-                            className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white shrink-0"
+                            className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/8 hover:bg-white/16 border border-white/12 text-white shrink-0"
                           >
                             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                           </a>
@@ -1178,10 +1150,10 @@ export default function EmulatorView({
 
               {/* Recommended Real Local Emulators */}
               {activeConsole.localEmulators?.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Recommended Desktop / Mobile Emulators</span>
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+                    <Download className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                    <span>Recommended Desktop &amp; Mobile Emulators</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {activeConsole.localEmulators.map((emu) => (

@@ -167,13 +167,269 @@
     var googleScriptUrl = config.googleScriptUrl;
     var gameXmlUrl = config.gameXmlUrl;
     var altUrl = config.altUrl;
+    var primaryLabel = config.primaryLabel || 'Main version';
+    var altLabel = config.altLabel || 'Backup version';
+    var fallbackUrls = Array.isArray(config.fallbackUrls) ? config.fallbackUrls : [];
     var primaryIsXml = !googleScriptUrl && Boolean(gameXmlUrl);
     var faviconUrl = config.faviconUrl || 'https://ssl.gstatic.com/classroom/favicon.png';
     var pageTitle = config.pageTitle || config.title || 'Game';
     var allowAttrs = config.allow || 'fullscreen; autoplay; encrypted-media; pointer-lock; gamepad';
 
     var readyHtmlContent = null;
+    var xmlPrepFailed = false;
     var activeBlobUrl = null;
+    var activeToastEl = null;
+    var toastHideTimer = null;
+    var activeProbeCleanup = null;
+
+    // Auto-balance the remaining clean action buttons after hiding manual backup/alt/proxy buttons
+    (function balanceActionsGrid() {
+      var grids = gameContainer ? gameContainer.querySelectorAll('.actions-grid') : [];
+      var hiddenIds = {
+        playAltInline: true,
+        playAltFullscreen: true,
+        openPrimaryProxyBtn: true,
+        openAltProxyBtn: true,
+        openProxyBtn: true,
+        openPrimaryStageBtn: true,
+        openGeForceBtn: true,
+        openCloudMoonProxyBtn: true,
+        openNowGgProxyBtn: true,
+      };
+      for (var gi = 0; gi < grids.length; gi++) {
+        var grid = grids[gi];
+        var visibleCount = 0;
+        for (var ci = 0; ci < grid.children.length; ci++) {
+          var child = grid.children[ci];
+          if (child.id && hiddenIds[child.id]) {
+            child.setAttribute('aria-hidden', 'true');
+            continue;
+          }
+          visibleCount += 1;
+        }
+        grid.classList.remove('actions-grid--3', 'actions-grid--clean', 'actions-grid--clean-2');
+        if (visibleCount === 2) {
+          grid.classList.add('actions-grid--clean-2');
+        } else if (visibleCount >= 3) {
+          grid.classList.add('actions-grid--clean');
+        }
+      }
+      if (playPrimaryInlineBtn && /^▶\s*Play\s+Direct\s*\(Bypass Pizza Edition\)$/i.test(playPrimaryInlineBtn.textContent.trim())) {
+        playPrimaryInlineBtn.textContent = '▶ Play Here';
+      }
+    })();
+
+    function clearActiveToast() {
+      if (toastHideTimer) {
+        window.clearTimeout(toastHideTimer);
+        toastHideTimer = null;
+      }
+      if (activeToastEl && activeToastEl.parentNode) {
+        activeToastEl.parentNode.removeChild(activeToastEl);
+      }
+      activeToastEl = null;
+    }
+
+    function showSwitchToast(message, isOk, autoHideMs) {
+      clearActiveToast();
+      if (!gameContainer) return;
+      var toast = document.createElement('div');
+      toast.className = 'switch-toast' + (isOk ? ' is-ok' : '');
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+
+      var dot = document.createElement('span');
+      dot.className = 'switch-toast-dot';
+      dot.setAttribute('aria-hidden', 'true');
+
+      var textSpan = document.createElement('span');
+      textSpan.textContent = message;
+
+      toast.appendChild(dot);
+      toast.appendChild(textSpan);
+      gameContainer.appendChild(toast);
+      activeToastEl = toast;
+
+      if (autoHideMs && autoHideMs > 0) {
+        toastHideTimer = window.setTimeout(function () {
+          clearActiveToast();
+        }, autoHideMs);
+      }
+    }
+
+    function stopActiveProbes() {
+      if (typeof activeProbeCleanup === 'function') {
+        activeProbeCleanup();
+        activeProbeCleanup = null;
+      }
+    }
+
+    function extractRawHttpTarget(url) {
+      if (!url || typeof url !== 'string') return '';
+      var trimmed = url.trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (trimmed.indexOf('/api/proxy') === 0) {
+        try {
+          var parsed = new URL(trimmed, window.location.origin);
+          var inner = parsed.searchParams.get('url') || '';
+          if (/^https?:\/\//i.test(inner)) return inner;
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    function isBlockPageText(titleText, bodyText) {
+      var title = String(titleText || '').trim();
+      var body = String(bodyText || '').slice(0, 1800);
+      if (/^(proxy connection error|just a moment|attention required|access denied|website blocked|site blocked|403 forbidden|502 bad gateway)/i.test(title)) {
+        return true;
+      }
+      if (/cf-browser-verification|securly\.com\/blocked|goguardian\.com|lightspeedsystems\.com|ibosscloud|contentkeeper|fortiguard web filtering|proxy connection error|blocked by administrator/i.test(body)) {
+        return true;
+      }
+      return false;
+    }
+
+    function buildDefaultSources() {
+      var list = [];
+      var seen = {};
+      function add(entry) {
+        if (!entry || !entry.url) return;
+        var key = entry.type + ':' + entry.url;
+        if (seen[key]) return;
+        seen[key] = true;
+        list.push(entry);
+      }
+
+      if (primaryIsXml) {
+        add({ label: primaryLabel, url: gameXmlUrl, rawUrl: '', type: 'xml' });
+      } else if (typeof googleScriptUrl === 'string' && googleScriptUrl.indexOf('data:') === 0) {
+        add({ label: primaryLabel, url: googleScriptUrl, rawUrl: '', type: 'data' });
+      } else if (googleScriptUrl) {
+        add({
+          label: primaryLabel,
+          url: googleScriptUrl,
+          rawUrl: extractRawHttpTarget(googleScriptUrl),
+          type: 'url',
+        });
+      }
+
+      if (altUrl && !primaryIsXml) {
+        add({
+          label: altLabel,
+          url: altUrl,
+          rawUrl: extractRawHttpTarget(altUrl),
+          type: 'url',
+        });
+      } else if (gameXmlUrl && !primaryIsXml) {
+        add({ label: altLabel, url: gameXmlUrl, rawUrl: '', type: 'xml' });
+      }
+
+      for (var fi = 0; fi < fallbackUrls.length; fi++) {
+        var item = fallbackUrls[fi];
+        if (typeof item === 'string' && item.trim()) {
+          add({
+            label: 'Backup ' + (fi + 1),
+            url: item.trim(),
+            rawUrl: extractRawHttpTarget(item.trim()),
+            type: 'url',
+          });
+        } else if (item && typeof item.url === 'string' && item.url.trim()) {
+          add({
+            label: item.label || 'Backup ' + (fi + 1),
+            url: item.url.trim(),
+            rawUrl: extractRawHttpTarget(item.url.trim()),
+            type: 'url',
+          });
+        }
+      }
+
+      return list;
+    }
+
+    function renderBlockedScreen(sources, fullscreen) {
+      stopActiveProbes();
+      clearActiveToast();
+      revokeActiveBlob();
+      if (!gameContainer) return;
+      gameContainer.innerHTML = '';
+
+      var wrap = document.createElement('div');
+      wrap.className = 'blocked-screen';
+
+      var card = document.createElement('div');
+      card.className = 'blocked-card';
+      card.setAttribute('role', 'alert');
+
+      var icon = document.createElement('div');
+      icon.className = 'blocked-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = '!';
+
+      var title = document.createElement('h2');
+      title.className = 'blocked-title';
+      title.textContent = 'Game is not playable right now';
+
+      var desc = document.createElement('p');
+      desc.className = 'blocked-desc';
+      desc.textContent =
+        sources.length > 1
+          ? 'This game appears to be blocked, and the backup version was also blocked. You can still try again though.'
+          : 'This game appears to be blocked on your network and could not be loaded. You can still try again though.';
+
+      var actions = document.createElement('div');
+      actions.className = 'blocked-actions';
+
+      var retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn btn-primary';
+      retryBtn.textContent = 'Try Again';
+      retryBtn.addEventListener('click', function () {
+        if (primaryIsXml && xmlPrepFailed) {
+          xmlPrepFailed = false;
+          prepareGameContent().then(function () {
+            launchSources(sources, 0, fullscreen, '');
+          });
+          return;
+        }
+        launchSources(sources, 0, fullscreen, '');
+      });
+
+      var backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'btn btn-secondary';
+      backBtn.textContent = 'Go Back';
+      backBtn.addEventListener('click', function () {
+        window.location.reload();
+      });
+
+      actions.appendChild(retryBtn);
+      actions.appendChild(backBtn);
+
+      var extHref = '';
+      for (var ei = 0; ei < sources.length; ei++) {
+        if (sources[ei].rawUrl && /^https?:\/\//i.test(sources[ei].rawUrl)) {
+          extHref = sources[ei].rawUrl;
+          break;
+        }
+      }
+      if (extHref) {
+        var openLink = document.createElement('a');
+        openLink.className = 'btn btn-secondary';
+        openLink.href = extHref;
+        openLink.target = '_blank';
+        openLink.rel = 'noopener noreferrer';
+        openLink.textContent = 'Open in New Tab';
+        actions.appendChild(openLink);
+      }
+
+      card.appendChild(icon);
+      card.appendChild(title);
+      card.appendChild(desc);
+      card.appendChild(actions);
+      wrap.appendChild(card);
+      gameContainer.appendChild(wrap);
+    }
 
     function revokeActiveBlob() {
       if (activeBlobUrl) {
@@ -214,7 +470,15 @@
       return decodeURIComponent(payload);
     }
 
-    function mountIframe(srcUrl, fullscreen) {
+    function mountIframe(srcUrl, fullscreen, opts) {
+      var options = opts || {};
+      var onBlocked = typeof options.onBlocked === 'function' ? options.onBlocked : null;
+      var rawTarget = options.rawUrl || extractRawHttpTarget(srcUrl);
+      var sourceType = options.sourceType || (typeof srcUrl === 'string' && srcUrl.indexOf('blob:') === 0 ? 'blob' : 'url');
+      var switchNotice = options.switchNotice || '';
+
+      stopActiveProbes();
+
       if (fullscreen) {
         requestLauncherFullscreen(gameContainer);
       }
@@ -227,8 +491,51 @@
       var iframeLoaded = false;
       var playingMiniGame = false;
       var dismissed = false;
+      var settledBlocked = false;
       var stopMiniGame = null;
       var autoDismissTimer = null;
+      var noLoadTimer = null;
+      var probeHealthy = false;
+      var probeAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+
+      function triggerBlocked(reason) {
+        if (settledBlocked) return;
+        settledBlocked = true;
+        dismissed = true;
+        stopActiveProbes();
+        if (noLoadTimer) {
+          window.clearTimeout(noLoadTimer);
+          noLoadTimer = null;
+        }
+        if (autoDismissTimer) {
+          window.clearTimeout(autoDismissTimer);
+          autoDismissTimer = null;
+        }
+        if (progressTimer) {
+          window.clearInterval(progressTimer);
+          progressTimer = null;
+        }
+        if (stopMiniGame) {
+          stopMiniGame();
+          stopMiniGame = null;
+        }
+        if (probeAbort) {
+          try { probeAbort.abort(); } catch (e) {}
+        }
+        if (onBlocked) {
+          onBlocked(reason);
+        }
+      }
+
+      activeProbeCleanup = function () {
+        if (noLoadTimer) {
+          window.clearTimeout(noLoadTimer);
+          noLoadTimer = null;
+        }
+        if (probeAbort) {
+          try { probeAbort.abort(); } catch (e) {}
+        }
+      };
 
       var frame = document.createElement('iframe');
       frame.src = srcUrl;
@@ -249,7 +556,7 @@
       }
 
       function enterRealGame() {
-        if (dismissed) return;
+        if (dismissed || settledBlocked) return;
         dismissed = true;
         if (autoDismissTimer) {
           window.clearTimeout(autoDismissTimer);
@@ -701,8 +1008,29 @@
 
       skipBtn.addEventListener('click', enterRealGame);
 
+      frame.addEventListener('error', function () {
+        triggerBlocked('iframe_error');
+      });
+
       frame.addEventListener('load', function () {
+        if (settledBlocked) return;
+        // For same-origin /api/proxy iframes, check directly for proxy errors or web-filter pages
+        var isProxiedFrame = typeof srcUrl === 'string' && srcUrl.indexOf('/api/proxy') === 0;
+        if (isProxiedFrame) {
+          try {
+            var doc = frame.contentDocument;
+            if (doc && isBlockPageText(doc.title, doc.body ? doc.body.innerText : '')) {
+              triggerBlocked('proxy_blocked');
+              return;
+            }
+          } catch (e) {}
+        }
+
         iframeLoaded = true;
+        if (noLoadTimer) {
+          window.clearTimeout(noLoadTimer);
+          noLoadTimer = null;
+        }
         if (autoDismissTimer) {
           window.clearTimeout(autoDismissTimer);
           autoDismissTimer = null;
@@ -712,6 +1040,9 @@
           progressTimer = null;
         }
         applyProgressUi(100, 'Ready!');
+        if (switchNotice) {
+          showSwitchToast('Switched to ' + (options.label || 'backup version') + '.', true, 3200);
+        }
         if (!playingMiniGame) {
           window.setTimeout(enterRealGame, 160);
         } else {
@@ -726,49 +1057,157 @@
       // Prevent proxied/cloud-streamed games (e.g. Roblox on CloudMoon/now.gg) from getting stuck forever on the loader
       var isProxySrc = typeof srcUrl === 'string' && srcUrl.indexOf('/api/proxy') !== -1;
       autoDismissTimer = window.setTimeout(function () {
-        if (!dismissed && !playingMiniGame) {
+        if (!dismissed && !playingMiniGame && !settledBlocked) {
           enterRealGame();
         }
       }, isProxySrc ? 9500 : 14000);
 
+      // Run lightweight parallel block detection for external http(s) URLs
+      if (sourceType === 'url' && rawTarget && /^https?:\/\//i.test(rawTarget)) {
+        var signal = probeAbort ? probeAbort.signal : undefined;
+
+        // 1) Server-side SSRF-safe HTTP/block-page/frame-header probe (silently skipped on static hosts)
+        fetch('/api/probe?url=' + encodeURIComponent(rawTarget), {
+          method: 'GET',
+          signal: signal,
+        })
+          .then(function (r) {
+            var ct = r.headers.get('content-type') || '';
+            if (!r.ok || ct.indexOf('application/json') === -1) return null;
+            return r.json();
+          })
+          .then(function (data) {
+            if (!data || settledBlocked) return;
+            if (data.blocked === true) {
+              triggerBlocked(data.reason || 'blocked');
+              return;
+            }
+            if (data.frameBlocked === true && !isProxySrc) {
+              triggerBlocked('frame_blocked');
+              return;
+            }
+            if (data.ok === true) {
+              probeHealthy = true;
+            }
+          })
+          .catch(function () {});
+
+        // 2) Client-side direct reachability check catches school/network filters on the user's device
+        if (!isProxySrc) {
+          var directTimer = window.setTimeout(function () {
+            if (!iframeLoaded && !probeHealthy && !settledBlocked) {
+              triggerBlocked('timeout');
+            }
+          }, 7500);
+          fetch(rawTarget, {
+            method: 'GET',
+            mode: 'no-cors',
+            cache: 'no-store',
+            signal: signal,
+          })
+            .then(function () {
+              window.clearTimeout(directTimer);
+              probeHealthy = true;
+            })
+            .catch(function (err) {
+              window.clearTimeout(directTimer);
+              if (err && err.name === 'AbortError') return;
+              if (!settledBlocked) {
+                triggerBlocked('network_blocked');
+              }
+            });
+        }
+
+        // 3) Hard no-load safety watchdog
+        noLoadTimer = window.setTimeout(function () {
+          if (!iframeLoaded && !probeHealthy && !settledBlocked) {
+            triggerBlocked('no_load');
+          }
+        }, 14500);
+      }
+
       gameContainer.appendChild(loader);
       gameContainer.appendChild(frame);
+      if (switchNotice) {
+        showSwitchToast(switchNotice, false, 0);
+      }
     }
 
-    function launchAltGame(fullscreen) {
-      if (altUrl && !gameXmlUrl) {
-        revokeActiveBlob();
-        mountIframe(altUrl, fullscreen);
+    function launchSources(sources, startIndex, fullscreen, switchNotice) {
+      var list = Array.isArray(sources) ? sources : [];
+      var idx = Math.max(0, startIndex || 0);
+      if (idx >= list.length) {
+        renderBlockedScreen(list, fullscreen);
         return;
       }
-      if (!readyHtmlContent) {
-        if (statusNote) {
-          statusNote.textContent = 'Game bundle is still preparing. Please wait a moment.';
+
+      var current = list[idx];
+      var handleBlocked = function () {
+        if (idx + 1 < list.length) {
+          var next = list[idx + 1];
+          var notice =
+            current.label + ' appears to be blocked — switching to ' + next.label + '...';
+          showSwitchToast(notice, false, 0);
+          window.setTimeout(function () {
+            launchSources(list, idx + 1, fullscreen, notice);
+          }, 1500);
+        } else {
+          renderBlockedScreen(list, fullscreen);
         }
+      };
+
+      revokeActiveBlob();
+
+      if (current.type === 'xml') {
+        if (!readyHtmlContent) {
+          handleBlocked('xml_unavailable');
+          return;
+        }
+        var xmlBlob = new Blob([readyHtmlContent], { type: 'text/html' });
+        activeBlobUrl = URL.createObjectURL(xmlBlob);
+        mountIframe(activeBlobUrl, fullscreen, {
+          label: current.label,
+          sourceType: 'blob',
+          switchNotice: switchNotice,
+          onBlocked: handleBlocked,
+        });
         return;
       }
-      revokeActiveBlob();
-      var blob = new Blob([readyHtmlContent], { type: 'text/html' });
-      activeBlobUrl = URL.createObjectURL(blob);
-      mountIframe(activeBlobUrl, fullscreen);
+
+      if (current.type === 'data' || (typeof current.url === 'string' && current.url.indexOf('data:') === 0)) {
+        try {
+          var decodedHtml = decodeDataUri(current.url);
+          var dataBlob = new Blob([decodedHtml], { type: 'text/html' });
+          activeBlobUrl = URL.createObjectURL(dataBlob);
+          mountIframe(activeBlobUrl, fullscreen, {
+            label: current.label,
+            sourceType: 'blob',
+            switchNotice: switchNotice,
+            onBlocked: handleBlocked,
+          });
+          return;
+        } catch (e) {
+          handleBlocked('data_error');
+          return;
+        }
+      }
+
+      mountIframe(current.url, fullscreen, {
+        label: current.label,
+        rawUrl: current.rawUrl || extractRawHttpTarget(current.url),
+        sourceType: 'url',
+        switchNotice: switchNotice,
+        onBlocked: handleBlocked,
+      });
     }
 
     function launchPrimary(fullscreen) {
-      if (primaryIsXml) {
-        launchAltGame(fullscreen);
+      var sources = typeof config.getSources === 'function' ? config.getSources() : buildDefaultSources();
+      if (!sources.length) {
+        renderBlockedScreen([], fullscreen);
         return;
       }
-      revokeActiveBlob();
-      if (typeof googleScriptUrl === 'string' && googleScriptUrl.indexOf('data:') === 0) {
-        try {
-          var decodedHtml = decodeDataUri(googleScriptUrl);
-          var blob = new Blob([decodedHtml], { type: 'text/html' });
-          activeBlobUrl = URL.createObjectURL(blob);
-          mountIframe(activeBlobUrl, fullscreen);
-          return;
-        } catch (e) {}
-      }
-      mountIframe(googleScriptUrl, fullscreen);
+      launchSources(sources, 0, fullscreen, '');
     }
 
     if (playPrimaryInlineBtn) {
@@ -785,18 +1224,11 @@
 
     async function prepareGameContent() {
       if (!gameXmlUrl) {
-        if (altUrl) {
-          if (playAltInlineBtn) playAltInlineBtn.disabled = false;
-          if (playAltFullscreenBtn) playAltFullscreenBtn.disabled = false;
-          if (statusNote) {
-            statusNote.textContent = config.readyNote || 'Both launch ways are ready through the site proxy.';
-          }
-          return;
-        }
-        if (playAltInlineBtn) playAltInlineBtn.disabled = true;
-        if (playAltFullscreenBtn) playAltFullscreenBtn.disabled = true;
-        if (statusNote && !statusNote.textContent) {
-          statusNote.textContent = 'Ready to launch.';
+        if (statusNote) {
+          statusNote.textContent =
+            altUrl || fallbackUrls.length
+              ? config.readyNote || 'Ready to play. Backups switch automatically if blocked.'
+              : config.readyNote || 'Ready to play.';
         }
         return;
       }
@@ -1033,30 +1465,25 @@
         if (statusNote) {
           statusNote.textContent = primaryIsXml
             ? (config.title || 'Game') + ' bundle ready. Click Play Here or Fullscreen to start.'
-            : 'Primary and alternative game mirrors are ready.';
+            : 'Ready to play. Backups switch automatically if blocked.';
         }
       } catch (err) {
+        xmlPrepFailed = true;
         if (statusNote) {
           statusNote.textContent = primaryIsXml
             ? 'Failed to prepare game bundle (' + err.message + ').'
-            : 'Alternative mirror unavailable (' + err.message + '). Use Play Here.';
+            : 'Ready to play.';
         }
-        if (playAltInlineBtn) playAltInlineBtn.disabled = true;
-        if (playAltFullscreenBtn) playAltFullscreenBtn.disabled = true;
       }
     }
 
-    if (playAltInlineBtn) {
-      playAltInlineBtn.addEventListener('click', function () {
-        launchAltGame(false);
-      });
-    }
-    if (playAltFullscreenBtn) {
-      playAltFullscreenBtn.addEventListener('click', function () {
-        launchAltGame(true);
-      });
-    }
-
     prepareGameContent();
+
+    var api = {
+      launchSources: launchSources,
+      buildDefaultSources: buildDefaultSources,
+    };
+    window.__recessLauncher = api;
+    return api;
   };
 })();

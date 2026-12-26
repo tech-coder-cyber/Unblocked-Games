@@ -1234,7 +1234,7 @@ async function createAppServer() {
         input,
         system_instruction: buildAiGuideSystemInstruction(style),
         generation_config: {
-          thinking_level: 'low',
+          thinking_level: 'minimal',
         },
         store: false,
       });
@@ -1250,6 +1250,7 @@ async function createAppServer() {
     } catch (err) {
       const status = Number(err?.status || err?.code || 500);
       const message = String(err?.message || 'Unable to reach AI Guide.');
+      console.error('[ai-guide]', status, message);
       if (status === 403 || (status === 400 && /api.?key/i.test(message))) {
         return res.status(status).json({
           error: 'API key error. Please check your key in Settings > Secrets.',
@@ -1258,6 +1259,11 @@ async function createAppServer() {
       if (status === 429 || /RESOURCE_EXHAUSTED/i.test(message)) {
         return res.status(429).json({
           error: 'AI Guide is temporarily rate-limited. Wait a moment and try again.',
+        });
+      }
+      if (status === 404) {
+        return res.status(502).json({
+          error: 'The AI Guide service model was not found. Please try again in a moment.',
         });
       }
       return res.status(status >= 400 && status < 600 ? status : 502).json({

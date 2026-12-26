@@ -24,7 +24,7 @@ function AppIcon({ src, title, sizeClass = 'w-12 h-12' }) {
         alt={title}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-contain p-0.5"
       />
     </div>
   );

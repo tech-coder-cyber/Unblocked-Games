@@ -280,8 +280,6 @@ function LiveGamepadPanel({ brand }) {
 export default function EmulatorView({
   onBackToCatalog,
   reducedMotion = false,
-  panicEnabled = false,
-  onTriggerPanic,
 }) {
   const stageRef = useRef(null);
   const romInputRef = useRef(null);
@@ -824,16 +822,6 @@ export default function EmulatorView({
         >
           {pseudoFs && (
             <div className="fixed top-3 right-3 z-[10000] flex items-center gap-2">
-              {panicEnabled && onTriggerPanic && (
-                <button
-                  type="button"
-                  data-sfx="none"
-                  onClick={onTriggerPanic}
-                  className="px-3 py-2 min-h-[40px] rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer"
-                >
-                  Esc
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setPseudoFs(false)}

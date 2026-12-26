@@ -86,6 +86,7 @@ export default function HomeLanding({
   }, [games, apps, homeSearch, directoryScope]);
 
   useEffect(() => {
+    if (visualQuality === 'low') return undefined;
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
@@ -323,18 +324,22 @@ export default function HomeLanding({
       aria-label="Home landing"
       className="relative min-h-[calc(100vh-3.75rem)] flex items-center justify-center overflow-x-hidden bg-slate-950 text-slate-100"
     >
-      {/* Interactive floating white dots + connecting lines canvas */}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full pointer-events-none opacity-80"
-      />
+      {visualQuality !== 'low' && (
+        <>
+          {/* Interactive floating white dots + connecting lines canvas */}
+          <canvas
+            ref={canvasRef}
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full pointer-events-none opacity-80"
+          />
 
-      {/* Console ambient atmospheric vignette */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_24%_32%,rgba(56,189,248,0.12),transparent_58%),radial-gradient(ellipse_at_center,transparent_28%,rgba(2,6,23,0.84)_100%)]"
-      />
+          {/* Console ambient atmospheric vignette */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_24%_32%,rgba(56,189,248,0.12),transparent_58%),radial-gradient(ellipse_at_center,transparent_28%,rgba(2,6,23,0.84)_100%)]"
+          />
+        </>
+      )}
 
       <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">

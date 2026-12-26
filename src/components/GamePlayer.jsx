@@ -61,7 +61,7 @@ function RelatedThumbnail({ src, title, imageFit }) {
         alt={title}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className={`w-full h-full ${imageFit === 'contain' ? 'object-contain p-1' : 'object-cover'}`}
+        className="w-full h-full object-contain p-0.5"
       />
     </div>
   );
@@ -90,8 +90,6 @@ export default function GamePlayer({
   onChangeStageResolution,
   onOpenAccount,
   onStatsChange,
-  panicEnabled = false,
-  onTriggerPanic,
 }) {
   const stageRef = useRef(null);
   const iframeRef = useRef(null);
@@ -836,18 +834,6 @@ export default function GamePlayer({
               }}
               className="fixed z-[10000] flex items-center gap-2"
             >
-              {panicEnabled && onTriggerPanic && (
-                <button
-                  type="button"
-                  data-sfx="none"
-                  onClick={onTriggerPanic}
-                  title="Panic Escape (Shift + P)"
-                  aria-label="Panic Escape"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-300/40 text-xs font-bold shadow-2xl backdrop-blur-md cursor-pointer"
-                >
-                  <span>Esc</span>
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setPseudoFullscreen(false)}

@@ -19,6 +19,7 @@ export default function GameCard({
   onCreatePlaylist,
 }) {
   const [imgError, setImgError] = useState(false);
+  const [detectedFit, setDetectedFit] = useState(null);
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState('');
   const cardRef = useRef(null);
@@ -60,7 +61,17 @@ export default function GameCard({
 
   useEffect(() => {
     setImgError(false);
+    setDetectedFit(null);
   }, [game.thumbnail]);
+
+  const handleImageLoad = (e) => {
+    const img = e.currentTarget;
+    if (!img?.naturalWidth || !img?.naturalHeight) return;
+    const ar = img.naturalWidth / img.naturalHeight;
+    if (ar >= 1.42) setDetectedFit('cover');
+    else if (ar <= 0.86) setDetectedFit('portrait');
+    else setDetectedFit('contain');
+  };
 
   const handlePointerMove = (e) => {
     if (!enable3D || !cardRef.current) return;
@@ -75,7 +86,8 @@ export default function GameCard({
     pointerY.set(0.5);
   };
 
-  const isContainOrPortrait = game.imageFit === 'contain' || game.imageFit === 'portrait';
+  const effectiveFit = detectedFit || game.imageFit || 'cover';
+  const isContainOrPortrait = effectiveFit === 'contain' || effectiveFit === 'portrait';
   const inPlaylist = playlists.some((pl) => pl.gameIds.includes(game.id));
   const hasStats =
     stats && (stats.likesCount > 0 || stats.dislikesCount > 0 || stats.commentsCount > 0 || stats.playsCount > 0);
@@ -134,15 +146,16 @@ export default function GameCard({
                     />
                   )}
                   <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
-                  <div className={`${game.imageFit === 'portrait' ? 'card-portrait-frame' : 'card-square-frame'} p-2`}>
+                  <div className={`${effectiveFit === 'portrait' ? 'card-portrait-frame' : 'card-square-frame'} p-2`}>
                     <div className="w-full h-full rounded-lg overflow-hidden bg-slate-950/55 ring-1 ring-white/15 shadow-md flex items-center justify-center">
                       <img
                         src={game.thumbnail}
                         alt={game.title}
                         loading="lazy"
                         referrerPolicy="no-referrer"
+                        onLoad={handleImageLoad}
                         onError={() => setImgError(true)}
-                        className={`w-full h-full ${game.imageFit === 'portrait' ? 'object-cover' : 'object-contain'} transition-transform duration-300 ease-out group-hover:scale-[1.04]`}
+                        className={`w-full h-full ${effectiveFit === 'portrait' ? 'object-cover' : 'object-contain'} transition-transform duration-300 ease-out group-hover:scale-[1.04]`}
                       />
                     </div>
                   </div>
@@ -153,6 +166,7 @@ export default function GameCard({
                   alt={game.title}
                   loading="lazy"
                   referrerPolicy="no-referrer"
+                  onLoad={handleImageLoad}
                   onError={() => setImgError(true)}
                   className="w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.04]"
                 />

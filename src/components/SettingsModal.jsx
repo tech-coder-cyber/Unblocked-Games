@@ -18,6 +18,7 @@ import {
   RotateCcw,
   Volume2,
   VolumeX,
+  Cpu,
 } from 'lucide-react';
 import AnimatedRecessLogo from './AnimatedRecessLogo.jsx';
 import { playArcadeSfx } from '../utils/soundFx.js';
@@ -27,6 +28,7 @@ import {
   STAGE_RESOLUTION_PRESETS,
   TAB_CLOAK_PRESETS,
   VISUAL_QUALITY_PRESETS,
+  detectDeviceQuality,
   exportAllSiteData,
   formatBytes,
   getSiteDataSummary,
@@ -640,12 +642,61 @@ export default function SettingsModal({
                       <LiveVisualPreview theme={theme} prefs={prefs} />
 
                       <div>
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                          Visual Quality &amp; Effects
-                        </h3>
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                          Controls backdrop blur, spotlight lighting, shadows, and landing canvas sharpness. Balanced is default.
-                        </p>
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                              Visual Quality &amp; Effects
+                            </h3>
+                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                              Automatically chooses the best tier for your device by default. Pick Ultra-Low for max 60+ FPS.
+                            </p>
+                          </div>
+                          {!prefs.visualQualityAuto && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const detected = detectDeviceQuality();
+                                onUpdatePrefs({
+                                  visualQuality: detected.quality,
+                                  visualQualityAuto: true,
+                                  spotlightGlow: detected.quality !== 'low',
+                                });
+                              }}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg accent-soft-box border text-[11px] font-semibold cursor-pointer shrink-0"
+                            >
+                              <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Use Auto-Detect</span>
+                            </button>
+                          )}
+                        </div>
+
+                        {(() => {
+                          const detected = detectDeviceQuality();
+                          const specs = [
+                            detected.cores ? `${detected.cores} cores` : null,
+                            detected.memory ? `${detected.memory} GB RAM` : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ');
+                          return (
+                            <div className="mt-2.5 flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300">
+                              <Cpu className="w-3.5 h-3.5 accent-fg shrink-0" aria-hidden="true" />
+                              <span>
+                                Auto-detected:{' '}
+                                <strong className="text-slate-900 dark:text-slate-100">
+                                  {detected.label}
+                                </strong>
+                                {specs ? ` (${specs})` : ''} — {detected.reason}.
+                              </span>
+                              {prefs.visualQualityAuto && (
+                                <span className="ml-auto font-bold accent-fg uppercase tracking-wide text-[10px]">
+                                  Auto Active
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
+
                         <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {VISUAL_QUALITY_PRESETS.map((preset) => {
                             const selected = prefs.visualQuality === preset.id;
@@ -654,7 +705,13 @@ export default function SettingsModal({
                                 key={preset.id}
                                 type="button"
                                 whileTap={{ scale: 0.98 }}
-                                onClick={() => onUpdatePrefs({ visualQuality: preset.id })}
+                                onClick={() =>
+                                  onUpdatePrefs({
+                                    visualQuality: preset.id,
+                                    visualQualityAuto: false,
+                                    ...(preset.id === 'low' ? { spotlightGlow: false } : {}),
+                                  })
+                                }
                                 aria-pressed={selected}
                                 className={`flex flex-col items-start gap-1 p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                                   selected
@@ -845,7 +902,7 @@ export default function SettingsModal({
                       <div className="space-y-3">
                         <ToggleRow
                           title="Enable Panic Shortcut (Shift + P)"
-                          description="Works everywhere — even while typing in search bars, forms, proxy pages, or playing games. Also shows a discreet quick-escape button during play."
+                          description="Works everywhere — even while typing in search bars, forms, proxy pages, or playing games. Press Shift + P anytime (no on-screen button is shown)."
                           checked={prefs.panicEnabled}
                           onChange={(val) => onUpdatePrefs({ panicEnabled: val })}
                         />

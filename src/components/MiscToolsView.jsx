@@ -17,6 +17,9 @@ import {
   Volume2,
   VolumeX,
   Repeat,
+  Repeat1,
+  Shuffle,
+  Gauge,
   ExternalLink,
   MonitorPlay,
   AlertCircle,
@@ -194,7 +197,9 @@ export default function MiscToolsView({
     duration = 0,
     volume = 0.85,
     muted = false,
-    loop = false,
+    repeatMode = 'off',
+    shuffle = false,
+    speed = 1,
     forceEmbed = false,
     error = '',
     onAddFiles,
@@ -206,7 +211,9 @@ export default function MiscToolsView({
     onSeek,
     onChangeVolume,
     onToggleMute,
-    onToggleLoop,
+    onCycleRepeat,
+    onToggleShuffle,
+    onChangeSpeed,
     onPrevTrack,
     onNextTrack,
     onToggleForceEmbed,
@@ -435,6 +442,20 @@ export default function MiscToolsView({
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
+                            onClick={onToggleShuffle}
+                            aria-pressed={shuffle}
+                            aria-label={shuffle ? 'Shuffle on' : 'Shuffle off'}
+                            title={shuffle ? 'Shuffle: On' : 'Shuffle: Off'}
+                            className={`w-9 h-9 inline-flex items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+                              shuffle
+                                ? 'accent-soft-box'
+                                : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-600 dark:text-slate-300'
+                            }`}
+                          >
+                            <Shuffle className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
                             onClick={onPrevTrack}
                             disabled={tracks.length < 2}
                             aria-label="Previous track"
@@ -466,20 +487,36 @@ export default function MiscToolsView({
                           </button>
                           <button
                             type="button"
-                            onClick={onToggleLoop}
-                            aria-pressed={loop}
-                            aria-label="Toggle loop"
+                            onClick={onCycleRepeat}
+                            aria-label={
+                              repeatMode === 'one'
+                                ? 'Repeat one track'
+                                : repeatMode === 'all'
+                                  ? 'Repeat all tracks'
+                                  : 'Repeat off'
+                            }
+                            title={
+                              repeatMode === 'one'
+                                ? 'Repeat: One'
+                                : repeatMode === 'all'
+                                  ? 'Repeat: All'
+                                  : 'Repeat: Off'
+                            }
                             className={`w-9 h-9 inline-flex items-center justify-center rounded-xl border transition-colors cursor-pointer ${
-                              loop
+                              repeatMode !== 'off'
                                 ? 'accent-soft-box'
                                 : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-600 dark:text-slate-300'
                             }`}
                           >
-                            <Repeat className="w-4 h-4" aria-hidden="true" />
+                            {repeatMode === 'one' ? (
+                              <Repeat1 className="w-4 h-4" aria-hidden="true" />
+                            ) : (
+                              <Repeat className="w-4 h-4" aria-hidden="true" />
+                            )}
                           </button>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
                             onClick={onToggleMute}
@@ -502,6 +539,49 @@ export default function MiscToolsView({
                             aria-label="Music volume"
                             className="w-24 accent-cyan-500 cursor-pointer"
                           />
+                          <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 w-8 text-right">
+                            {muted ? '0%' : `${Math.round(volume * 100)}%`}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Secondary row: Speed, Repeat state label, Web Embed & mini-player tip */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1">
+                            <Gauge className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Speed</span>
+                          </span>
+                          {[0.75, 1, 1.25, 1.5, 2].map((rate) => {
+                            const active = speed === rate;
+                            return (
+                              <button
+                                key={rate}
+                                type="button"
+                                onClick={() => onChangeSpeed?.(rate)}
+                                aria-pressed={active}
+                                className={`px-2 py-1 rounded-lg text-[11px] font-bold font-mono border transition-colors cursor-pointer ${
+                                  active
+                                    ? 'accent-soft-box'
+                                    : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                }`}
+                              >
+                                {rate}x
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {repeatMode === 'one'
+                              ? 'Repeating track'
+                              : repeatMode === 'all'
+                                ? 'Repeating queue'
+                                : shuffle
+                                  ? 'Shuffle on'
+                                  : 'Drag mini player anywhere when browsing'}
+                          </span>
                           {activeTrack.embedUrl && (
                             <button
                               type="button"

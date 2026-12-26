@@ -45,26 +45,26 @@ export const ACCENT_PRESETS = [
 export const VISUAL_QUALITY_PRESETS = [
   {
     id: 'low',
-    label: 'Low (60 FPS Boost)',
-    badge: '2–4 GB RAM',
-    description: 'Zero blur, zero shadows, instant transitions — locked 60 FPS on Chromebooks and low-end devices.',
+    label: 'Ultra-Low (Max FPS)',
+    badge: '60+ FPS Lock',
+    description: 'Flat solid UI with zero blur, shadows, gradients, particles, hover lifts, or animations for maximum 60+ FPS on very low-end devices.',
   },
   {
     id: 'balanced',
     label: 'Balanced',
-    badge: 'Default',
+    badge: 'Mid-Range',
     description: 'Smooth glass depth, balanced spotlight lighting, and crisp artwork.',
   },
   {
     id: 'high',
     label: 'High',
-    badge: '1440p Crisp',
+    badge: 'Strong PC',
     description: 'Deeper frosted glass, vibrant dual spotlights, and high-DPI canvas detail.',
   },
   {
     id: 'ultra',
     label: 'Ultra',
-    badge: '4K Cinema',
+    badge: '4K Rig',
     description: 'Maximum pixel crispness, interactive volumetric lighting, and cinema bloom.',
   },
 ];
@@ -84,11 +84,155 @@ export const PANIC_URL_PRESETS = [
   { label: 'Khan Academy', url: 'https://www.khanacademy.org' },
 ];
 
+const MUSIC_DOCK_POS_KEY = 'recess_music_dock_pos_v1';
+
+let cachedDetectedQuality = null;
+
+function probeGpuRenderer() {
+  if (typeof document === 'undefined') return '';
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const gl =
+      canvas.getContext('webgl', { powerPreference: 'default', failIfMajorPerformanceCaveat: false }) ||
+      canvas.getContext('experimental-webgl');
+    if (!gl) return '';
+    let renderer = '';
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    if (ext) {
+      renderer = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '');
+    } else {
+      renderer = String(gl.getParameter(gl.RENDERER) || '');
+    }
+    const lose = gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();
+    return renderer;
+  } catch {
+    return '';
+  }
+}
+
+export function detectDeviceQuality() {
+  if (cachedDetectedQuality) return cachedDetectedQuality;
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return {
+      quality: 'balanced',
+      label: 'Balanced',
+      reason: 'Standard desktop profile',
+      cores: null,
+      memory: null,
+      renderer: '',
+    };
+  }
+
+  const cores = typeof navigator.hardwareConcurrency === 'number' ? navigator.hardwareConcurrency : null;
+  const memory = typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : null;
+  const prefersReduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+  const renderer = probeGpuRenderer();
+  const gpu = renderer.toLowerCase();
+
+  const isSoftwareGpu = /swiftshader|llvmpipe|software|microsoft basic render|warp|subzero/.test(gpu);
+  const isWeakGpu =
+    /mali-4|mali-t|mali-g3|mali-g5|adreno\s*(3|4|50|51|53|61)|powervr|intel.*(hd graphics|uhd graphics 600|uhd graphics 605|atom|celeron|pentium)|videocore/.test(
+      gpu
+    );
+  const isVeryStrongGpu =
+    /nvidia.*(rtx|gtx\s*(108|166|165|20|30|40|50)|titan|quadro rtx)|radeon\s*(rx\s*(6|7|8|9|5700)|pro w|vega 64)|apple\s*m[2-9]\s*(pro|max|ultra)|apple\s*m[3-9]|arc\s*a7/.test(
+      gpu
+    );
+  const isStrongGpu =
+    isVeryStrongGpu ||
+    /nvidia.*gtx|radeon\s*rx|apple\s*m[1-9]|intel.*iris xe|arc\s*a/.test(gpu);
+
+  let quality = 'balanced';
+  let reason = 'Standard mid-range hardware';
+
+  if (prefersReduced) {
+    quality = 'low';
+    reason = 'System reduced-motion preference enabled';
+  } else if (saveData) {
+    quality = 'low';
+    reason = 'Data-saver / low-power mode detected';
+  } else if (isSoftwareGpu) {
+    quality = 'low';
+    reason = 'Software renderer detected (no GPU acceleration)';
+  } else if (
+    (memory !== null && memory <= 2) ||
+    (cores !== null && cores <= 2) ||
+    (memory !== null && memory <= 4 && cores !== null && cores <= 4)
+  ) {
+    quality = 'low';
+    reason = 'Low-end CPU/RAM detected — locked for max FPS';
+  } else if (
+    isWeakGpu &&
+    ((memory !== null && memory <= 4) || (cores !== null && cores <= 4))
+  ) {
+    quality = 'low';
+    reason = 'Entry-level integrated GPU detected — locked for max FPS';
+  } else if (
+    !isWeakGpu &&
+    ((isVeryStrongGpu && (cores === null || cores >= 8) && (memory === null || memory >= 8)) ||
+      (cores !== null && cores >= 12 && (memory === null || memory >= 8) && isStrongGpu) ||
+      (cores !== null && cores >= 16 && (memory === null || memory >= 8)))
+  ) {
+    quality = 'ultra';
+    reason = 'High-end CPU/GPU rig detected';
+  } else if (
+    !isWeakGpu &&
+    ((isStrongGpu && (cores === null || cores >= 6) && (memory === null || memory >= 8)) ||
+      (cores !== null && cores >= 8 && (memory === null || memory >= 8)))
+  ) {
+    quality = 'high';
+    reason = 'Strong hardware detected';
+  }
+
+  const label = VISUAL_QUALITY_PRESETS.find((p) => p.id === quality)?.label || quality;
+  cachedDetectedQuality = { quality, label, reason, cores, memory, renderer };
+  return cachedDetectedQuality;
+}
+
+export function getMusicDockPos() {
+  try {
+    const raw = localStorage.getItem(MUSIC_DOCK_POS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed.x === 'number' &&
+      Number.isFinite(parsed.x) &&
+      typeof parsed.y === 'number' &&
+      Number.isFinite(parsed.y)
+    ) {
+      return { x: parsed.x, y: parsed.y };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+export function saveMusicDockPos(pos) {
+  if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
+  try {
+    localStorage.setItem(
+      MUSIC_DOCK_POS_KEY,
+      JSON.stringify({ x: Math.round(pos.x), y: Math.round(pos.y) })
+    );
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export const DEFAULT_PREFS = {
   accent: 'cyan',
   startScreen: 'home',
   gridDensity: 'comfortable',
   visualQuality: 'balanced',
+  visualQualityAuto: true,
   stageResolution: 'auto',
   spotlightGlow: true,
   showDescriptions: true,
@@ -120,15 +264,26 @@ export function normalizePanicUrl(value) {
 
 export function normalizePrefs(input) {
   const src = input && typeof input === 'object' ? input : {};
+  const detectedQuality = detectDeviceQuality().quality;
   const rawVol = Number(src.soundVolume);
   const soundVolume = Number.isFinite(rawVol) ? Math.min(1, Math.max(0, rawVol)) : DEFAULT_PREFS.soundVolume;
+  const visualQualityAuto =
+    typeof src.visualQualityAuto === 'boolean'
+      ? src.visualQualityAuto
+      : !VALID_QUALITIES.has(src.visualQuality);
+  const visualQuality = visualQualityAuto
+    ? detectedQuality
+    : VALID_QUALITIES.has(src.visualQuality)
+      ? src.visualQuality
+      : detectedQuality;
   return {
     accent: VALID_ACCENTS.has(src.accent) ? src.accent : DEFAULT_PREFS.accent,
     startScreen: src.startScreen === 'catalog' ? 'catalog' : 'home',
     gridDensity: src.gridDensity === 'compact' ? 'compact' : 'comfortable',
-    visualQuality: VALID_QUALITIES.has(src.visualQuality) ? src.visualQuality : DEFAULT_PREFS.visualQuality,
+    visualQuality,
+    visualQualityAuto,
     stageResolution: VALID_STAGE_RES.has(src.stageResolution) ? src.stageResolution : DEFAULT_PREFS.stageResolution,
-    spotlightGlow: typeof src.spotlightGlow === 'boolean' ? src.spotlightGlow : DEFAULT_PREFS.spotlightGlow,
+    spotlightGlow: typeof src.spotlightGlow === 'boolean' ? src.spotlightGlow : visualQuality !== 'low',
     showDescriptions: typeof src.showDescriptions === 'boolean' ? src.showDescriptions : DEFAULT_PREFS.showDescriptions,
     showTopStrip: typeof src.showTopStrip === 'boolean' ? src.showTopStrip : DEFAULT_PREFS.showTopStrip,
     reducedMotion: typeof src.reducedMotion === 'boolean' ? src.reducedMotion : DEFAULT_PREFS.reducedMotion,
@@ -140,12 +295,19 @@ export function normalizePrefs(input) {
 }
 
 export function getUserPrefs() {
+  const detected = detectDeviceQuality().quality;
+  const fallback = {
+    ...DEFAULT_PREFS,
+    visualQuality: detected,
+    visualQualityAuto: true,
+    spotlightGlow: detected !== 'low',
+  };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
-    if (!raw) return { ...DEFAULT_PREFS };
+    if (!raw) return fallback;
     return normalizePrefs(JSON.parse(raw));
   } catch {
-    return { ...DEFAULT_PREFS };
+    return fallback;
   }
 }
 
@@ -612,9 +774,15 @@ export function importAllSiteData(rawInput) {
 
 export function resetSettingsToDefault() {
   const defaultTheme = 'dark';
+  const detected = detectDeviceQuality().quality;
   applyTheme(defaultTheme);
   applyTabCloak('default');
-  const savedPrefs = saveUserPrefs({ ...DEFAULT_PREFS });
+  const savedPrefs = saveUserPrefs({
+    ...DEFAULT_PREFS,
+    visualQuality: detected,
+    visualQualityAuto: true,
+    spotlightGlow: detected !== 'low',
+  });
   return {
     theme: defaultTheme,
     tabCloak: 'default',
@@ -629,12 +797,19 @@ export function clearAllSiteData() {
   } catch {
     // Ignore storage clear errors
   }
+  const detected = detectDeviceQuality().quality;
+  const freshPrefs = {
+    ...DEFAULT_PREFS,
+    visualQuality: detected,
+    visualQualityAuto: true,
+    spotlightGlow: detected !== 'low',
+  };
   applyTabCloak('default');
-  applyUserPrefs(DEFAULT_PREFS);
+  applyUserPrefs(freshPrefs);
   const fallbackTheme = 'dark';
   document.documentElement.classList.add('dark');
   return {
     theme: fallbackTheme,
-    prefs: { ...DEFAULT_PREFS },
+    prefs: freshPrefs,
   };
 }

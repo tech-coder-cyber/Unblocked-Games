@@ -3,16 +3,9 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   ArrowUp,
   Crown,
-  Maximize2,
   Megaphone,
-  Minimize2,
-  Music2,
-  Pause,
-  Play,
   RotateCcw,
   ShieldAlert,
-  SkipBack,
-  SkipForward,
   X,
 } from 'lucide-react';
 import Header from './components/Header.jsx';
@@ -24,6 +17,7 @@ import AppsView from './components/AppsView.jsx';
 import WebProxyView from './components/WebProxyView.jsx';
 import EmulatorView from './components/EmulatorView.jsx';
 import MiscToolsView from './components/MiscToolsView.jsx';
+import FloatingMusicDock from './components/FloatingMusicDock.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
 import LegalModal from './components/LegalModal.jsx';
 import DesktopAppModal from './components/DesktopAppModal.jsx';
@@ -180,10 +174,15 @@ export default function App() {
   const [musicDuration, setMusicDuration] = useState(0);
   const [musicVolume, setMusicVolume] = useState(0.85);
   const [musicMuted, setMusicMuted] = useState(false);
-  const [musicLoop, setMusicLoop] = useState(false);
+  const [musicRepeatMode, setMusicRepeatMode] = useState('off'); // 'off' | 'all' | 'one'
+  const [musicShuffle, setMusicShuffle] = useState(false);
+  const [musicSpeed, setMusicSpeed] = useState(1);
   const [musicForceEmbed, setMusicForceEmbed] = useState(false);
   const [musicDockExpanded, setMusicDockExpanded] = useState(true);
+  const [musicDockDismissed, setMusicDockDismissed] = useState(false);
   const [musicError, setMusicError] = useState('');
+
+  const SPEED_STEPS = [0.75, 1, 1.25, 1.5, 2];
 
   const activeTrack = useMemo(
     () => musicTracks.find((t) => t.id === activeTrackId) || null,
@@ -203,8 +202,14 @@ export default function App() {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.loop = musicLoop;
-  }, [musicLoop]);
+    audio.loop = musicRepeatMode === 'one';
+  }, [musicRepeatMode]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.playbackRate = musicSpeed;
+  }, [musicSpeed, activeTrack]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -223,12 +228,13 @@ export default function App() {
     }
 
     audio.src = activeTrack.audioUrl;
+    audio.playbackRate = musicSpeed;
     audio.load();
     audio
       .play()
       .then(() => setMusicPlaying(true))
       .catch(() => setMusicPlaying(false));
-  }, [activeTrack, musicForceEmbed]);
+  }, [activeTrack, musicForceEmbed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     applyTheme(theme);
@@ -920,6 +926,7 @@ export default function App() {
     }));
     setMusicTracks((prev) => [...prev, ...added]);
     setMusicForceEmbed(false);
+    setMusicDockDismissed(false);
     setActiveTrackId(added[0].id);
   };
 
@@ -928,6 +935,7 @@ export default function App() {
       const parsed = parseMusicSource(rawUrl, customTitle);
       setMusicError('');
       setMusicForceEmbed(false);
+      setMusicDockDismissed(false);
       setMusicTracks((prev) => {
         const filtered = prev.filter((t) => t.id !== parsed.id);
         return [parsed, ...filtered];
@@ -963,11 +971,34 @@ export default function App() {
     setMusicError('');
   };
 
-  const handleStepTrack = (delta) => {
-    if (musicTracks.length < 2) return;
+  const handleStepTrack = (delta, fromEnded = false) => {
+    if (musicTracks.length === 0) return;
+    if (musicTracks.length === 1) {
+      if (fromEnded && musicRepeatMode === 'all' && audioRef.current) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play().then(() => setMusicPlaying(true)).catch(() => {});
+      }
+      return;
+    }
     const idx = musicTracks.findIndex((t) => t.id === activeTrackId);
+    if (musicShuffle && delta > 0) {
+      let nextIdx = idx;
+      for (let attempt = 0; attempt < 6 && nextIdx === idx; attempt += 1) {
+        nextIdx = Math.floor(Math.random() * musicTracks.length);
+      }
+      if (nextIdx === idx) nextIdx = (idx + 1) % musicTracks.length;
+      setMusicForceEmbed(false);
+      setMusicDockDismissed(false);
+      setActiveTrackId(musicTracks[nextIdx].id);
+      return;
+    }
+    if (fromEnded && musicRepeatMode === 'off' && idx >= musicTracks.length - 1) {
+      setMusicPlaying(false);
+      return;
+    }
     const nextIdx = (idx + delta + musicTracks.length) % musicTracks.length;
     setMusicForceEmbed(false);
+    setMusicDockDismissed(false);
     setActiveTrackId(musicTracks[nextIdx].id);
   };
 
@@ -975,11 +1006,27 @@ export default function App() {
     const audio = audioRef.current;
     if (!audio || !activeTrack || activeTrack.type !== 'audio' || musicForceEmbed) return;
     if (audio.paused) {
+      setMusicDockDismissed(false);
       audio.play().then(() => setMusicPlaying(true)).catch(() => {});
     } else {
       audio.pause();
       setMusicPlaying(false);
     }
+  };
+
+  const handleCycleRepeat = () => {
+    setMusicRepeatMode((mode) => (mode === 'off' ? 'all' : mode === 'all' ? 'one' : 'off'));
+  };
+
+  const handleToggleShuffle = () => {
+    setMusicShuffle((s) => !s);
+  };
+
+  const handleCycleSpeed = () => {
+    setMusicSpeed((prev) => {
+      const idx = SPEED_STEPS.indexOf(prev);
+      return SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
+    });
   };
 
   const musicState = {
@@ -990,7 +1037,9 @@ export default function App() {
     duration: musicDuration,
     volume: musicVolume,
     muted: musicMuted,
-    loop: musicLoop,
+    repeatMode: musicRepeatMode,
+    shuffle: musicShuffle,
+    speed: musicSpeed,
     forceEmbed: musicForceEmbed,
     error: musicError,
     onAddFiles: handleAddMusicFiles,
@@ -998,6 +1047,7 @@ export default function App() {
     onSelectTrack: (id) => {
       setMusicError('');
       setMusicForceEmbed(false);
+      setMusicDockDismissed(false);
       setActiveTrackId(id);
     },
     onRemoveTrack: handleRemoveTrack,
@@ -1014,14 +1064,20 @@ export default function App() {
       if (val > 0 && musicMuted) setMusicMuted(false);
     },
     onToggleMute: () => setMusicMuted((m) => !m),
-    onToggleLoop: () => setMusicLoop((l) => !l),
+    onCycleRepeat: handleCycleRepeat,
+    onToggleShuffle: handleToggleShuffle,
+    onChangeSpeed: (rate) => {
+      if (SPEED_STEPS.includes(rate)) setMusicSpeed(rate);
+    },
     onPrevTrack: () => handleStepTrack(-1),
     onNextTrack: () => handleStepTrack(1),
     onToggleForceEmbed: () => {
       setMusicError('');
+      setMusicDockDismissed(false);
       setMusicForceEmbed((v) => !v);
     },
     onOpenDockPlayer: () => {
+      setMusicDockDismissed(false);
       setMusicDockExpanded(true);
     },
   };
@@ -1509,8 +1565,6 @@ export default function App() {
                     onChangeStageResolution={(stageResolution) => handleUpdatePrefs({ stageResolution })}
                     onOpenAccount={() => setAccountModalOpen(true)}
                     onStatsChange={handleGameStatsChange}
-                    panicEnabled={prefs.panicEnabled}
-                    onTriggerPanic={() => triggerPanicRedirect.current()}
                   />
                 ) : currentScreen === 'home' ? (
                   <HomeLanding
@@ -1547,8 +1601,6 @@ export default function App() {
                   <EmulatorView
                     onBackToCatalog={handleSelectAllGames}
                     reducedMotion={effectiveReducedMotion}
-                    panicEnabled={prefs.panicEnabled}
-                    onTriggerPanic={() => triggerPanicRedirect.current()}
                   />
                 ) : currentScreen === 'misc-tools' ? (
                   <MiscToolsView
@@ -1628,20 +1680,6 @@ export default function App() {
           )}
         </main>
 
-        {prefs.panicEnabled && (
-          <button
-            type="button"
-            data-sfx="none"
-            onClick={() => triggerPanicRedirect.current()}
-            aria-label="Panic Escape (Shift + P)"
-            title="Panic Escape (Shift + P)"
-            className="fixed bottom-20 md:bottom-5 left-3.5 md:left-5 z-[9998] inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-full bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-300/40 text-xs font-bold shadow-lg backdrop-blur-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400"
-          >
-            <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Panic</span>
-          </button>
-        )}
-
         <AnimatePresence>
           {showScrollTop && (currentScreen === 'catalog' || currentScreen === 'apps') && !activeGame && (
             <motion.button
@@ -1671,11 +1709,8 @@ export default function App() {
           onPlay={() => setMusicPlaying(true)}
           onPause={() => setMusicPlaying(false)}
           onEnded={() => {
-            if (!musicLoop && musicTracks.length > 1) {
-              handleStepTrack(1);
-            } else if (!musicLoop) {
-              setMusicPlaying(false);
-            }
+            if (musicRepeatMode === 'one') return;
+            handleStepTrack(1, true);
           }}
           onError={() => {
             setMusicPlaying(false);
@@ -1687,150 +1722,62 @@ export default function App() {
           }}
         />
 
-        {/* Persistent Embedded Music Dock (Spotify, YouTube, SoundCloud, Apple Music, Audiomack)
-            Mounted at root App level so music never stops when navigating to Games, Proxy, or another tab */}
-        {isEmbedDockActive && activeTrack?.embedUrl && (
-          <div
-            className={`fixed bottom-20 md:bottom-4 left-3 md:left-4 z-35 rounded-2xl bg-white/96 dark:bg-slate-900/96 border border-slate-200 dark:border-slate-700/90 shadow-2xl overflow-hidden transition-all ${
-              musicDockExpanded ? 'w-[calc(100vw-1.5rem)] max-w-[330px] sm:w-[356px]' : 'w-[260px] sm:w-[292px]'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/80">
-              <button
-                type="button"
-                onClick={() => handleSelectMiscTools('music')}
-                className="min-w-0 flex items-center gap-2 text-left flex-1 cursor-pointer"
-                title="Open Music Deck"
-              >
-                <span className="w-6 h-6 rounded-md accent-soft-badge border flex items-center justify-center shrink-0">
-                  <Music2 className="w-3.5 h-3.5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider accent-fg truncate">
-                    {activeTrack.provider || 'Music Deck'} · Live
-                  </div>
-                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
-                    {activeTrack.title}
-                  </div>
-                </div>
-              </button>
-
-              <div className="flex items-center gap-1 shrink-0">
-                {musicTracks.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleStepTrack(-1)}
-                      aria-label="Previous track"
-                      className="w-6 h-6 rounded-md inline-flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
-                    >
-                      <SkipBack className="w-3 h-3" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleStepTrack(1)}
-                      aria-label="Next track"
-                      className="w-6 h-6 rounded-md inline-flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
-                    >
-                      <SkipForward className="w-3 h-3" aria-hidden="true" />
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setMusicDockExpanded((v) => !v)}
-                  aria-label={musicDockExpanded ? 'Compact music dock' : 'Expand music dock'}
-                  title={musicDockExpanded ? 'Compact' : 'Expand'}
-                  className="w-6 h-6 rounded-md inline-flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
-                >
-                  {musicDockExpanded ? (
-                    <Minimize2 className="w-3 h-3" aria-hidden="true" />
-                  ) : (
-                    <Maximize2 className="w-3 h-3" aria-hidden="true" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMusicForceEmbed(false);
-                    setActiveTrackId(null);
-                  }}
-                  aria-label="Stop music player"
-                  title="Close music player"
-                  className="w-6 h-6 rounded-md inline-flex items-center justify-center text-slate-400 hover:text-rose-500 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-black">
-              <iframe
-                key={`dock-${activeTrack.id}`}
-                src={activeTrack.embedUrl}
-                title={activeTrack.title}
-                width="100%"
-                height={musicDockExpanded ? 152 : 80}
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
-                className="border-0 w-full block"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Compact Now Playing Mini-Bar when audio file/stream is playing */}
+        {/* Draggable Animated Mini Music Player (supports both embedded players & native audio) */}
         <AnimatePresence>
           {activeTrack &&
-            activeTrack.type === 'audio' &&
-            !musicForceEmbed &&
-            musicPlaying &&
-            !(currentScreen === 'misc-tools' && miscTab === 'music' && !activeGame) && (
-              <motion.div
-                key="mini-music-bar"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 12 }}
-                transition={{ duration: effectiveReducedMotion ? 0 : 0.18 }}
-                className="fixed bottom-20 md:bottom-5 left-3 md:left-5 z-30 max-w-[calc(100vw-5rem)] sm:max-w-[300px] flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/95 dark:bg-slate-900/95 cinema-header border border-slate-200 dark:border-slate-700/90 shadow-xl"
-              >
-                <button
-                  type="button"
-                  onClick={handleToggleMusicPlay}
-                  aria-label={musicPlaying ? 'Pause music' : 'Play music'}
-                  className="w-8 h-8 rounded-lg accent-solid-btn flex items-center justify-center shrink-0 cursor-pointer"
-                >
-                  {musicPlaying ? (
-                    <Pause className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                  ) : (
-                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" aria-hidden="true" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectMiscTools('music')}
-                  className="min-w-0 text-left flex-1 cursor-pointer"
-                >
-                  <div className="flex items-center gap-1 text-[10px] font-semibold accent-fg">
-                    <Music2 className="w-3 h-3" aria-hidden="true" />
-                    <span>Now Playing</span>
-                  </div>
-                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
-                    {activeTrack.title}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
+            !musicDockDismissed &&
+            (isEmbedDockActive
+              ? Boolean(activeTrack.embedUrl)
+              : activeTrack.type === 'audio' &&
+                !musicForceEmbed &&
+                !(currentScreen === 'misc-tools' && miscTab === 'music' && !activeGame) &&
+                (musicPlaying || musicProgress > 0)) && (
+              <FloatingMusicDock
+                key={isEmbedDockActive ? 'floating-dock-embed' : 'floating-dock-native'}
+                mode={isEmbedDockActive ? 'embed' : 'native'}
+                activeTrack={activeTrack}
+                tracksCount={musicTracks.length}
+                isPlaying={musicPlaying}
+                progress={musicProgress}
+                duration={musicDuration}
+                volume={musicVolume}
+                muted={musicMuted}
+                repeatMode={musicRepeatMode}
+                shuffle={musicShuffle}
+                speed={musicSpeed}
+                dockExpanded={musicDockExpanded}
+                reducedMotion={effectiveReducedMotion}
+                lowQuality={prefs.visualQuality === 'low'}
+                onTogglePlay={handleToggleMusicPlay}
+                onPrevTrack={() => handleStepTrack(-1)}
+                onNextTrack={() => handleStepTrack(1)}
+                onSeek={(sec) => {
+                  if (audioRef.current) {
+                    audioRef.current.currentTime = sec;
+                    setMusicProgress(sec);
+                  }
+                }}
+                onChangeVolume={(val) => {
+                  setMusicVolume(val);
+                  if (val > 0 && musicMuted) setMusicMuted(false);
+                }}
+                onToggleMute={() => setMusicMuted((m) => !m)}
+                onCycleRepeat={handleCycleRepeat}
+                onToggleShuffle={handleToggleShuffle}
+                onCycleSpeed={handleCycleSpeed}
+                onToggleDockExpanded={() => setMusicDockExpanded((v) => !v)}
+                onOpenDeck={() => handleSelectMiscTools('music')}
+                onClose={() => {
+                  if (isEmbedDockActive) {
+                    setMusicForceEmbed(false);
+                    setActiveTrackId(null);
+                  } else {
                     audioRef.current?.pause();
                     setMusicPlaying(false);
-                  }}
-                  aria-label="Stop music"
-                  className="w-7 h-7 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer shrink-0"
-                >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              </motion.div>
+                    setMusicDockDismissed(true);
+                  }
+                }}
+              />
             )}
         </AnimatePresence>
 

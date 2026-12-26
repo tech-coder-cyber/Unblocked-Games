@@ -337,6 +337,11 @@ export default function SiteAiGuide({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (res.status === 404) {
+          throw new Error(
+            'The AI Guide backend (/api/ai-guide) is not available on this host (404). It runs on the full Recess Arcade server, not static-only external links — use the Jump Straight To shortcuts on the right to navigate.'
+          );
+        }
         throw new Error(data?.error || `Request failed (${res.status})`);
       }
       if (!data?.reply) {

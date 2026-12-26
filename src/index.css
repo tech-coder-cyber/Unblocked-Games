@@ -48,8 +48,14 @@ html.dark[data-quality="low"] {
   --cinema-shadow: none;
 }
 
-html[data-quality="low"] .app-canvas {
-  background-image: none;
+html[data-quality="low"] .app-canvas,
+html[data-quality="low"] .btn-enter-stream,
+html[data-quality="low"] .skeleton-shimmer {
+  background-image: none !important;
+}
+
+html[data-quality="low"] .btn-enter-stream {
+  background-color: #38bdf8 !important;
 }
 
 html[data-quality="low"] .cinema-header,
@@ -58,39 +64,75 @@ html[data-quality="low"] [class*="backdrop-blur"] {
   -webkit-backdrop-filter: none !important;
 }
 
+html[data-quality="low"] .cinema-header {
+  background-color: rgba(255, 255, 255, 0.98) !important;
+}
+
+html.dark[data-quality="low"] .cinema-header {
+  background-color: #020617 !important;
+}
+
 html[data-quality="low"] .cinema-blur-backdrop,
-html[data-quality="low"] .spotlight-cone {
+html[data-quality="low"] .spotlight-cone,
+html[data-quality="low"] .recess-logo-ring,
+html[data-quality="low"] .recess-logo-sheen,
+html[data-quality="low"] .recess-logo-pulse-overlay,
+html[data-quality="low"] .low-gfx-hide {
   display: none !important;
   filter: none !important;
 }
 
 html[data-quality="low"] .card-cinema,
 html[data-quality="low"] .card-cinema:hover,
-html[data-quality="low"] .theater-stage-glow {
+html[data-quality="low"] .theater-stage-glow,
+html[data-quality="low"] .accent-nav-bar,
+html[data-quality="low"] .recess-logo-hero,
+html[data-quality="low"] .recess-logo-frame {
   box-shadow: none !important;
 }
 
-html[data-quality="low"] .card-interactive:hover {
+html[data-quality="low"] .card-interactive:hover,
+html[data-quality="low"] .btn-enter-stream:hover,
+html[data-quality="low"] .btn-enter-stream:active,
+html[data-quality="low"] .recess-logo-frame:hover,
+html[data-quality="low"] .accent-solid-btn:active {
   transform: none !important;
+}
+
+html[data-quality="low"] .card-3d-wrap {
+  perspective: none !important;
 }
 
 html[data-quality="low"] .card-cinema {
   contain: layout style paint;
 }
 
+html[data-quality="low"] .recess-logo-media {
+  transform: none !important;
+  filter: none !important;
+  will-change: auto !important;
+}
+
 html[data-quality="low"] .btn-enter-stream,
 html[data-quality="low"] .glitch-title-red,
 html[data-quality="low"] .skeleton-shimmer {
   animation: none !important;
+  text-shadow: none !important;
+}
+
+html[data-quality="low"] *:not(input[type="range"]) {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  will-change: auto !important;
 }
 
 html[data-quality="low"],
 html[data-quality="low"] *,
 html[data-quality="low"] *::before,
 html[data-quality="low"] *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+  animation: none !important;
+  transition: none !important;
   scroll-behavior: auto !important;
 }
 

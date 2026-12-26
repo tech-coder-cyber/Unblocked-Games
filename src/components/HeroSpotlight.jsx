@@ -35,6 +35,7 @@ export default function HeroSpotlight({
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [imgError, setImgError] = useState(false);
+  const [detectedFit, setDetectedFit] = useState(null);
   const [isPaused, setIsPaused] = useState(false);
   const cardRef = useRef(null);
 
@@ -55,7 +56,19 @@ export default function HeroSpotlight({
 
   useEffect(() => {
     setImgError(false);
+    setDetectedFit(null);
   }, [activeGame?.thumbnail]);
+
+  const handleImageLoad = (e) => {
+    const img = e.currentTarget;
+    if (!img?.naturalWidth || !img?.naturalHeight) return;
+    const ar = img.naturalWidth / img.naturalHeight;
+    if (ar >= 1.42) setDetectedFit('cover');
+    else if (ar <= 0.86) setDetectedFit('portrait');
+    else setDetectedFit('contain');
+  };
+
+  const effectiveFit = detectedFit || activeGame?.imageFit || 'cover';
 
   useEffect(() => {
     if (pool.length <= 1 || isPaused) return undefined;
@@ -227,7 +240,7 @@ export default function HeroSpotlight({
                 className="card-media-box card-cinema relative aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-white/14 bg-slate-900 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
               >
                 {!imgError && activeGame.thumbnail ? (
-                  activeGame.imageFit === 'contain' || activeGame.imageFit === 'portrait' ? (
+                  effectiveFit === 'contain' || effectiveFit === 'portrait' ? (
                     <>
                       <img
                         src={activeGame.thumbnail}
@@ -237,14 +250,15 @@ export default function HeroSpotlight({
                         className="cinema-blur-backdrop absolute inset-0 w-full h-full object-cover opacity-50 scale-115"
                       />
                       <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
-                      <div className={`${activeGame.imageFit === 'portrait' ? 'card-portrait-frame' : 'card-square-frame'} p-4`}>
+                      <div className={`${effectiveFit === 'portrait' ? 'card-portrait-frame' : 'card-square-frame'} p-4`}>
                         <div className="w-full h-full rounded-xl overflow-hidden bg-slate-950/50 ring-1 ring-white/20 shadow-xl flex items-center justify-center">
                           <img
                             src={activeGame.thumbnail}
                             alt={activeGame.title}
                             referrerPolicy="no-referrer"
+                            onLoad={handleImageLoad}
                             onError={() => setImgError(true)}
-                            className={`w-full h-full ${activeGame.imageFit === 'portrait' ? 'object-cover' : 'object-contain'} transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
+                            className={`w-full h-full ${effectiveFit === 'portrait' ? 'object-cover' : 'object-contain'} transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
                           />
                         </div>
                       </div>
@@ -254,6 +268,7 @@ export default function HeroSpotlight({
                       src={activeGame.thumbnail}
                       alt={activeGame.title}
                       referrerPolicy="no-referrer"
+                      onLoad={handleImageLoad}
                       onError={() => setImgError(true)}
                       className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
@@ -319,7 +334,7 @@ export default function HeroSpotlight({
                           src={item.thumbnail}
                           alt=""
                           referrerPolicy="no-referrer"
-                          className={`w-full h-full ${item.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
+                          className={`w-full h-full ${item.imageFit === 'cover' ? 'object-cover' : 'object-contain p-0.5'}`}
                         />
                       ) : (
                         <Gamepad2 className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
